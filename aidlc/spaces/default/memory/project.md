@@ -103,3 +103,5 @@ None (affirmed 2026-11-16)
 <!-- Format: NEVER/ALWAYS [behavior] (learned [date]) -->
 - 문서 ID를 언급할 때는 ID 바로 옆에 해당 항목의 짧은 요약을 함께 쓴다. (learned 2026-11-16) <!-- cid:261115-notify-me-implementation:approval-handoff:fe57ad533f2dfe2ade245ec55f8d40da25ca14f2c9c81240319fb163b63a60e6 -->
 - Requirements Analysis에서는 FR/NFR의 상위 ID를 탐색용 그룹으로 두고, 독립적으로 구현하거나 합격 여부를 판단할 수 있는 동작은 안정된 하위 ID로 분리한다. 서로 밀접한 규칙은 함께 묶을 수 있지만, 별도 추적이 필요한 세부 동작과 검증 기준은 각각 명시한다. (learned 2026-11-17) <!-- cid:261115-notify-me-implementation:requirements-analysis:874db7fce62cc4d1718da048952ea1e13a95cf69864bea27857a17e227df3fd8 -->
+- 문서 크기 제한에 따른 DocumentKB 등록·범위별 읽기 등 원본을 보존하는 통상적인 문서 처리 방식 변경은 별도 승인 질문 없이 진행한다. 단계 승인과 실제 서비스 전환 승인은 기존 절차대로 구분한다. (learned 2026-11-28) <!-- cid:261127-release-build-isolation:requirements-analysis:fc0a2bbfac97c1d8998e778096778ebaf17d82661adc9a6e371866b586180ff6 -->
+- 단계·검토 결과·결정 설명과 도구 결과의 안내 문구는 한국어로 제시한다. 영어 안내 원문을 그대로 붙이지 않는다. 선택지 이름은 영어로 유지해도 된다. 코드·경로·ID와 기계 판독용 고정 표기는 보존한다. (learned 2026-11-28) <!-- cid:261127-release-build-isolation:requirements-analysis:73bc76b7068f74ed26dc104bc47c812157cf857bcd8e92462ab7bcbf2e7e0bbc -->
