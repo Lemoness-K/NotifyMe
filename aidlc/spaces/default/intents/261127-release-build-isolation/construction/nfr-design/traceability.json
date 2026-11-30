@@ -1,0 +1,121 @@
+{
+  "stage": "nfr-design",
+  "upstream_ids": [
+    "NFR1.1",
+    "NFR1.2",
+    "NFR1.3",
+    "NFR1.4",
+    "NFR2.1",
+    "NFR2.2",
+    "NFR3.1",
+    "NFR3.2",
+    "NFR3.3",
+    "NFR4.1",
+    "NFR4.2",
+    "NFR4.3",
+    "NFR4.4",
+    "NFR5.1",
+    "NFR5.2",
+    "NFR5.3",
+    "NFR6.1",
+    "NFR6.2",
+    "NFR6.3"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "performance-design.md#빌드와-실행-자원의-경계"
+    },
+    {
+      "id": "NFR1.2",
+      "status": "OK",
+      "target": "reliability-design.md#전환-전제와-보존"
+    },
+    {
+      "id": "NFR1.3",
+      "status": "OK",
+      "target": "security-design.md#실행-권한과-비밀"
+    },
+    {
+      "id": "NFR1.4",
+      "status": "OK",
+      "target": "scalability-design.md#하나의-변경-소유자"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "reliability-design.md#전환-전제와-보존"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "OK",
+      "target": "reliability-design.md#전환-전제와-보존"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "OK",
+      "target": "security-design.md#패키징과-경로-검증"
+    },
+    {
+      "id": "NFR3.2",
+      "status": "OK",
+      "target": "security-design.md#실행-권한과-비밀"
+    },
+    {
+      "id": "NFR3.3",
+      "status": "OK",
+      "target": "security-design.md#상태-확인과-기록의-보안"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "reliability-design.md#선택-상태와-임시-전환-상태"
+    },
+    {
+      "id": "NFR4.2",
+      "status": "OK",
+      "target": "reliability-design.md#선택-상태와-임시-전환-상태"
+    },
+    {
+      "id": "NFR4.3",
+      "status": "OK",
+      "target": "reliability-design.md#시간-예산과-중단-복구"
+    },
+    {
+      "id": "NFR4.4",
+      "status": "OK",
+      "target": "reliability-design.md#시간-예산과-중단-복구"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "performance-design.md#시간-예산과-검증"
+    },
+    {
+      "id": "NFR5.2",
+      "status": "OK",
+      "target": "performance-design.md#응답-시간과-비교-방법"
+    },
+    {
+      "id": "NFR5.3",
+      "status": "OK",
+      "target": "performance-design.md#빌드와-실행-자원의-경계"
+    },
+    {
+      "id": "NFR6.1",
+      "status": "OK",
+      "target": "observability-design.md#수집과-상관관계"
+    },
+    {
+      "id": "NFR6.2",
+      "status": "OK",
+      "target": "observability-design.md#지표와-판정"
+    },
+    {
+      "id": "NFR6.3",
+      "status": "OK",
+      "target": "observability-design.md#종료와-수동-대응"
+    }
+  ]
+}
