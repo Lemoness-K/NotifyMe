@@ -12,6 +12,8 @@ on:
       - 'tsconfig*.json'
       - 'deploy/u1/**'
       - 'deploy/u5/**'
+      - 'deploy/ds030/**'
+      - 'scripts/**'
       - '.github/workflows/u1-app-ci.yml'
   pull_request:
     paths:
@@ -24,6 +26,8 @@ on:
       - 'tsconfig*.json'
       - 'deploy/u1/**'
       - 'deploy/u5/**'
+      - 'deploy/ds030/**'
+      - 'scripts/**'
       - '.github/workflows/u1-app-ci.yml'
   workflow_dispatch:
 
@@ -35,11 +39,20 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
+      - name: 호스팅 실행기 확인
+        run: test "$RUNNER_ENVIRONMENT" = 'github-hosted'
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
+      - name: 검증 입력과 실행 환경 기록
+        run: |
+          git rev-parse HEAD
+          node --version
+          uname -sm
       - run: npm ci
       - run: sudo apt-get update && sudo apt-get install -y caddy
       - run: npx playwright install --with-deps chromium
