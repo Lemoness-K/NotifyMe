@@ -1028,5 +1028,64 @@
         "source_path": "aidlc/spaces/default/intents/261127-release-build-isolation/construction/nfr-requirements/reviews/review-01.md"
       }
     ]
+  },
+  {
+    "id": "261127-release-build-isolation/nfr-design/20261130-005204962048",
+    "intent": "261127-release-build-isolation",
+    "stage": "nfr-design",
+    "stage_title": "DS-030 운영 안전성과 복구 설계",
+    "created_at": "2026-11-30T00:52:04.962048+00:00",
+    "next_stage": "Infrastructure Design",
+    "summary": "개발·테스트 의존물과 고정 릴리스 분리, 단일 전환 작업, 300초 자동 확인·복구 시간 배분과 데이터 보존을 설계했습니다. 독립 검토를 통과했으며 실제 서비스 적용은 미수행입니다.",
+    "files": [
+      {
+        "title": "DS-030 성능과 자원 격리 설계",
+        "summary": "- 승인된 [성능 기준](../nfr-requirements/performance-requirements.md), [보안 기준](../nfr-requirements/security-requirements.md), [운영 규모 기준](../nfr-requirements/scalability-requirements.md...",
+        "url": "/reviews/261127-release-build-isolation/nfr-design/20261130-005204962048/01-performance-design/",
+        "source_path": "aidlc/spaces/default/intents/261127-release-build-isolation/construction/nfr-design/performance-design.md"
+      },
+      {
+        "title": "DS-030 릴리스·데이터·권한 경계 설계",
+        "summary": "- 승인된 [성능 기준](../nfr-requirements/performance-requirements.md), [보안 기준](../nfr-requirements/security-requirements.md), [운영 규모 기준](../nfr-requirements/scalability-requirements.md...",
+        "url": "/reviews/261127-release-build-isolation/nfr-design/20261130-005204962048/02-security-design/",
+        "source_path": "aidlc/spaces/default/intents/261127-release-build-isolation/construction/nfr-design/security-design.md"
+      },
+      {
+        "title": "DS-030 단일 호스트의 작업 직렬화 설계",
+        "summary": "- 승인된 [성능 기준](../nfr-requirements/performance-requirements.md), [보안 기준](../nfr-requirements/security-requirements.md), [운영 규모 기준](../nfr-requirements/scalability-requirements.md...",
+        "url": "/reviews/261127-release-build-isolation/nfr-design/20261130-005204962048/03-scalability-design/",
+        "source_path": "aidlc/spaces/default/intents/261127-release-build-isolation/construction/nfr-design/scalability-design.md"
+      },
+      {
+        "title": "DS-030 전환과 자동 복구 설계",
+        "summary": "- 승인된 [성능 기준](../nfr-requirements/performance-requirements.md), [보안 기준](../nfr-requirements/security-requirements.md), [운영 규모 기준](../nfr-requirements/scalability-requirements.md...",
+        "url": "/reviews/261127-release-build-isolation/nfr-design/20261130-005204962048/04-reliability-design/",
+        "source_path": "aidlc/spaces/default/intents/261127-release-build-isolation/construction/nfr-design/reliability-design.md"
+      },
+      {
+        "title": "DS-030 상태 확인과 운영 기록 설계",
+        "summary": "- 승인된 [성능 기준](../nfr-requirements/performance-requirements.md), [보안 기준](../nfr-requirements/security-requirements.md), [운영 규모 기준](../nfr-requirements/scalability-requirements.md...",
+        "url": "/reviews/261127-release-build-isolation/nfr-design/20261130-005204962048/05-observability-design/",
+        "source_path": "aidlc/spaces/default/intents/261127-release-build-isolation/construction/nfr-design/observability-design.md"
+      },
+      {
+        "title": "DS-030 논리 구성요소와 실패 경계",
+        "summary": "- 승인된 [성능 기준](../nfr-requirements/performance-requirements.md), [보안 기준](../nfr-requirements/security-requirements.md), [운영 규모 기준](../nfr-requirements/scalability-requirements.md...",
+        "url": "/reviews/261127-release-build-isolation/nfr-design/20261130-005204962048/06-logical-components/",
+        "source_path": "aidlc/spaces/default/intents/261127-release-build-isolation/construction/nfr-design/logical-components.md"
+      },
+      {
+        "title": "DS-030 운영 안전성과 복구 설계의 확인 내용",
+        "summary": "- 승인된 운영 기준: [성능](../nfr-requirements/performance-requirements.md), [보안](../nfr-requirements/security-requirements.md), [운영 규모](../nfr-requirements/scalability-requirements.md),...",
+        "url": "/reviews/261127-release-build-isolation/nfr-design/20261130-005204962048/07-nfr-design-questions/",
+        "source_path": "aidlc/spaces/default/intents/261127-release-build-isolation/construction/nfr-design/nfr-design-questions.md"
+      },
+      {
+        "title": "Review 01",
+        "summary": "Verdict: READY",
+        "url": "/reviews/261127-release-build-isolation/nfr-design/20261130-005204962048/08-review-01/",
+        "source_path": "aidlc/spaces/default/intents/261127-release-build-isolation/construction/nfr-design/reviews/review-01.md"
+      }
+    ]
   }
 ]
