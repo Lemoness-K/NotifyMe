@@ -27,18 +27,19 @@ export function loadProfile(file = '/var/lib/notify-me-release/profile.json') {
   if (p.database !== path.resolve(p.database) || typeof p.deleteJournal !== 'string' || p.deleteJournal !== path.resolve(p.deleteJournal) || p.deleteJournal === p.database || !Array.isArray(p.environmentFiles) || p.environmentFiles.some(f => !f.startsWith(p.home + '/.config/notify-me/'))) throw Error('invalid persistent references');
   return p;
 }
-export function command(file, args, deadline, now = () => performance.now()) {
+export function unloadedReset(unit) { return { exitCode: 1, stderr: 'Failed to reset failed state of unit ' + unit + ': Unit ' + unit + ' not loaded.' }; }
+export function command(file, args, deadline, now = () => performance.now(), allowedFailure = null) {
   const remaining = Math.floor(deadline - now());
   if (remaining <= 0) return Promise.reject(Error('command deadline'));
   return new Promise((resolve, reject) => {
     const child = spawn(file, args, { detached: true, stdio: ['ignore', 'pipe', 'pipe'], env: { PATH: '/usr/sbin:/usr/bin:/sbin:/bin', LANG: 'C.UTF-8' } });
-    let out = '', bytes = 0, timedOut = false;
+    let out = '', bytes = 0, stderr = '', stderrBytes = 0, timedOut = false;
     const kill = () => { try { process.kill(-child.pid, 'SIGKILL'); } catch {} };
     const timer = setTimeout(() => { timedOut = true; kill(); }, remaining);
     const collect = b => { bytes += b.length; if (bytes > 2_000_000) kill(); else out += b.toString(); };
-    child.stdout.on('data', collect); child.stderr.on('data', () => {});
+    child.stdout.on('data', collect); child.stderr.on('data', b => { stderrBytes += b.length; if (stderrBytes > 16_384) kill(); else stderr += b.toString(); });
     child.on('error', () => { clearTimeout(timer); reject(Error('command spawn failed')); });
-    child.on('close', code => { clearTimeout(timer); if (timedOut || code !== 0 || bytes > 2_000_000) reject(Error(timedOut ? 'command deadline' : 'command failed')); else resolve(out); });
+    child.on('close', code => { clearTimeout(timer); const benign = allowedFailure && code === allowedFailure.exitCode && stderr.trim() === allowedFailure.stderr; if (timedOut || code !== 0 && !benign || bytes > 2_000_000 || stderrBytes > 16_384) reject(Error(timedOut ? 'command deadline' : 'command failed')); else resolve(out); });
   });
 }
 export class SystemdAdapter {
@@ -47,11 +48,14 @@ export class SystemdAdapter {
   async ctl(action, units, deadline) {
     if (!['show', 'list-jobs', 'cancel', 'stop', 'start', 'restart', 'reset-failed', 'daemon-reload'].includes(action)) throw Error('systemctl action forbidden');
     if (!['show', 'list-jobs', 'cancel', 'daemon-reload'].includes(action) && units.some(u => !Object.values(UNITS).includes(u))) throw Error('unit forbidden');
-    return command('/usr/sbin/runuser', ['-u', this.p.user, '--', '/usr/bin/env', 'XDG_RUNTIME_DIR=/run/user/' + this.p.uid, 'DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/' + this.p.uid + '/bus', '/usr/bin/systemctl', '--user', action, ...units], deadline, this.now);
+    const run = (targets, policy = null) => command('/usr/sbin/runuser', ['-u', this.p.user, '--', '/usr/bin/env', 'LANG=C.UTF-8', 'LC_ALL=C.UTF-8', 'XDG_RUNTIME_DIR=/run/user/' + this.p.uid, 'DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/' + this.p.uid + '/bus', '/usr/bin/systemctl', '--user', action, ...targets], deadline, this.now, policy);
+    if (action === 'reset-failed') { for (const unit of units) await run([unit], unloadedReset(unit)); return ''; }
+    return run(units);
   }
   async properties(unit, deadline) {
     const raw = await this.ctl('show', [unit, '--property=MainPID,ActiveState,SubState,ExecStart,WorkingDirectory,Job,DropInPaths,FragmentPath'], deadline);
-    return Object.fromEntries(raw.trim().split('\n').map(x => { const at = x.indexOf('='); return [x.slice(0, at), x.slice(at + 1)]; }));
+    const props = Object.fromEntries(raw.trim().split('\n').map(x => { const at = x.indexOf('='); return [x.slice(0, at), x.slice(at + 1)]; }));
+    if (props.Job === '') props.Job = '0'; return props;
   }
   async selected() {
     const target = fs.readlinkSync(path.join(this.p.root, 'selected'));
@@ -95,7 +99,7 @@ export class SystemdAdapter {
     for (const unit of Object.values(UNITS)) {
       const file = this.p.home + '/.config/systemd/user/' + unit + '.d/80-ds030-release.conf';
       const lines = fs.readFileSync(file, 'utf8').split('\n').map(x => x.trim()).filter(x => x && !x.startsWith('#'));
-      const expected = unit === UNITS.app ? ['[Service]', 'WorkingDirectory=' + base, 'ExecStart=', 'ExecStart=' + base + '/runtime/bin/node ' + base + '/dist/server/main.js'] : ['[Service]', 'ExecStart=', 'ExecStart=' + this.p.caddy + ' run --config ' + base + '/ops/Caddyfile'];
+      const expected = unit === UNITS.app ? ['[Service]', 'WorkingDirectory=' + base, 'ExecStart=', 'ExecStart=' + base + '/runtime/bin/node ' + base + '/dist/server/main.js'] : ['[Service]', 'ExecStart=', 'ExecStart=' + this.p.caddy + ' run --config ' + base + '/ops/Caddyfile --adapter caddyfile'];
       if (JSON.stringify(lines) !== JSON.stringify(expected)) throw Error('persistent selection wiring mismatch');
     }
   }
@@ -103,13 +107,13 @@ export class SystemdAdapter {
     const props = await this.properties(unit, deadline), root = path.join(this.p.root, 'releases', release);
     const bin = unit === UNITS.app ? root + '/runtime/bin/node' : this.p.caddy;
     const arg = unit === UNITS.app ? root + '/dist/server/main.js' : '--config ' + root + '/ops/' + (maintenance ? 'maintenance.Caddyfile' : 'Caddyfile');
-    if (!props.ExecStart?.includes('path=' + bin + ' ;') || !props.ExecStart.includes(arg) || props.ExecStart.includes('--resume') || unit === UNITS.app && props.WorkingDirectory !== root) throw Error('runtime override not effective');
+    if (!props.ExecStart?.includes('path=' + bin + ' ;') || !props.ExecStart.includes(arg) || props.ExecStart.includes('--resume') || unit === UNITS.app && props.WorkingDirectory !== root || unit === UNITS.proxy && !props.ExecStart.includes('--adapter caddyfile')) throw Error('runtime override not effective');
     for (const file of (props.DropInPaths ?? '').split(' ').filter(Boolean)) if (file !== this.override(unit) && !this.plan.configHashes[file]) throw Error('untracked loaded configuration');
   }
   override(unit) { return '/run/user/' + this.p.uid + '/systemd/user/' + unit + '.d/90-ds030-transition.conf'; }
   writeOverride(unit, release, maintenance = false) {
     const root = path.join(this.p.root, 'releases', id(release));
-    const start = unit === UNITS.app ? root + '/runtime/bin/node ' + root + '/dist/server/main.js' : this.p.caddy + ' run --config ' + root + '/ops/' + (maintenance ? 'maintenance.Caddyfile' : 'Caddyfile');
+    const start = unit === UNITS.app ? root + '/runtime/bin/node ' + root + '/dist/server/main.js' : this.p.caddy + ' run --config ' + root + '/ops/' + (maintenance ? 'maintenance.Caddyfile' : 'Caddyfile') + ' --adapter caddyfile';
     const text = '[Unit]\nStartLimitIntervalSec=300s\nStartLimitBurst=2\n[Service]\n' + (unit === UNITS.app ? 'WorkingDirectory=' + root + '\n' : '') + 'ExecStart=\nExecStart=' + start + '\nTimeoutStartSec=4s\nTimeoutStopSec=4s\nSendSIGKILL=yes\nKillMode=control-group\nRestartSec=1s\n';
     const file = this.override(unit), evidence = path.join(this.dir, unit + '.override.json');
     const previous = fs.existsSync(evidence) ? json(evidence).hash : null;
@@ -155,6 +159,7 @@ export class SystemdAdapter {
         if (props.ActiveState !== 'active' || pp < 1 || !ownsPort(pp, 3444) || fs.realpathSync('/proc/' + pp + '/exe') !== (legacy ? this.plan.legacy.caddy : this.p.caddy)) return false;
         const argv = fs.readFileSync('/proc/' + pp + '/cmdline', 'utf8').split('\0'); const c = argv.indexOf('--config');
         if (c < 0 || argv.includes('--resume') || fs.realpathSync(argv[c + 1]) !== (legacy ? this.p.home + '/.config/notify-me/Caddyfile' : root + '/ops/Caddyfile')) return false;
+        if (!legacy && argv[argv.indexOf('--adapter') + 1] !== 'caddyfile') return false;
         if (legacy && (pp !== this.plan.legacy.proxyPid || digest(fs.readFileSync(this.plan.legacy.caddy)) !== this.plan.legacy.caddyHash)) return false;
         if ((await get('http://127.0.0.1:3444/internal/health')).status !== 404) return false;
       }
@@ -170,7 +175,7 @@ export class SystemdAdapter {
       try {
         const props = await this.properties(UNITS.proxy, context.deadline), pid = Number(props.MainPID);
         const args = fs.readFileSync('/proc/' + pid + '/cmdline', 'utf8').split('\0'), i = args.indexOf('--config');
-        if (props.ActiveState === 'active' && ownsPort(pid, 3444) && fs.realpathSync('/proc/' + pid + '/exe') === this.p.caddy && i >= 0 && fs.realpathSync(args[i + 1]) === this.p.root + '/releases/' + release + '/ops/maintenance.Caddyfile') {
+        if (props.ActiveState === 'active' && ownsPort(pid, 3444) && fs.realpathSync('/proc/' + pid + '/exe') === this.p.caddy && i >= 0 && args[args.indexOf('--adapter') + 1] === 'caddyfile' && fs.realpathSync(args[i + 1]) === this.p.root + '/releases/' + release + '/ops/maintenance.Caddyfile') {
           const response = await fetch('http://127.0.0.1:3444/', { redirect: 'error', signal: AbortSignal.timeout(Math.min(2_000, Math.max(1, Math.ceil(context.remaining())))) });
           if (response.status === 503) return;
         }
@@ -231,7 +236,7 @@ export class SystemdAdapter {
     const fd = fs.openSync(this.p.root, 'r'); fs.fsyncSync(fd); fs.closeSync(fd);
   }
 }
-function ownsPort(pid, port) {
+export function ownsPort(pid, port) {
   const sockets = new Set();
   for (const file of fs.readdirSync('/proc/' + pid + '/fd')) { try { const m = fs.readlinkSync('/proc/' + pid + '/fd/' + file).match(/^socket:\[(\d+)\]$/); if (m) sockets.add(m[1]); } catch {} }
   for (const file of ['tcp', 'tcp6']) for (const line of fs.readFileSync('/proc/' + pid + '/net/' + file, 'utf8').trim().split('\n').slice(1)) {

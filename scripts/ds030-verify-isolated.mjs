@@ -2,7 +2,9 @@ import * as fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { spawnSync } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
+import { randomUUID } from 'node:crypto';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 import { atomicJson, copyInput, digest, id, json, separate } from '../deploy/ds030/lib/files.mjs';
 
 export function cleanEnvironment(env) {
@@ -46,28 +48,114 @@ export function resourceGuard() {
 export function validateBuildPlan(plan) {
   id(plan.job);
   if (!path.isAbsolute(plan.source) || !plan.input?.revision || !Number.isSafeInteger(plan.workingBytes) || plan.workingBytes < 1024 ** 3) throw Error('explicit build input/space estimate required');
-  const source = fs.realpathSync(plan.source), parent = path.join(source, '.local/ds030', plan.job);
-  return { source, parent, output: path.join(parent, 'source') };
+  const source = fs.realpathSync(plan.source), workspace = plan.workspace === undefined ? source : fs.realpathSync(plan.workspace);
+  if (plan.workspace !== undefined && workspace !== path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')) throw Error('build workspace forbidden');
+  const parent = path.join(workspace, 'ds030-work', plan.job), output = path.join(parent, 'source');
+  if (Buffer.byteLength(path.join(output, '.u1-db-u5-XXXXXX/state/operations.sock')) >= 108 || output.split(path.sep).some(part => part.startsWith('.'))) throw Error('Unix socket path or hidden static serving path invalid; use short job and workspace');
+  return { source, workspace, parent, output };
 }
-function run(args) {
+export function prepareBrowserLibraries(parent, rows) {
+  if (!Array.isArray(rows) || !rows.length || rows.length > 100) throw Error('explicit browser libraries required');
+  const names = new Set();
+  for (const row of rows) {
+    if (!/^lib[A-Za-z0-9_+.-]+\.so(?:\.\d+)*$/.test(row.name) || names.has(row.name)) throw Error('browser library name forbidden'); names.add(row.name);
+    if (!path.isAbsolute(row.source) || !/^[a-f0-9]{64}$/.test(row.sha256)) throw Error('pinned browser library required');
+  }
+  const tools = path.join(parent, 'tools'); if (!fs.existsSync(tools)) fs.mkdirSync(tools, { mode: 0o700 });
+  if (fs.realpathSync(tools) !== tools) throw Error('browser tools alias');
+  const folder = path.join(tools, 'browser-libs'); fs.mkdirSync(folder, { mode: 0o700 });
+  for (const row of rows) {
+    const fd = fs.openSync(row.source, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
+    let bytes; try { const st = fs.fstatSync(fd); if (!st.isFile() || st.nlink !== 1 || st.size > 64 * 1024 ** 2) throw Error('regular bounded library required'); bytes = fs.readFileSync(fd); } finally { fs.closeSync(fd); }
+    if (digest(bytes) !== row.sha256) throw Error('browser library hash mismatch');
+    fs.writeFileSync(path.join(folder, row.name), bytes, { flag: 'wx', mode: 0o500 });
+  }
+  return { LD_LIBRARY_PATH: folder };
+}
+export function prepareBrowserFonts(parent, rows) {
+  if (!Array.isArray(rows) || !rows.length || rows.length > 100) throw Error('explicit browser fonts required');
+  const names = new Set();
+  for (const row of rows) {
+    if (!/^[A-Za-z0-9][A-Za-z0-9_.-]*\.(?:ttf|otf|ttc)$/.test(row.name) || names.has(row.name) || !path.isAbsolute(row.source) || !/^[a-f0-9]{64}$/.test(row.sha256)) throw Error('pinned font name required'); names.add(row.name);
+  }
+  const tools = path.join(parent, 'tools'); if (!fs.existsSync(tools)) fs.mkdirSync(tools, { mode: 0o700 });
+  if (fs.realpathSync(tools) !== tools) throw Error('font tools alias');
+  const folder = path.join(tools, 'fonts'); fs.mkdirSync(folder, { mode: 0o700 });
+  for (const row of rows) {
+    const fd = fs.openSync(row.source, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
+    let bytes; try { const st = fs.fstatSync(fd); if (!st.isFile() || st.nlink !== 1 || st.size > 64 * 1024 ** 2) throw Error('regular bounded font required'); bytes = fs.readFileSync(fd); } finally { fs.closeSync(fd); }
+    if (digest(bytes) !== row.sha256) throw Error('font hash mismatch'); fs.writeFileSync(path.join(folder, row.name), bytes, { flag: 'wx', mode: 0o400 });
+  }
+  fs.mkdirSync(path.join(folder, 'cache'), { mode: 0o700 });
+  const xml = value => value.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]);
+  const config = '<fontconfig><dir>' + xml(folder) + '</dir><cachedir>' + xml(path.join(folder, 'cache')) + '</cachedir></fontconfig>\n';
+  const file = path.join(folder, 'fonts.conf'); fs.writeFileSync(file, config, { flag: 'wx', mode: 0o400 });
+  return { FONTCONFIG_FILE: file, FONTCONFIG_PATH: folder };
+}
+export function prepareBuildEnvironment(parent, plan, base) {
+  const env = { ...base, HOME: path.join(parent, 'home'), TMPDIR: path.join(parent, 'tmp'), npm_config_cache: path.join(parent, 'npm-cache'), PLAYWRIGHT_BROWSERS_PATH: path.join(parent, 'browsers') };
+  for (const dir of [env.HOME, env.TMPDIR]) fs.mkdirSync(dir, { mode: 0o700 });
+  if (plan.tools !== undefined) {
+    if (!plan.tools || Object.keys(plan.tools).some(k => !['caddy', 'browserLibraries', 'browserFonts'].includes(k))) throw Error('unknown build tool');
+    const tool = plan.tools.caddy;
+    if (!tool || !path.isAbsolute(tool.source) || !/^[a-f0-9]{64}$/.test(tool.sha256)) throw Error('explicit tool hash required');
+    const st = fs.lstatSync(tool.source);
+    if (!st.isFile() || st.nlink !== 1) throw Error('independent regular tool required');
+    const fd = fs.openSync(tool.source, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
+    let bytes; try { bytes = fs.readFileSync(fd); } finally { fs.closeSync(fd); }
+    if (digest(bytes) !== tool.sha256) throw Error('build tool hash mismatch');
+    const dest = path.join(parent, 'tools'); fs.mkdirSync(dest, { mode: 0o700 });
+    env.NOTIFY_TEST_CADDY_BIN = path.join(dest, 'caddy'); fs.writeFileSync(env.NOTIFY_TEST_CADDY_BIN, bytes, { flag: 'wx', mode: 0o500 });
+    if (plan.tools.browserLibraries !== undefined) Object.assign(env, prepareBrowserLibraries(parent, plan.tools.browserLibraries));
+    if (plan.tools.browserFonts !== undefined) Object.assign(env, prepareBrowserFonts(parent, plan.tools.browserFonts));
+  }
+  return env;
+}
+export function buildScopeArgs(source, planFile, worker, unit = 'ds030-verify-' + randomUUID() + '.scope') {
+  if (!/^ds030-verify-[A-Za-z0-9_-]+\.scope$/.test(unit)) throw Error('build scope forbidden');
+  return ['--user', '--scope', '--quiet', '--unit=' + unit, '--property=CPUQuota=100%', '--property=MemoryMax=2G', '/usr/bin/nice', '-n', '10', '/usr/bin/flock', '-n', path.join(source, '.local/ds030/build.lock'), process.execPath, worker, '--worker', '--file', planFile];
+}
+export async function cleanupBuildScope(unit, invoke = args => spawnSync('/usr/bin/systemctl', args, { encoding: 'utf8', timeout: 5000, env: { PATH: '/usr/bin:/bin', XDG_RUNTIME_DIR: '/run/user/' + process.getuid(), DBUS_SESSION_BUS_ADDRESS: 'unix:path=/run/user/' + process.getuid() + '/bus' } })) {
+  if (!/^ds030-verify-[A-Za-z0-9_-]+\.scope$/.test(unit)) throw Error('build scope forbidden');
+  const inspect = () => {
+    const r = invoke(['--user', 'show', unit, '--property=LoadState,ActiveState']); if (r.status !== 0) throw Error('cannot inspect build scope');
+    return Object.fromEntries(r.stdout.trim().split('\n').map(line => { const n = line.indexOf('='); return [line.slice(0, n), line.slice(n + 1)]; }));
+  };
+  let state = inspect(); if (state.LoadState === 'not-found') return;
+  if (state.LoadState !== 'loaded') throw Error('unexpected build scope state');
+  invoke(['--user', 'stop', '--no-block', unit]); const start = performance.now(); let killed = false;
+  while (performance.now() - start < 5000) {
+    state = inspect(); if (state.LoadState === 'not-found' || ['inactive', 'failed'].includes(state.ActiveState)) return;
+    if (!killed && performance.now() - start >= 1000) { invoke(['--user', 'kill', '--kill-whom=all', '--signal=SIGKILL', unit]); killed = true; }
+    await sleep(100);
+  }
+  throw Error('build scope cleanup failed');
+}
+async function run(args) {
   if (args.length !== 3 || !['--plan', '--worker'].includes(args[0]) || args[1] !== '--file') throw Error('usage: --plan --file <explicit-plan.json>');
-  const planFile = fs.realpathSync(args[2]), plan = json(planFile), paths = validateBuildPlan(plan), env = cleanEnvironment(process.env);
-  const { source, parent, output } = paths;
+  const planFile = fs.realpathSync(args[2]), plan = json(planFile), paths = validateBuildPlan(plan); let env = cleanEnvironment(process.env);
+  const { source, workspace, parent, output } = paths;
   if (args[0] === '--plan') {
     const live = snapshotLive(); for (const p of live.protectedPaths) separate(output, p);
-    fs.mkdirSync(path.join(source, '.local/ds030'), { recursive: true, mode: 0o700 });
-    if (fs.realpathSync(path.join(source, '.local/ds030')) !== path.join(source, '.local/ds030')) throw Error('workspace alias');
-    const result = spawnSync('/usr/bin/systemd-run', ['--user', '--scope', '--quiet', '--property=CPUQuota=100%', '--property=MemoryMax=2G', '--property=Nice=10', '/usr/bin/flock', '-n', path.join(source, '.local/ds030/build.lock'), process.execPath, path.resolve(process.argv[1]), '--worker', '--file', planFile], { stdio: 'inherit', env: { ...env, XDG_RUNTIME_DIR: '/run/user/' + process.getuid(), DBUS_SESSION_BUS_ADDRESS: 'unix:path=/run/user/' + process.getuid() + '/bus' } });
+    fs.mkdirSync(path.join(workspace, '.local/ds030'), { recursive: true, mode: 0o700 });
+    if (fs.realpathSync(path.join(workspace, '.local/ds030')) !== path.join(workspace, '.local/ds030')) throw Error('workspace alias');
+    fs.mkdirSync(path.join(workspace, 'ds030-work'), { recursive: true, mode: 0o700 });
+    if (fs.realpathSync(path.join(workspace, 'ds030-work')) !== path.join(workspace, 'ds030-work')) throw Error('workspace alias');
+    const unit = 'ds030-verify-' + plan.job + '-' + randomUUID() + '.scope'; let result;
+    try { result = spawnSync('/usr/bin/systemd-run', buildScopeArgs(workspace, planFile, path.resolve(process.argv[1]), unit), { stdio: 'inherit', env: { ...env, XDG_RUNTIME_DIR: '/run/user/' + process.getuid(), DBUS_SESSION_BUS_ADDRESS: 'unix:path=/run/user/' + process.getuid() + '/bus' } }); }
+    finally { await cleanupBuildScope(unit); if (snapshotLive().fingerprint !== live.fingerprint) throw Error('used service changed or could not be checked'); }
     if (result.status !== 0) throw Error('isolated build failed'); return;
   }
   resourceGuard(); const before = snapshotLive();
   if (fs.existsSync(parent)) throw Error('job workspace exists');
   const stat = fs.statfsSync(path.dirname(parent)); if (stat.bavail * stat.bsize < plan.workingBytes + 1024 ** 3) throw Error('insufficient disk space');
   fs.mkdirSync(parent, { mode: 0o700 }); copyInput(source, output, plan.input, before.protectedPaths);
-  const tmp = path.join(parent, 'tmp'); fs.mkdirSync(tmp); env.TMPDIR = tmp; env.npm_config_cache = path.join(parent, 'npm-cache');
   let status = 'failed';
   try {
-    for (const argv of [['npm', 'ci'], ['npm', 'run', 'verify:u1']]) {
+    env = prepareBuildEnvironment(parent, plan, env);
+    if (plan.prepareBrowser !== undefined && typeof plan.prepareBrowser !== 'boolean') throw Error('invalid browser preparation');
+    const commands = [['npm', 'ci'], ...(plan.prepareBrowser ? [['npx', '--no-install', 'playwright', 'install', 'chromium']] : []), ['npm', 'run', 'verify:u1']];
+    for (const argv of commands) {
       const result = spawnSync('/usr/bin/timeout', ['--signal=TERM', '--kill-after=5s', '15m', ...argv], { cwd: output, env, stdio: 'inherit' });
       if (result.status !== 0) throw Error('verification command failed');
     }
@@ -81,5 +169,5 @@ function run(args) {
   console.log(JSON.stringify({ job: plan.job, result: status, usedServiceUnchanged: true }));
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  try { run(process.argv.slice(2)); } catch (error) { console.error('DS-030: ' + (/^[a-zA-Z0-9 :_-]{1,160}$/.test(error.message) ? error.message : 'invalid input or operation')); process.exitCode = 1; }
+  try { await run(process.argv.slice(2)); } catch (error) { console.error('DS-030: ' + (/^[a-zA-Z0-9 :_-]{1,160}$/.test(error.message) ? error.message : 'invalid input or operation')); process.exitCode = 1; }
 }

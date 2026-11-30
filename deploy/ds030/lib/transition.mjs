@@ -35,7 +35,7 @@ export async function transition({ plan, store, adapter, clock, resume = false }
       await act('restore', plan.from, 60_000);
       await act('verifyRecovery', plan.from, 120_000, true);
       save({ result: 'rolled-back', cleanupRequired: true, finished: clock.now() });
-    } catch { save({ result: 'manual-required', error: 'recovery-or-deadline-failed', finished: clock.now() }); }
+    } catch { save({ result: 'manual-required', error: 'recovery-or-deadline-failed', recoveryFailureOperation: state.operation, finished: clock.now() }); }
   }
   if (resume) {
     if (state.candidateVerified && await adapter.selected() === plan.to) {
@@ -49,7 +49,15 @@ export async function transition({ plan, store, adapter, clock, resume = false }
         catch { save({ result: 'applied-cleanup-required' }); }
       } catch { save({ result: 'manual-required', error: 'committed-state-unverified', finished: clock.now() }); }
     }
-    else await recovery();
+    else {
+      await recovery();
+      if (state.result === 'rolled-back') {
+        try {
+          await adapter.action('cleanup', plan.from, { deadline: state.t0 + 300_000, remaining: () => Math.max(0, state.t0 + 300_000 - clock.now()) });
+          save({ cleanupRequired: false });
+        } catch { save({ cleanupRequired: true }); }
+      }
+    }
     return state;
   }
   try {
@@ -58,12 +66,15 @@ export async function transition({ plan, store, adapter, clock, resume = false }
     await act('verifyApp', plan.to, 60_000, true);
     await act('candidateProxy', plan.to, 8_000);
     await act('verifyCandidate', plan.to, 60_000, true);
-    save({ candidateVerified: true });
+    save({ candidateVerified: true, operation: 'commit', operationStarted: true });
     if (clock.now() > state.t0 + 90_000) throw Error('deadline');
     await adapter.commit(plan.to);
     if (clock.now() > state.t0 + 300_000) throw Error('deadline');
-    save({ result: 'applied', cleanupRequired: true, finished: clock.now() });
-  } catch { await recovery(); }
+    save({ result: 'applied', cleanupRequired: true, operationStarted: false, finished: clock.now() });
+  } catch (error) {
+    save({ candidateFailureOperation: state.operation, candidateError: /^(?:command |action |readiness |maintenance )?deadline$/.test(error?.message ?? '') ? 'candidate-deadline' : 'candidate-action-failed' });
+    await recovery();
+  }
   if (state.result === 'applied' || state.result === 'rolled-back') {
     try { await adapter.action('cleanup', state.result === 'applied' ? plan.to : plan.from, { deadline: state.t0 + 300_000, remaining: () => Math.max(0, state.t0 + 300_000 - clock.now()) }); save({ cleanupRequired: false }); }
     catch { if (state.result === 'applied') save({ result: 'applied-cleanup-required' }); else save({ cleanupRequired: true }); }

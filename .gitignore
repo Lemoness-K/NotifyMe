@@ -36,3 +36,6 @@ aidlc/spaces/*/intents/*/runtime-graph.json
 aidlc/spaces/*/intents/*/.aidlc-*
 aidlc/diagnostics/
 # END AI-DLC:gitignore
+
+# DS-030 independent build, browser and synthetic test artifacts
+/ds030-work/

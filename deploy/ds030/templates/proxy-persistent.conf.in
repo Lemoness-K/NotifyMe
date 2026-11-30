@@ -1,4 +1,4 @@
 [Service]
 ExecStart=
-ExecStart=/opt/notify-me-release/tools/@TOOL_ID@/caddy run --config /opt/notify-me-release/selected/ops/Caddyfile
+ExecStart=/opt/notify-me-release/tools/@TOOL_ID@/caddy run --config /opt/notify-me-release/selected/ops/Caddyfile --adapter caddyfile
 # Keep admin off in the approved Caddyfile; never add --resume.

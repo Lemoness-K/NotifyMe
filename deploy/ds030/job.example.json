@@ -3,6 +3,7 @@
   "from": "verified-a",
   "to": "verified-b",
   "generation": 1,
+  "importSource": "/home/operator/sandbox/toyproj_notify_me/.local/ds030/approved-job/bundle",
   "profileHash": "0000000000000000000000000000000000000000000000000000000000000000",
   "manifests": {
     "verified-a": "0000000000000000000000000000000000000000000000000000000000000000",

@@ -84,7 +84,12 @@ export function verifyRelease(root, expectedDigest) {
   if (!Array.isArray(manifest.assets) || !manifest.assets.includes('dist/web/index.html') || manifest.assets.some(a => !actual.some(f => f.path === a && f.sha256))) throw Error('invalid assets');
   return { manifest, digest: actualDigest, root: fs.realpathSync(root) };
 }
-export function publishRelease(source, store, release) {
+export function syncDirectories(root, sync = fs.fsyncSync) {
+  for (const entry of fs.readdirSync(root, { withFileTypes: true })) if (entry.isDirectory()) syncDirectories(path.join(root, entry.name), sync);
+  const fd = fs.openSync(root, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW);
+  try { sync(fd); } finally { fs.closeSync(fd); }
+}
+export function publishRelease(source, store, release, sync = fs.fsyncSync) {
   id(release); separate(source, store); const verified = verifyRelease(source);
   if (verified.manifest.id !== release) throw Error('release id mismatch'); fs.mkdirSync(store, { recursive: true, mode: 0o755 });
   const dest = path.join(store, release); if (fs.existsSync(dest)) throw Error('release exists');
@@ -93,23 +98,25 @@ export function publishRelease(source, store, release) {
     for (const item of verified.manifest.files) {
       const file = path.join(tmp, item.path); fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o755 });
       if (item.link !== undefined) fs.symlinkSync(item.link, file);
-      else { fs.copyFileSync(path.join(source, item.path), file, fs.constants.COPYFILE_EXCL); fs.chmodSync(file, item.executable ? 0o755 : 0o644); const fd = fs.openSync(file, 'r'); fs.fsyncSync(fd); fs.closeSync(fd); }
+      else { fs.copyFileSync(path.join(source, item.path), file, fs.constants.COPYFILE_EXCL); fs.chmodSync(file, item.executable ? 0o755 : 0o644); const fd = fs.openSync(file, 'r'); try { sync(fd); } finally { fs.closeSync(fd); } }
     }
     fs.copyFileSync(path.join(source, 'manifest.json'), path.join(tmp, 'manifest.json')); fs.chmodSync(path.join(tmp, 'manifest.json'), 0o644);
+    const manifestFd = fs.openSync(path.join(tmp, 'manifest.json'), 'r'); try { sync(manifestFd); } finally { fs.closeSync(manifestFd); }
     verifyRelease(tmp, verified.digest); fs.chmodSync(tmp, 0o755);
+    syncDirectories(tmp, sync);
     if (fs.existsSync(dest)) throw Error('release exists'); fs.renameSync(tmp, dest);
-    const fd = fs.openSync(store, 'r'); fs.fsyncSync(fd); fs.closeSync(fd); return dest;
+    const fd = fs.openSync(store, 'r'); try { sync(fd); } finally { fs.closeSync(fd); } return dest;
   } finally { if (fs.existsSync(tmp)) fs.rmSync(tmp, { recursive: true, force: true }); }
 }
 export function copyInput(source, output, input, protectedPaths) {
   const nested = path.relative(fs.realpathSync(source), canonicalFuture(output));
-  if (!/^\.local\/ds030\/[A-Za-z0-9_-]+\/source$/.test(nested)) separate(source, output);
+  if (!/^(?:\.local\/ds030|ds030-work)\/[A-Za-z0-9_-]+\/source$/.test(nested)) separate(source, output);
   for (const p of protectedPaths) { try { separate(output, p); } catch { throw Error('protected output'); } }
   if (fs.existsSync(output)) throw Error('output exists');
   if (!input.revision || !Array.isArray(input.files) || !input.files.length) throw Error('explicit input required');
   const checked = [], names = new Set();
   for (const row of input.files) {
-    relative(row.path); if (names.has(row.path) || /(^|\/)(\.env[^/]*|node_modules|dist|\.git|\.local)(\/|$)|\.(sqlite|db|pem|key)$/.test(row.path)) throw Error('forbidden input path'); names.add(row.path);
+    relative(row.path); if (names.has(row.path) || /(^|\/)(\.env[^/]*|node_modules|dist|\.git|\.local|ds030-work)(\/|$)|\.(sqlite|db|pem|key)$/.test(row.path)) throw Error('forbidden input path'); names.add(row.path);
     const file = path.join(source, row.path); inside(source, file); const st = fs.lstatSync(file);
     if (!st.isFile() || st.nlink !== 1) throw Error('input must be independent regular file');
     const bytes = fs.readFileSync(file); if (digest(bytes) !== row.sha256) throw Error('input hash mismatch'); checked.push([row.path, bytes]);

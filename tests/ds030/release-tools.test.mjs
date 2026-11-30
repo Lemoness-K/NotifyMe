@@ -90,6 +90,7 @@ test('normal transition commits only after candidate composite verification', as
 for (const fail of ['maintenance', 'candidateApp', 'verifyApp', 'candidateProxy', 'verifyCandidate']) {
   test('candidate failure at ' + fail + ' cancels before one A recovery', async () => {
     const m = machine({ fail }); const s = await transition(m); assert.equal(s.result, 'rolled-back');
+    assert.equal(s.candidateFailureOperation, fail); assert.equal(s.candidateError, 'candidate-action-failed');
     assert.ok(m.calls.indexOf('cancel:b') < m.calls.indexOf('restore:a'));
     assert.ok(m.calls.indexOf('restore:a') < m.calls.indexOf('verifyRecovery:a'));
     assert.equal(m.selected, 'a'); assert.equal(s.recoveryAttempts, 1);
@@ -106,6 +107,7 @@ test('interrupted same job resumes only recovery, preserves deadline, rejects ot
   const saved = { ...machine().plan, boot: 'boot-1', t0: 0, result: 'running', phase: 'candidate', candidateAttempts: 1, recoveryAttempts: 0, resumes: 0 };
   const m = machine({ saved }); const s = await transition({ ...m, resume: true }); assert.equal(s.result, 'rolled-back');
   assert.equal(s.t0, 0); assert.equal(s.resumes, 1); assert.equal(m.calls.includes('candidateApp:b'), false);
+  assert.equal(s.cleanupRequired, false); assert.equal(m.calls.includes('cleanup:a'), true);
   await assert.rejects(() => transition({ ...machine({ saved }), plan: { ...m.plan, job: 'other' }, resume: true }), /job/);
   await assert.rejects(() => transition({ ...machine({ saved }), clock: { now: () => 0, boot: () => 'different' }, resume: true }), /boot/);
 });

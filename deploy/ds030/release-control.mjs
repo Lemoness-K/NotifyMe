@@ -4,6 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { atomicJson, digest, id, json, makeManifest, publishRelease, verifyRelease } from './lib/files.mjs';
 import { command, loadProfile, SystemdAdapter, trusted, UNITS } from './lib/systemd.mjs';
 import { transition } from './lib/transition.mjs';
+import { importSealed } from './lib/import.mjs';
 
 const script = fileURLToPath(import.meta.url);
 const clock = { now: () => Number(fs.readFileSync('/proc/uptime', 'utf8').split(' ')[0]) * 1000, boot: () => fs.readFileSync('/proc/sys/kernel/random/boot_id', 'utf8').trim() };
@@ -13,7 +14,7 @@ async function automaticSettled(job) {
 }
 export function parse(args) {
   const [verb, ...rest] = args, options = {};
-  if (!['seal', 'plan', 'publish', 'begin', 'resume', 'recover', 'verify', 'status', 'cleanup', '_worker', '_locked', '_manual'].includes(verb) || rest.length % 2) throw Error('invalid command');
+  if (!['seal', 'stage', 'plan', 'publish', 'begin', 'resume', 'recover', 'verify', 'status', 'cleanup', '_worker', '_locked', '_manual'].includes(verb) || rest.length % 2) throw Error('invalid command');
   const allowed = verb === 'seal' ? ['--source', '--metadata'] : ['--job', ...(verb === 'verify' ? ['--release'] : []), ...(verb === 'begin' ? ['--from', '--to'] : []), ...(verb === 'recover' ? ['--to'] : [])];
   for (let n = 0; n < rest.length; n += 2) { const key = rest[n]; if (!allowed.includes(key) || Object.hasOwn(options, key)) throw Error('invalid option'); options[key] = rest[n + 1]; }
   if (verb !== 'seal') id(options['--job']); return { verb, options };
@@ -49,8 +50,17 @@ async function main(args) {
     for (const release of [plan.from, plan.to]) verifyRelease(p.root + '/releases/' + release, plan.manifests[release]);
     adapter.assertConfig(); console.log(JSON.stringify({ job, from: plan.from, to: plan.to, approval: Boolean(plan.approval?.id), generation: plan.generation })); return;
   }
+  if (verb === 'stage') {
+    if (!plan.approval?.id || plan.approval.scope !== 'service-transition') throw Error('approval missing');
+    const source = plan.importSource, prefix = p.home + '/sandbox/toyproj_notify_me/.local/ds030/';
+    if (typeof source !== 'string' || !source.startsWith(prefix) || !/^[A-Za-z0-9_-]+\/bundle$/.test(source.slice(prefix.length))) throw Error('approved source path required');
+    const staging = p.root + '/staging/' + job; trusted(staging);
+    importSealed(source, staging + '/payload', plan.manifests[plan.to]);
+    console.log(JSON.stringify({ job, release: plan.to, result: 'staged' })); return;
+  }
   if (verb === 'publish') {
     if (!plan.approval?.id || plan.approval.scope !== 'service-transition') throw Error('approval missing');
+    trusted(p.root + '/releases');
     const staging = p.root + '/staging/' + job + '/payload'; trusted(staging);
     const verified = verifyRelease(staging, plan.manifests[plan.to]);
     for (const entry of verified.manifest.files) { const file = path.join(staging, entry.path), st = fs.lstatSync(file); trusted(path.dirname(file)); if (st.uid !== 0 || fs.statSync(file).mode & 0o022) throw Error('trusted staging required'); }

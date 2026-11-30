@@ -43,7 +43,7 @@ test('operating environment cannot be inherited by build; input estimate and IDs
   const env = cleanEnvironment({ PATH: '/untrusted', NODE_OPTIONS: '--unsafe' }); assert.equal('NODE_OPTIONS' in env, false);
   for (const key of ['NOTIFY_DATABASE_PATH', 'DATABASE_URL', 'GOOGLE_APPLICATION_CREDENTIALS', 'FIREBASE_PROJECT_ID']) assert.throws(() => cleanEnvironment({ [key]: 'synthetic' }), /forbidden/);
   assert.throws(() => validateBuildPlan({ job: '../x' })); assert.throws(() => validateBuildPlan({ job: 'x', source: process.cwd(), workingBytes: 0 }));
-  const p = validateBuildPlan({ job: 'synthetic', source: process.cwd(), input: { revision: 'test' }, workingBytes: 2 ** 30 }); assert.equal(p.output, path.join(process.cwd(), '.local/ds030/synthetic/source'));
+  const p = validateBuildPlan({ job: 's', source: process.cwd(), input: { revision: 'test' }, workingBytes: 2 ** 30 }); assert.equal(p.output, path.join(process.cwd(), 'ds030-work/s/source'));
 });
 test('ineffective or untracked drop-ins cannot trigger a restart', async () => {
   const a = new SystemdAdapter({ root: '/opt/notify-me-release', caddy: '/opt/notify-me-release/tools/id/caddy' }, { configHashes: {} }, '', {});
