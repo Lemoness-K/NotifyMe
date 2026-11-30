@@ -1,0 +1,17 @@
+{
+  "job": "approved-job",
+  "from": "verified-a",
+  "to": "verified-b",
+  "generation": 1,
+  "profileHash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "manifests": {
+    "verified-a": "0000000000000000000000000000000000000000000000000000000000000000",
+    "verified-b": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "configHashes": {
+    "/home/operator/.config/systemd/user/notify-me.service.d/80-ds030-release.conf": "0000000000000000000000000000000000000000000000000000000000000000",
+    "/home/operator/.config/systemd/user/notify-me-proxy.service.d/80-ds030-release.conf": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "baselineVerified": false,
+  "approval": { "id": "", "scope": "service-transition" }
+}

@@ -1,0 +1,16 @@
+{
+  "root": "/opt/notify-me-release",
+  "state": "/var/lib/notify-me-release",
+  "uid": 12345,
+  "user": "operator",
+  "home": "/home/operator",
+  "controlId": "verified-control",
+  "node": "/opt/notify-me-release/tools/verified-tools/node",
+  "caddy": "/opt/notify-me-release/tools/verified-tools/caddy",
+  "nodeHash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "caddyHash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "database": "/home/operator/.local/share/notify-me-mobile/notify.sqlite",
+  "deleteJournal": "/home/operator/.local/share/notify-me-mobile/delete-journal.sqlite",
+  "environmentFiles": ["/home/operator/.config/notify-me/runtime.env", "/home/operator/.config/notify-me/new-installation/operations.env"],
+  "persistentReferences": {}
+}

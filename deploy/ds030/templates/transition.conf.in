@@ -1,0 +1,11 @@
+[Unit]
+StartLimitIntervalSec=300s
+StartLimitBurst=2
+[Service]
+TimeoutStartSec=4s
+TimeoutStopSec=4s
+SendSIGKILL=yes
+KillMode=control-group
+RestartSec=1s
+# The controller adds the exact approved absolute WorkingDirectory/ExecStart.
+# reset-failed is restricted to candidate/recovery preparation, never a loop.

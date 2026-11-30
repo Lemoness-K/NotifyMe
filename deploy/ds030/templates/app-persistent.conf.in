@@ -1,0 +1,5 @@
+[Service]
+WorkingDirectory=/opt/notify-me-release/selected
+ExecStart=
+ExecStart=/opt/notify-me-release/selected/runtime/bin/node /opt/notify-me-release/selected/dist/server/main.js
+# Existing EnvironmentFile, UMask and supervisor policy are inherited.
