@@ -1,0 +1,121 @@
+{
+  "stage": "infrastructure-design",
+  "upstream_ids": [
+    "NFR1.1",
+    "NFR1.2",
+    "NFR1.3",
+    "NFR5.3",
+    "NFR5.2",
+    "NFR4.3",
+    "NFR5.1",
+    "NFR3.1",
+    "NFR3.2",
+    "NFR3.3",
+    "NFR6.2",
+    "NFR1.4",
+    "NFR2.1",
+    "NFR2.2",
+    "NFR4.1",
+    "NFR4.2",
+    "NFR4.4",
+    "NFR6.1",
+    "NFR6.3"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "infrastructure-specification.md#경로와-권한"
+    },
+    {
+      "id": "NFR1.2",
+      "status": "OK",
+      "target": "infrastructure-specification.md#자원상호-격리-검증"
+    },
+    {
+      "id": "NFR1.3",
+      "status": "OK",
+      "target": "cicd-pipeline.md#독립-빌드와-검증"
+    },
+    {
+      "id": "NFR5.3",
+      "status": "OK",
+      "target": "infrastructure-specification.md#deployment"
+    },
+    {
+      "id": "NFR5.2",
+      "status": "OK",
+      "target": "cicd-pipeline.md#독립-빌드와-검증"
+    },
+    {
+      "id": "NFR4.3",
+      "status": "OK",
+      "target": "cicd-pipeline.md#시간-제한과-늦게-끝나는-작업"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "cicd-pipeline.md#독립-빌드와-검증"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "OK",
+      "target": "infrastructure-specification.md#경로와-권한"
+    },
+    {
+      "id": "NFR3.2",
+      "status": "OK",
+      "target": "infrastructure-specification.md#관리자-제어의-경계"
+    },
+    {
+      "id": "NFR3.3",
+      "status": "OK",
+      "target": "monitoring-design.md#logs--tracing"
+    },
+    {
+      "id": "NFR6.2",
+      "status": "OK",
+      "target": "monitoring-design.md#확인-명령과-정상-판정"
+    },
+    {
+      "id": "NFR1.4",
+      "status": "OK",
+      "target": "cicd-pipeline.md#한-번의-전환-순서"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "cicd-pipeline.md#자동-복구와-재개"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "OK",
+      "target": "cicd-pipeline.md#최초-이관의-별도-전제"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "infrastructure-specification.md#서비스-설정과-부팅-계약"
+    },
+    {
+      "id": "NFR4.2",
+      "status": "OK",
+      "target": "cicd-pipeline.md#한-번의-전환-순서"
+    },
+    {
+      "id": "NFR4.4",
+      "status": "OK",
+      "target": "cicd-pipeline.md#자동-복구와-재개"
+    },
+    {
+      "id": "NFR6.1",
+      "status": "OK",
+      "target": "monitoring-design.md#metrics--kpis"
+    },
+    {
+      "id": "NFR6.3",
+      "status": "OK",
+      "target": "monitoring-design.md#인계-결과"
+    }
+  ]
+}
