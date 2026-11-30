@@ -1210,5 +1210,52 @@
         "source_path": "aidlc/spaces/default/intents/261127-release-build-isolation/operation/deployment-pipeline/implementation-review.md"
       }
     ]
+  },
+  {
+    "id": "261127-release-build-isolation/environment-provisioning/20261130-083047997041",
+    "intent": "261127-release-build-isolation",
+    "stage": "environment-provisioning",
+    "stage_title": "DS-030 환경 준비와 격리 검증",
+    "created_at": "2026-11-30T08:30:47.997041+00:00",
+    "next_stage": "Deployment Execution",
+    "summary": "도구 42개·ARM64 제품 244개 통과와 비운영 정상 전환·실패 복구·중단 재개를 확인했습니다. 로컬 E2E 1건, 관리자 설치와 초기 A/B 검증이 남아 운영 전환 준비 완료는 아닙니다. 운영 버전은 변경하지 않았습니다.",
+    "files": [
+      {
+        "title": "DS-030 환경 목록과 설치 상태",
+        "summary": "- [인프라 명세](../../construction/infrastructure-design/infrastructure-specification.md), [배포 구성](../deployment-pipeline/cd-config.md), [확인된 범위](environment-provisioning-questions.m...",
+        "url": "/reviews/261127-release-build-isolation/environment-provisioning/20261130-083047997041/01-environment-inventory/",
+        "source_path": "aidlc/spaces/default/intents/261127-release-build-isolation/operation/environment-provisioning/environment-inventory.md"
+      },
+      {
+        "title": "DS-030 환경 준비와 격리 검증 보고서",
+        "summary": "- [인프라 명세](../../construction/infrastructure-design/infrastructure-specification.md), [승인한 배포 구성](../deployment-pipeline/cd-config.md), [환경 목록](environment-inventory.md), [확인 범위...",
+        "url": "/reviews/261127-release-build-isolation/environment-provisioning/20261130-083047997041/02-validation-report/",
+        "source_path": "aidlc/spaces/default/intents/261127-release-build-isolation/operation/environment-provisioning/validation-report.md"
+      },
+      {
+        "title": "DS-030 관리자 설치·전환·복구 준비",
+        "summary": "- [인프라 명세](../../construction/infrastructure-design/infrastructure-specification.md), [배포 구성](../deployment-pipeline/cd-config.md), [복구 절차](../deployment-pipeline/rollback-runbo...",
+        "url": "/reviews/261127-release-build-isolation/environment-provisioning/20261130-083047997041/03-installation-and-recovery/",
+        "source_path": "aidlc/spaces/default/intents/261127-release-build-isolation/operation/environment-provisioning/installation-and-recovery.md"
+      },
+      {
+        "title": "DS-030 환경 준비의 확인 내용",
+        "summary": "- [인프라 명세](../../construction/infrastructure-design/infrastructure-specification.md), [보안 기준](../../construction/nfr-requirements/security-requirements.md), [승인한 배포 구성](../deplo...",
+        "url": "/reviews/261127-release-build-isolation/environment-provisioning/20261130-083047997041/04-environment-provisioning-questions/",
+        "source_path": "aidlc/spaces/default/intents/261127-release-build-isolation/operation/environment-provisioning/environment-provisioning-questions.md"
+      },
+      {
+        "title": "DS-030 환경 보완 코드 검토 사본",
+        "summary": "- [검증 보고서](validation-report.md), [환경 목록](environment-inventory.md), [설치·복구 절차](installation-and-recovery.md), [이전 승인 구현](../deployment-pipeline/implementation-review.md).",
+        "url": "/reviews/261127-release-build-isolation/environment-provisioning/20261130-083047997041/05-implementation-review/",
+        "source_path": "aidlc/spaces/default/intents/261127-release-build-isolation/operation/environment-provisioning/implementation-review.md"
+      },
+      {
+        "title": "DS-030 로드맵 세션 전달 내용",
+        "summary": "- [환경 목록](environment-inventory.md), [검증 보고서](validation-report.md), [설치·전환·복구 절차](installation-and-recovery.md), [확인 범위](environment-provisioning-questions.md).",
+        "url": "/reviews/261127-release-build-isolation/environment-provisioning/20261130-083047997041/06-roadmap-handoff/",
+        "source_path": "aidlc/spaces/default/intents/261127-release-build-isolation/operation/environment-provisioning/roadmap-handoff.md"
+      }
+    ]
   }
 ]
