@@ -28,6 +28,49 @@ export function loadProfile(file = '/var/lib/notify-me-release/profile.json') {
   return p;
 }
 export function unloadedReset(unit) { return { exitCode: 1, stderr: 'Failed to reset failed state of unit ' + unit + ': Unit ' + unit + ' not loaded.' }; }
+function runtimeDirectory(dir) {
+  if (!path.isAbsolute(dir) || path.resolve(dir) !== dir) throw Error('canonical runtime directory required');
+  let parent = fs.openSync('/', fs.constants.O_RDONLY | fs.constants.O_DIRECTORY);
+  try {
+    for (const part of dir.split('/').filter(Boolean)) {
+      const file = '/proc/self/fd/' + parent + '/' + part;
+      let next;
+      try { next = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW); }
+      catch (error) {
+        if (error.code !== 'ENOENT') throw error;
+        fs.mkdirSync(file, { mode: 0o700 });
+        next = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW);
+        try {
+          if (fs.fstatSync(next).uid !== process.getuid()) throw Error('runtime directory ownership changed');
+          fs.fchmodSync(next, 0o755);
+        } catch (error) { fs.closeSync(next); throw error; }
+      }
+      fs.closeSync(parent); parent = next;
+    }
+    return parent;
+  } catch (error) { fs.closeSync(parent); throw error; }
+}
+export function writeReadableUnitFile(file, text, previous = null) {
+  const dir = runtimeDirectory(path.dirname(file)), base = '/proc/self/fd/' + dir + '/';
+  const target = base + path.basename(file), tmp = target + '.' + randomUUID() + '.tmp';
+  try {
+    let existing;
+    try { existing = fs.openSync(target, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK); }
+    catch (error) { if (error.code !== 'ENOENT') throw error; }
+    if (existing !== undefined) {
+      try { const st = fs.fstatSync(existing); if (!st.isFile() || st.nlink !== 1 || digest(fs.readFileSync(existing)) !== previous) throw Error('runtime configuration drift'); }
+      finally { fs.closeSync(existing); }
+    }
+    const fd = fs.openSync(tmp, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | fs.constants.O_NOFOLLOW, 0o600);
+    try { fs.writeFileSync(fd, text); fs.fchmodSync(fd, 0o644); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+    fs.renameSync(tmp, target); fs.fsyncSync(dir);
+  } finally {
+    try { fs.unlinkSync(tmp); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+    finally { fs.closeSync(dir); }
+  }
+  const st = fs.lstatSync(file);
+  return { path: file, ino: st.ino, dev: st.dev, sha256: digest(text) };
+}
 export function command(file, args, deadline, now = () => performance.now(), allowedFailure = null) {
   const remaining = Math.floor(deadline - now());
   if (remaining <= 0) return Promise.reject(Error('command deadline'));
@@ -117,9 +160,8 @@ export class SystemdAdapter {
     const text = '[Unit]\nStartLimitIntervalSec=300s\nStartLimitBurst=2\n[Service]\n' + (unit === UNITS.app ? 'WorkingDirectory=' + root + '\n' : '') + 'ExecStart=\nExecStart=' + start + '\nTimeoutStartSec=4s\nTimeoutStopSec=4s\nSendSIGKILL=yes\nKillMode=control-group\nRestartSec=1s\n';
     const file = this.override(unit), evidence = path.join(this.dir, unit + '.override.json');
     const previous = fs.existsSync(evidence) ? json(evidence).hash : null;
-    if (fs.existsSync(file) && digest(fs.readFileSync(file)) !== previous) throw Error('runtime configuration drift');
-    fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
-    const tmp = file + '.' + randomUUID() + '.tmp'; fs.writeFileSync(tmp, text, { flag: 'wx', mode: 0o600 }); fs.renameSync(tmp, file); atomicJson(evidence, { hash: digest(text) });
+    writeReadableUnitFile(file, text, previous);
+    atomicJson(evidence, { hash: digest(text) });
   }
   async cancel(context) {
     if (await this.check(this.plan.from, true, context.deadline)) return;

@@ -1,0 +1,193 @@
+import * as fs from 'node:fs';
+import os from 'node:os';
+import { spawnSync } from 'node:child_process';
+import { setTimeout as delay } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
+import { atomicJson, digest, json } from '/opt/notify-me-release/control/control-73e7d2c/lib/files.mjs';
+import { loadProfile, trusted } from '/opt/notify-me-release/control/control-73e7d2c/lib/systemd.mjs';
+
+if (process.getuid() !== 0) throw Error('administrator required');
+if (fileURLToPath(import.meta.url) !== '/opt/notify-me-release/activate-initial-release-20261201.mjs') throw Error('installed activation required');
+trusted(fileURLToPath(import.meta.url)); process.umask(0o077);
+async function activate() {
+  const p = loadProfile(), root = p.home + '/sandbox/toyproj_notify_me';
+  const oldHash = '6ab764fc15fb8539768851bb5c323af8ca4e89b75835ef49724dc0ebb4b5a096';
+  const newHash = '0913789141d9eb74275d72c444a47444a1343b31498baff6eb2115e542661c90';
+  const controlId = 'control-readable-20261201', control = p.root + '/control/' + controlId;
+  const receipt = p.root + '/initial-transition-ready.json', proofDir = p.state + '/initial-activation-20261201';
+  if (p.controlId !== 'control-73e7d2c' || p.uid !== 1001 || fs.realpathSync(process.execPath) !== p.node || digest(fs.readFileSync(p.state + '/profile.json')) !== oldHash) throw Error('fixed original installation changed');
+  const parent = '/proc/' + process.ppid;
+  if (fs.realpathSync(parent + '/exe') !== '/usr/bin/flock' || !fs.readFileSync(parent + '/cmdline', 'utf8').split('\0').includes(p.state + '/locks/notify-me.lock')) throw Error('target lock required');
+  const group = fs.readFileSync('/proc/self/cgroup', 'utf8').trim().split('\n').find(x => x.startsWith('0::'))?.slice(3);
+  if (!group) throw Error('resource scope required');
+  const cpu = fs.readFileSync('/sys/fs/cgroup' + group + '/cpu.max', 'utf8').trim().split(/\s+/), memory = fs.readFileSync('/sys/fs/cgroup' + group + '/memory.max', 'utf8').trim();
+  if (cpu[0] === 'max' || Number(cpu[0]) / Number(cpu[1]) > 1 || memory === 'max' || Number(memory) > 2 * 1024 ** 3 || os.getPriority() < 10) throw Error('activation resource limits missing');
+  if (!(Number(fs.readFileSync('/proc/meminfo', 'utf8').match(/^MemAvailable:\s+(\d+)/m)?.[1]) * 1024 >= 3 * 1024 ** 3)) throw Error('insufficient available memory');
+  const capacity = fs.statfsSync(p.root); if (capacity.bavail * capacity.bsize < 1024 ** 3 + 4 * 1024 ** 2) throw Error('space reserve insufficient');
+  function absent(file) { try { fs.lstatSync(file); } catch (error) { if (error.code === 'ENOENT') return; throw error; } throw Error('unexpected existing activation state'); }
+  for (const file of [control, receipt, proofDir, p.state + '/active.json', p.root + '/selected']) absent(file);
+  const units = ['notify-me.service', 'notify-me-proxy.service'];
+  for (const unit of units) {
+    absent(p.home + '/.config/systemd/user/' + unit + '.d/80-ds030-release.conf'); absent('/run/user/' + p.uid + '/systemd/user/' + unit + '.d/90-ds030-transition.conf');
+    for (const dir of [p.home + '/.config/systemd/user/' + unit + '.d', '/run/user/' + p.uid + '/systemd/user/' + unit + '.d']) {
+      let st; try { st = fs.lstatSync(dir); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+      if (st && (!st.isDirectory() || !(st.uid === p.uid ? (st.mode & 0o500) === 0o500 : st.uid === 0 && (st.mode & 0o005) === 0o005))) throw Error('existing unit directory unreadable by user manager');
+    }
+  }
+  const inventory = json(p.state + '/inventory.json');
+  function originalConfig() {
+    for (const row of inventory.configuration) { const st = fs.lstatSync(row.file); if (!st.isFile() || st.uid !== row.uid || st.gid !== row.gid || (st.mode & 0o777) !== row.mode || digest(fs.readFileSync(row.file)) !== row.sha256) throw Error('original configuration changed'); }
+  }
+  originalConfig();
+  const appReceipt = json(p.root + '/apps-preparation-result.json'); trusted(p.root + '/apps-preparation-result.json');
+  if (appReceipt.result !== 'published-awaiting-unprivileged-runtime-check' || appReceipt.profileHash !== oldHash || appReceipt.sourceMessage !== '3b040084' || appReceipt.servicesChanged) throw Error('application preparation not proven');
+  const proofBytes = fs.readFileSync(root + '/ds030-work/a1/evidence/protected-runtime-check.json');
+  if (digest(proofBytes) !== '131f15108da0871676f5be2a1968cd42060557f5e6d92579ff1bab616d835a46') throw Error('protected runtime proof changed');
+  const runtimeProof = JSON.parse(proofBytes);
+  if (runtimeProof.status !== 'passed' || !runtimeProof.protectedReleases || runtimeProof.rehearsal || !runtimeProof.usedServiceUnchanged || !runtimeProof.syntheticOnly || runtimeProof.checks.length !== 4) throw Error('protected runtime proof invalid');
+  const rows = [
+    { job: 'initial-a-20261201', hash: '84cc41857d006ad7e1ec5cd7ef0efd499b51c4aa8ad1aa2ba24a7baa7151c3e0' },
+    { job: 'initial-b-20261201', hash: 'edf5374e42bd6f2ed66e14fba317ff398b52813ccb2054a6b6c3f34db16c3666' },
+  ];
+  const plans = rows.map(row => {
+    const file = p.state + '/jobs/' + row.job + '/plan.json'; trusted(file); absent(p.state + '/jobs/' + row.job + '/launch.json');
+    if (digest(fs.readFileSync(file)) !== row.hash) throw Error('authorized plan changed');
+    const plan = json(file); if (plan.approval.sourceMessage !== '3b040084' || plan.baselineVerified || plan.initialBaselineAcknowledged || plan.profileHash !== oldHash) throw Error('unexpected baseline authorization');
+    return { file, original: plan, next: { ...plan, profileHash: newHash } };
+  });
+  const code = [
+    ['release-control.mjs', 'e1813214c1577e6711f878d52fbd52cc5a7f6463d0b88c482d3f7896f8c8db94'],
+    ['lib/files.mjs', '7d762f82c55d6daac18009360ebeb4e0559f93182e5b376e1880c96679e34459'],
+    ['lib/import.mjs', 'ef9a117a05f2f535e87e21270b14a3d8bfc15a404f5319b1728a3d392db83652'],
+    ['lib/systemd.mjs', '4a6b6a51bd57847e969c38b29165e3914bd46268864c1c0c4f521bf958e7aa9c'],
+    ['lib/transition.mjs', '93dd2178252fe9f9ac08af8bcc07be717c2cb31afdf4b916ed7ca85fccd5a082'],
+  ];
+  function input(file, expected) {
+    const fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
+    try { const st = fs.fstatSync(fd); if (!st.isFile() || st.uid !== p.uid || st.nlink !== 1 || st.size > 2 * 1024 ** 2) throw Error('bounded independent input required'); const bytes = fs.readFileSync(fd), end = fs.fstatSync(fd); if (end.size !== st.size || end.mtimeMs !== st.mtimeMs || digest(bytes) !== expected) throw Error('approved input changed'); return bytes; }
+    finally { fs.closeSync(fd); }
+  }
+  const sources = code.map(([name, hash]) => [name, input(root + '/deploy/ds030/' + name, hash)]);
+  const templates = units.map(unit => {
+    const dest = p.home + '/.config/systemd/user/' + unit + '.d/80-ds030-release.conf';
+    return { dest, bytes: input(root + '/aidlc/spaces/default/intents/261127-release-build-isolation/.aidlc-engine/installation-inputs/' + unit + '.80.conf', plans[1].next.configHashes[dest]) };
+  });
+  for (const dir of [control, control + '/lib']) { fs.mkdirSync(dir, { mode: 0o700 }); fs.chmodSync(dir, 0o755); }
+  for (const [name, bytes] of sources) {
+    const file = control + '/' + name, fd = fs.openSync(file, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | fs.constants.O_NOFOLLOW, 0o600);
+    try { fs.writeFileSync(fd, bytes); fs.fchmodSync(fd, 0o644); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+  }
+  trusted(control); fs.mkdirSync(proofDir, { mode: 0o700 });
+  const updated = await import(control + '/lib/systemd.mjs');
+  const clock = { now: () => Number(fs.readFileSync('/proc/uptime', 'utf8').split(' ')[0]) * 1000 };
+  const adapter = new updated.SystemdAdapter(p, plans[1].next, proofDir, clock);
+  const oldPids = { 'notify-me.service': 585087, 'notify-me-proxy.service': 520981 };
+  async function legacy() {
+    originalConfig();
+    for (const [unit, pid] of Object.entries(oldPids)) { const props = await adapter.properties(unit, clock.now() + 10000); if (Number(props.MainPID) !== pid || props.ActiveState !== 'active' || props.Job !== '0') throw Error('legacy service changed'); }
+  }
+  await legacy();
+  const fake = 'ds030-control-readable-20261201.service', runtime = '/run/user/' + p.uid + '/systemd/user';
+  const fragment = runtime + '/' + fake, dropinDir = runtime + '/' + fake + '.d', dropin = dropinDir + '/90-ds030-transition.conf';
+  absent(fragment); absent(dropinDir);
+  const beforeFake = await adapter.ctl('show', [fake, '--property=LoadState,ActiveState'], clock.now() + 10000);
+  if (!beforeFake.includes('LoadState=not-found') || !beforeFake.includes('ActiveState=inactive')) throw Error('test unit collision');
+  function removeOwned(record) {
+    const st = fs.lstatSync(record.path);
+    if (!st.isFile() || st.uid !== 0 || st.nlink !== 1 || st.ino !== record.ino || st.dev !== record.dev || fs.realpathSync(record.path) !== record.path || digest(fs.readFileSync(record.path)) !== record.sha256) throw Error('owned configuration changed; preserve for inspection');
+    fs.unlinkSync(record.path);
+  }
+  let fragmentOwned, dropinOwned;
+  try {
+    fragmentOwned = updated.writeReadableUnitFile(fragment, '[Unit]\nDescription=DS030 root readability proof\nRefuseManualStart=yes\n[Service]\nType=oneshot\nExecStart=/usr/bin/true\n');
+    adapter.override = () => dropin;
+    adapter.writeOverride('notify-me.service', 'legacy-a-20261201');
+    const st = fs.lstatSync(dropin); dropinOwned = { path: dropin, ino: st.ino, dev: st.dev, sha256: digest(fs.readFileSync(dropin)) };
+    if ((st.mode & 0o777) !== 0o644 || (fs.statSync(dropinDir).mode & 0o777) !== 0o755) throw Error('root runtime readability missing');
+    await adapter.ctl('daemon-reload', [], clock.now() + 10000);
+    const props = await adapter.properties(fake, clock.now() + 10000);
+    if (props.ActiveState !== 'inactive' || Number(props.MainPID) !== 0 || props.FragmentPath !== fragment || !props.DropInPaths?.split(' ').includes(dropin) || props.WorkingDirectory !== p.root + '/releases/legacy-a-20261201' || !props.ExecStart?.includes(p.root + '/releases/legacy-a-20261201/runtime/bin/node')) throw Error('user manager did not read root override');
+    atomicJson(proofDir + '/runtime-reader-proof.json', { at: new Date().toISOString(), unit: fake, rootMode: '0644', newDirectoryMode: '0755', userManagerLoaded: true, unitStarted: false });
+  } finally {
+    if (dropinOwned) { removeOwned(dropinOwned); fs.rmdirSync(dropinDir); }
+    if (fragmentOwned) removeOwned(fragmentOwned);
+    await adapter.ctl('daemon-reload', [], clock.now() + 10000);
+  }
+  await legacy();
+  const nextProfile = { ...p, controlId };
+  if (digest(JSON.stringify(nextProfile, null, 2) + '\n') !== newHash) throw Error('new profile differs from reviewed version');
+  atomicJson(proofDir + '/profile-before.json', p);
+  for (let i = 0; i < plans.length; i++) atomicJson(proofDir + '/plan-before-' + i + '.json', plans[i].original);
+  atomicJson(p.state + '/profile.json', nextProfile);
+  for (const row of plans) atomicJson(row.file, row.next);
+  const actualProfile = updated.loadProfile();
+  if (actualProfile.controlId !== controlId || digest(fs.readFileSync(p.state + '/profile.json')) !== newHash) throw Error('updated profile mismatch');
+  const actual = new updated.SystemdAdapter(actualProfile, plans[1].next, p.state + '/jobs/initial-b-20261201', clock);
+  const owned = []; let selected = false;
+  try {
+    await legacy();
+    for (const template of templates) owned.push(updated.writeReadableUnitFile(template.dest, template.bytes));
+    fs.symlinkSync('releases/legacy-a-20261201', p.root + '/selected'); selected = true;
+    plans[1].next = { ...plans[1].next, baselineVerified: true, initialBaselineAcknowledged: true };
+    atomicJson(plans[1].file, plans[1].next); actual.plan = plans[1].next;
+    await actual.ctl('daemon-reload', [], clock.now() + 10000);
+    for (const unit of units) {
+      const props = await actual.properties(unit, clock.now() + 10000);
+      if (!props.DropInPaths?.split(' ').includes(p.home + '/.config/systemd/user/' + unit + '.d/80-ds030-release.conf')) throw Error('persistent release wiring not loaded');
+    }
+    await actual.preflight();
+    originalConfig();
+    atomicJson(receipt, { at: new Date().toISOString(), approvalId: 'ds030-initial-20261201', sourceMessage: '3b040084', controlId, previousControlId: p.controlId, profileHash: newHash, runtimeReaderProven: true, protectedRuntimeProven: true, selected: 'legacy-a-20261201', baselineVerified: true, initialBaselineAcknowledged: true, result: 'ready-for-approved-begin', servicesRestarted: false });
+    fs.chmodSync(receipt, 0o644);
+    console.log(JSON.stringify({ result: 'ready-for-approved-begin', controlId, profileHash: newHash, servicesRestarted: false, receipt }));
+  } catch (error) {
+    plans[1].next = { ...plans[1].next, baselineVerified: false, initialBaselineAcknowledged: false };
+    atomicJson(plans[1].file, plans[1].next);
+    try {
+      absent(p.state + '/active.json'); absent(p.state + '/jobs/initial-b-20261201/launch.json'); await legacy();
+      if (selected) { if (fs.readlinkSync(p.root + '/selected') !== 'releases/legacy-a-20261201') throw Error('selection drift'); fs.unlinkSync(p.root + '/selected'); }
+      for (const record of owned.reverse()) removeOwned(record);
+      await actual.ctl('daemon-reload', [], clock.now() + 10000);
+    } catch { throw Error('activation failed; preserve state for manual inspection'); }
+    throw error;
+  }
+}
+
+async function observe() {
+  const p = loadProfile();
+  if (p.controlId !== 'control-readable-20261201' || fs.realpathSync(process.execPath) !== p.node) throw Error('corrected control required');
+  const dir = p.state + '/jobs/initial-b-20261201';
+  if (!fs.existsSync(dir + '/launch.json')) throw Error('approved transition not started');
+  const env = { PATH: '/usr/sbin:/usr/bin:/sbin:/bin', LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8' };
+  const terminal = new Set(['applied', 'applied-cleanup-required', 'rolled-back', 'manual-required']);
+  const deadline = performance.now() + 420000;
+  let state = null, active = 'unknown', settled = false;
+  while (performance.now() <= deadline) {
+    if (fs.existsSync(dir + '/journal.json')) state = json(dir + '/journal.json');
+    const unit = spawnSync('/usr/bin/systemctl', ['show', 'notify-me-release-initial-b-20261201.service', '--property=ActiveState', '--value'], { env, encoding: 'utf8', timeout: 5000 });
+    active = unit.status === 0 ? unit.stdout.trim() : 'unknown';
+    if (['inactive', 'failed'].includes(active)) { settled = true; break; }
+    await delay(1000);
+  }
+  if (fs.existsSync(dir + '/journal.json')) state = json(dir + '/journal.json');
+  const activeRecord = fs.existsSync(p.state + '/active.json') ? json(p.state + '/active.json') : null;
+  const pending = activeRecord?.job === 'initial-b-20261201' ? activeRecord.pending : null;
+  if (state && (state.job !== 'initial-b-20261201' || state.from !== 'legacy-a-20261201' || state.to !== 'isolated-b-20261201' || state.approval?.sourceMessage !== '3b040084')) throw Error('unexpected transition journal');
+  let selected = null;
+  try { const target = fs.readlinkSync(p.root + '/selected'); if (['releases/legacy-a-20261201', 'releases/isolated-b-20261201'].includes(target)) selected = target.slice(9); } catch {}
+  let verified = false;
+  if (settled && state && terminal.has(state.result) && state.result !== 'manual-required') {
+    const expected = state.result === 'rolled-back' ? state.from : state.to;
+    if (selected === expected) {
+      const check = spawnSync(p.node, [p.root + '/control/' + p.controlId + '/release-control.mjs', 'verify', '--job', state.job, '--release', expected], { env, encoding: 'utf8', timeout: 45000 });
+      verified = check.status === 0;
+    }
+  }
+  const elapsedMs = state && Number.isFinite(state.finished - state.t0) ? state.finished - state.t0 : null;
+  const result = state && terminal.has(state.result) ? state.result : 'unsettled';
+  const output = { at: new Date().toISOString(), job: 'initial-b-20261201', controlId: p.controlId, approvalSource: '3b040084', result, selected, controllerSettled: settled, controllerActiveState: active, pending, verified, elapsedMs, within300Seconds: elapsedMs === null ? null : elapsedMs <= 300000, cleanupRequired: state?.cleanupRequired ?? null, candidateFailureOperation: state?.candidateFailureOperation ?? null, recoveryFailureOperation: state?.recoveryFailureOperation ?? null };
+  atomicJson(p.root + '/deployment-outcome.json', output); fs.chmodSync(p.root + '/deployment-outcome.json', 0o644);
+  console.log(JSON.stringify(output));
+  if (!settled || pending !== false || !verified || !['applied', 'rolled-back'].includes(result) || state?.cleanupRequired) process.exitCode = 1;
+}
+if (process.argv.includes('--observe')) await observe(); else await activate();

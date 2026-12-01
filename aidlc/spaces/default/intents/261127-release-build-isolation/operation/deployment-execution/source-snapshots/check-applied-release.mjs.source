@@ -1,0 +1,33 @@
+import * as fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { SystemdAdapter } from '../../../../../../deploy/ds030/lib/systemd.mjs';
+import { atomicJson, digest, json } from '../../../../../../deploy/ds030/lib/files.mjs';
+const root = process.cwd(), parent = root + '/ds030-work/a1/evidence';
+const outputPath='/opt/notify-me-release/deployment-outcome.json';
+const st=fs.lstatSync(outputPath);if(!st.isFile()||st.uid!==0||st.mode&0o022)throw Error('untrusted deployment result');
+const result=json(outputPath),ready=json('/opt/notify-me-release/initial-transition-ready.json');
+if(result.result!=='applied'||!result.verified||!result.controllerSettled||result.pending!==false||result.cleanupRequired||result.selected!=='isolated-b-20261201'||ready.profileHash!=='0913789141d9eb74275d72c444a47444a1343b31498baff6eb2115e542661c90')throw Error('applied result not complete');
+const profile=json(root+'/aidlc/spaces/default/intents/261127-release-build-isolation/.aidlc-engine/installation-inputs/profile.json');profile.controlId='control-readable-20261201';
+if(digest(JSON.stringify(profile,null,2)+'\n')!==ready.profileHash)throw Error('profile reference mismatch');
+const plan=json(root+'/aidlc/spaces/default/intents/261127-release-build-isolation/.aidlc-engine/installation-inputs/initial-b-20261201.plan.json');
+const adapter=new SystemdAdapter(profile,plan,'unused',{now:()=>performance.now()});
+adapter.ctl=async(action,args,deadline)=>{
+ if(action!=='show')throw Error('post-deployment read-only inspection');
+ const r=spawnSync('/usr/bin/systemctl',['--user','show',...args],{env:{PATH:'/usr/bin:/bin',XDG_RUNTIME_DIR:'/run/user/1001',DBUS_SESSION_BUS_ADDRESS:'unix:path=/run/user/1001/bus'},encoding:'utf8',timeout:Math.max(1,Math.floor(Math.min(5000,deadline-performance.now())))});
+ if(r.status!==0)throw Error('cannot inspect applied unit');return r.stdout;
+};
+adapter.assertConfig();
+if(await adapter.selected()!==result.selected||!await adapter.check(result.selected,true,performance.now()+45000))throw Error('applied composite verification failed');
+const units={};
+for(const unit of ['notify-me.service','notify-me-proxy.service']){
+ const props=await adapter.properties(unit,performance.now()+5000);
+ if(props.Job!=='0'||props.ActiveState!=='active'||!props.DropInPaths?.split(' ').includes(profile.home+'/.config/systemd/user/'+unit+'.d/80-ds030-release.conf')||props.DropInPaths.includes('90-ds030-transition.conf'))throw Error('persistent wiring or cleanup incomplete');
+ const pid=Number(props.MainPID);units[unit]={pid,active:true,cwd:fs.realpathSync('/proc/'+pid+'/cwd'),executable:fs.realpathSync('/proc/'+pid+'/exe'),loadedPersistent:true,runtimeOverrideAbsent:true};
+}
+const before=json(root+'/aidlc/spaces/default/intents/261127-release-build-isolation/.aidlc-engine/installation-inputs/inventory.json');
+for(const row of before.configuration){const stat=fs.lstatSync(row.file);if(stat.uid!==row.uid||stat.gid!==row.gid||(stat.mode&0o777)!==row.mode||digest(fs.readFileSync(row.file))!==row.sha256)throw Error('original config metadata changed');}
+const sourceRow=plan.manifests[result.selected];
+const controlFile='/opt/notify-me-release/control/control-readable-20261201/lib/systemd.mjs';
+if(digest(fs.readFileSync(controlFile))!=='4a6b6a51bd57847e969c38b29165e3914bd46268864c1c0c4f521bf958e7aa9c')throw Error('applied control source mismatch');
+const evidence={at:new Date().toISOString(),result:'passed',selected:result.selected,controlId:profile.controlId,manifest:sourceRow,units,apiHealth:204,proxyInternal:404,staticAssetsVerified:true,persistentReferencesVerified:true,originalConfigurationsPreserved:before.configuration.length,operatingDataContentsRead:false,servicesRestartedByThisCheck:false,elapsedMs:result.elapsedMs,cleanupRequired:false,hostRebootTested:false,productionRollbackExercised:false};
+atomicJson(parent+'/applied-release-check.json',evidence);console.log(JSON.stringify(evidence));

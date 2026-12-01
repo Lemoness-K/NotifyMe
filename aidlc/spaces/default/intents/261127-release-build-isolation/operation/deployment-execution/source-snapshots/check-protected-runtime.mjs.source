@@ -1,0 +1,94 @@
+import * as fs from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import { createServer } from 'node:net';
+import { setTimeout as wait } from 'node:timers/promises';
+import { digest, json, atomicJson, verifyRelease } from '../../../../../../deploy/ds030/lib/files.mjs';
+import { resourceGuard, snapshotLive, buildScopeArgs, cleanEnvironment, cleanupBuildScope } from '../../../../../../scripts/ds030-verify-isolated.mjs';
+const rehearsal=process.argv.includes('--rehearse');
+if(process.getuid()!==1001)throw Error('unprivileged target account required');
+const probeTag=randomBytes(4).toString('hex');
+const titleA='보호 시험 A '+probeTag,titleB='보호 최신 자료 B '+probeTag;
+const root = process.cwd(), parent = root + '/ds030-work/a1', work = root + '/.local/ds030/runtime-check-v2-20261201';
+async function stop(child) {
+  if (!child || child.exitCode !== null) return;
+  const ended = new Promise(resolve => child.once('exit', resolve)); child.kill('SIGTERM');
+  const timer = setTimeout(() => child.kill('SIGKILL'), 5000);
+  try { await ended; } finally { clearTimeout(timer); }
+}
+if (process.argv.includes('--worker')) {
+  resourceGuard(); const before = snapshotLive();
+  const bundles = json(parent + '/evidence/legacy-bundles.json');
+  for (const row of bundles.bundles) {
+    const base=rehearsal?root+'/.local/ds030/'+row.job+'/bundle':'/opt/notify-me-release/releases/'+row.release,bytes=fs.readFileSync(base+'/manifest.json');
+    if(digest(bytes)!==row.manifest)throw Error('manifest changed');
+    const manifest=JSON.parse(bytes);for(const file of manifest.files){const st=fs.lstatSync(base+'/'+file.path);if(!st.isFile()||st.nlink!==1||st.uid!==(rehearsal?process.getuid():0))throw Error('input metadata changed');if((file.path.startsWith('dist/')||file.path.startsWith('runtime/')||file.path.endsWith('.node'))&&digest(fs.readFileSync(base+'/'+file.path))!==file.sha256)throw Error('runtime input changed');}
+  }
+  if(fs.realpathSync(work)!==work||fs.statSync(work).uid!==process.getuid())throw Error('fixture directory changed');
+  for(const label of ['certificate','migration','bootstrap'])if(json(parent+'/evidence/runtime-v2-'+label+'.json').status!==0)throw Error('completed synthetic fixture required');
+  const previous=json(parent+'/evidence/legacy-runtime-check.json');if(!previous.syntheticOnly||!previous.usedServiceUnchanged||JSON.stringify(previous.bundles)!==JSON.stringify(bundles.bundles))throw Error('fixture provenance changed');
+  for (const port of [44443,44444]) { const socket = createServer(); await new Promise((resolve,reject) => { socket.once('error',reject); socket.listen(port,'127.0.0.1',resolve); }); await new Promise(resolve => socket.close(resolve)); }
+  const folder = parent + '/tools/fonts';
+  const env = { ...cleanEnvironment(process.env), HOME: parent + '/home', TMPDIR: parent + '/tmp', PLAYWRIGHT_BROWSERS_PATH: parent + '/browsers', FONTCONFIG_FILE: folder + '/fonts.conf', FONTCONFIG_PATH: folder, LD_LIBRARY_PATH: parent + '/tools/browser-libs', NOTIFY_MODE: 'local', NOTIFY_SYNTHETIC_AUTH: '1', NOTIFY_SYNTHETIC_KEY: randomBytes(32).toString('hex'), NOTIFY_HOST: '127.0.0.1', NOTIFY_PORT: '44443', NOTIFY_ORIGIN: 'https://127.0.0.1:44444', NOTIFY_DATABASE_PATH: work + '/synthetic.sqlite', DATABASE_URL: 'file:' + work + '/synthetic.sqlite', NOTIFY_TLS_KEY_FILE: work + '/tls-key.pem', NOTIFY_TLS_CERT_FILE: work + '/tls-cert.pem' };
+  function checked(cmd, args, cwd) { const start=Date.now();const r = spawnSync(cmd, args, { cwd, env, encoding:'utf8', timeout: 60000 });const label=args.includes('migrate')?'migration':cmd.endsWith('openssl')?'certificate':'bootstrap';atomicJson(parent+'/evidence/protected-runtime-'+probeTag+'-'+label+'.json',{label,elapsedMs:Date.now()-start,status:r.status,signal:r.signal,errorCode:r.error?.code??null,prismaErrorClass:r.stderr?.match(/\bP\d{4}\b/)?.[0]??null}); if (r.status !== 0) throw Error('synthetic '+label+' failed'); }
+  env.NOTIFY_TLS_CERT_FILE=work+'/protected-'+probeTag+'-cert.pem';
+  checked('/usr/bin/openssl', ['req','-new','-x509','-key',env.NOTIFY_TLS_KEY_FILE,'-out',env.NOTIFY_TLS_CERT_FILE,'-days','1','-subj','/CN=localhost','-addext','subjectAltName=IP:127.0.0.1,DNS:localhost'],work);
+  const { chromium, expect } = await import(parent + '/source/node_modules/@playwright/test/index.mjs');
+  let browser, app, proxy, status = 'failed'; const checks = [];
+  const first = bundles.bundles[0], second = bundles.bundles[1];
+  const visible = root + '/ds030-work/protected-runtime-'+probeTag;
+  if (rehearsal && fs.existsSync(visible)) throw Error('visible runtime path exists');
+  if(rehearsal)fs.mkdirSync(visible,{mode:0o700}); const moved=[];
+  const original = row => root + '/.local/ds030/' + row.job + '/bundle';
+  const base = row => rehearsal ? visible + '/' + row.release : '/opt/notify-me-release/releases/' + row.release;
+  async function launch(row, page) {
+    const appLog=fs.openSync(work+'/protected-'+probeTag+'-app.log','a',0o600);
+    app = spawn(base(row) + '/runtime/bin/node', ['dist/server/main.js'], { cwd: base(row), env, stdio: ['ignore',appLog,appLog] });fs.closeSync(appLog);
+    const conf = '{\n admin off\n auto_https off\n}\nhttps://127.0.0.1:44444 {\n bind 127.0.0.1\n tls ' + env.NOTIFY_TLS_CERT_FILE + ' ' + env.NOTIFY_TLS_KEY_FILE + '\n handle /internal* {\n respond 404\n }\n handle /api/v1/* {\n reverse_proxy https://127.0.0.1:44443 {\n transport http {\n tls_insecure_skip_verify\n }\n }\n }\n handle {\n root * ' + base(row) + '/dist/web\n try_files {path} /index.html\n file_server\n }\n}\n';
+    const file = work + '/protected-' + probeTag + '-' + row.release + '.Caddyfile';
+    if(fs.existsSync(file)&&(!fs.lstatSync(file).isFile()||fs.lstatSync(file).uid!==process.getuid()))throw Error('fixture config changed');
+    fs.writeFileSync(file, conf, { mode:0o600 });
+    const proxyLog=fs.openSync(work+'/protected-'+probeTag+'-proxy.log','a',0o600);
+    proxy = spawn(rehearsal ? parent + '/tools/caddy' : '/opt/notify-me-release/tools/node24-21-caddy2-6-2-arm64/caddy', ['run','--config',file,'--adapter','caddyfile'], { cwd: work, env: { ...cleanEnvironment(process.env), HOME:work, XDG_CONFIG_HOME:work+'/config', XDG_DATA_HOME:work+'/data' }, stdio:['ignore',proxyLog,proxyLog] });fs.closeSync(proxyLog);
+    for (let tries=0;tries<60;tries++) {
+      if (app.exitCode !== null || proxy.exitCode !== null) throw Error('synthetic service stopped');
+      try { const r=await page.request.get(env.NOTIFY_ORIGIN + '/api/v1/client-config', {timeout:500});if(r.ok())return;if(tries===59)atomicJson(parent+'/evidence/protected-'+probeTag+'-probe.json',{status:r.status()}); } catch(error) {if(tries===59)atomicJson(parent+'/evidence/protected-'+probeTag+'-probe.json',{errorName:error.name,message:error.message.slice(0,250)});}
+      await wait(300);
+    }
+    throw Error('synthetic service not ready');
+  }
+  try {
+    if(rehearsal)for(const row of bundles.bundles){fs.renameSync(original(row),base(row));moved.push(row);}
+    const executablePath=parent+'/browsers/chromium_headless_shell-1255/chrome-headless-shell-linux-arm64/chrome-headless-shell';
+    if(!fs.lstatSync(executablePath).isFile())throw Error('isolated browser absent');
+    browser = await chromium.launch({ env, executablePath }); const page = await browser.newPage({ ignoreHTTPSErrors:true, locale:'ko-KR', viewport:{width:390,height:720}, hasTouch:true });
+    await launch(first, page);
+    for (const rel of JSON.parse(fs.readFileSync(base(first)+'/manifest.json')).assets) {
+      const response = await page.request.get(env.NOTIFY_ORIGIN + '/' + rel.slice('dist/web/'.length));
+      if (!response.ok() || digest(await response.body()) !== digest(fs.readFileSync(base(first) + '/' + rel))) throw Error('served web hash mismatch');
+      const direct = await page.request.get('https://127.0.0.1:44443/' + rel.slice('dist/web/'.length));
+      if (!direct.ok() || digest(await direct.body()) !== digest(fs.readFileSync(base(first) + '/' + rel))) throw Error('API static hash mismatch');
+    }
+    if ((await page.request.get(env.NOTIFY_ORIGIN + '/internal/health')).status() !== 404) throw Error('internal route exposed');
+    checks.push('A-boot-static-hashes-internal404');
+    async function login() { await page.goto(env.NOTIFY_ORIGIN); await page.getByRole('button',{name:'테스트 계정으로 로그인'}).click(); }
+    async function create(title) { await page.getByRole('link',{name:'리마인더 추가'}).click(); await page.getByLabel('제목').fill(title); await page.getByLabel('예약 시각').fill('2032-10-24T12:00'); await page.getByRole('button',{name:'저장',exact:true}).press('Enter'); await expect(page.getByText(title)).toBeVisible(); }
+    await login(); await create(titleA); checks.push('A-create');
+    await stop(proxy); await stop(app); await launch(second,page); await login();
+    await expect(page.getByText(titleA)).toBeVisible(); await create(titleB); checks.push('B-read-A-and-create-latest');
+    await stop(proxy); await stop(app); await launch(first,page); await login();
+    await expect(page.getByText(titleB)).toBeVisible(); checks.push('A-read-latest-B-after-restart');
+    status='passed';
+  } finally {
+    await browser?.close(); await stop(proxy); await stop(app);
+    for(const row of moved){if(fs.existsSync(original(row)))throw Error('original bundle path collision');fs.renameSync(base(row),original(row));}
+    if(rehearsal)fs.rmdirSync(visible);
+    const unchanged = snapshotLive().fingerprint === before.fingerprint;
+    atomicJson(parent + '/evidence/' + (rehearsal ? 'protected-runtime-rehearsal.json' : 'protected-runtime-check.json'), { status, checks, rehearsal, protectedReleases:!rehearsal, probeTag, usedServiceUnchanged:unchanged, syntheticOnly:true, reusedCompletedFixture:'runtime-check-v2-20261201', inputPrecheck:'pinned manifests, regular independent files, executable/server/web/native hashes; full dependency hashes verified at bundle creation', bundles:bundles.bundles, operatingDataRead:false, liveMemoryEquivalence:false, actualSystemdTransition:false });
+    if (!unchanged) throw Error('used service changed');
+  }
+} else {
+  const args=buildScopeArgs(root,'unused',fs.realpathSync(process.argv[1]));args.splice(-3,3,'--worker');if(rehearsal)args.push('--rehearse');const unit=args.find(x=>x.startsWith('--unit=')).slice(7);
+  try { const r=spawnSync('/usr/bin/systemd-run',args,{env:{...cleanEnvironment(process.env),XDG_RUNTIME_DIR:'/run/user/'+process.getuid(),DBUS_SESSION_BUS_ADDRESS:'unix:path=/run/user/'+process.getuid()+'/bus'},stdio:'inherit'});process.exitCode=r.status??1; }
+  finally { await cleanupBuildScope(unit); }
+}

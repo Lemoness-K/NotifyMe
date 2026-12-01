@@ -1,0 +1,19 @@
+import * as fs from 'node:fs';
+import { atomicJson, digest, json, verifyRelease } from '../../../../../../deploy/ds030/lib/files.mjs';
+if(process.getuid()!==1001)throw Error('target account required');
+const root=process.cwd(),outcome=json('/opt/notify-me-release/deployment-outcome.json'),proof=json(root+'/ds030-work/a1/evidence/applied-release-check.json');
+if(outcome.result!=='applied'||!outcome.verified||outcome.pending!==false||outcome.cleanupRequired||proof.result!=='passed')throw Error('verified applied release required');
+const rows=[['initial-a-20261201','legacy-a-20261201','3848054dfd8cbd9c853457434ddd401d56e89ff8fed5a7e00688921cbe13bb16'],['initial-b-20261201','isolated-b-20261201','fb92d5c4c7e52e9a25c11045888dd4e41d22e2536471604831ef2600eada64b5']];
+for(const [job,release,hash]of rows){
+ const source=root+'/.local/ds030/'+job+'/bundle',protectedRoot='/opt/notify-me-release/releases/'+release;
+ if(fs.realpathSync(source)!==source||fs.statSync(protectedRoot).uid!==0||digest(fs.readFileSync(protectedRoot+'/manifest.json'))!==hash)throw Error('archive identity mismatch');
+ for(const pid of fs.readdirSync('/proc').filter(x=>/^\d+$/.test(x))){try{if(fs.readlinkSync('/proc/'+pid+'/cwd').startsWith(source)||fs.readlinkSync('/proc/'+pid+'/exe').startsWith(source))throw Error('source process still active');}catch(e){if(e.message==='source process still active')throw e;}}
+ const verified=verifyRelease(source,hash);
+ for(const item of verified.manifest.files){const st=fs.lstatSync(source+'/'+item.path);if(st.uid!==1001||!st.isFile()||st.nlink!==1)throw Error('unexpected user source ownership');}
+ const archived=root+'/.local/ds030/'+job+'/archived-manifest.json';
+ if(fs.existsSync(archived))throw Error('archive already exists');
+ fs.copyFileSync(source+'/manifest.json',archived,fs.constants.COPYFILE_EXCL);
+ atomicJson(root+'/.local/ds030/'+job+'/archive-record.json',{at:new Date().toISOString(),source,manifest:hash,protectedRoot,operatingReleaseRemoved:false,operatingDataRead:false});
+ fs.rmSync(source,{recursive:true});
+}
+console.log(JSON.stringify({archivedUserBundles:2,protectedReleasesRetained:2,operatingFilesChanged:false}));

@@ -1,0 +1,88 @@
+import * as fs from 'node:fs';
+import os from 'node:os';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { atomicJson, digest, json, verifyRelease } from '/opt/notify-me-release/control/control-73e7d2c/lib/files.mjs';
+import { loadProfile, trusted } from '/opt/notify-me-release/control/control-73e7d2c/lib/systemd.mjs';
+
+if (process.getuid() !== 0) throw Error('administrator required');
+const script = fileURLToPath(import.meta.url);
+if (script !== '/opt/notify-me-release/prepare-approved-apps-20261201.mjs') throw Error('installed preparation required');
+trusted(script);
+const p = loadProfile();
+if (p.controlId !== 'control-73e7d2c' || fs.realpathSync(process.execPath) !== p.node || p.uid !== 1001) throw Error('fixed installation mismatch');
+const profileHash = '6ab764fc15fb8539768851bb5c323af8ca4e89b75835ef49724dc0ebb4b5a096';
+if (digest(fs.readFileSync(p.state + '/profile.json')) !== profileHash) throw Error('profile changed');
+const parent = '/proc/' + process.ppid;
+if (fs.realpathSync(parent + '/exe') !== '/usr/bin/flock' || !fs.readFileSync(parent + '/cmdline', 'utf8').split('\0').includes(p.state + '/locks/notify-me.lock')) throw Error('target lock required');
+const group = fs.readFileSync('/proc/self/cgroup', 'utf8').trim().split('\n').find(x => x.startsWith('0::'))?.slice(3);
+if (!group) throw Error('resource scope required');
+const cg = '/sys/fs/cgroup' + group;
+const cpu = fs.readFileSync(cg + '/cpu.max', 'utf8').trim().split(/\s+/);
+const memory = fs.readFileSync(cg + '/memory.max', 'utf8').trim();
+if (cpu[0] === 'max' || Number(cpu[0]) / Number(cpu[1]) > 1 || memory === 'max' || Number(memory) > 2 * 1024 ** 3 || os.getPriority() < 10) throw Error('preparation resource limits missing');
+const env = { PATH: '/usr/sbin:/usr/bin:/sbin:/bin', LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8' };
+const rows = [
+  { job: 'initial-a-20261201', release: 'legacy-a-20261201', planHash: '62457d7f870576b7e4d394aaa940346dee2c371684294b99b35ed18bacdbd432', manifest: '3848054dfd8cbd9c853457434ddd401d56e89ff8fed5a7e00688921cbe13bb16' },
+  { job: 'initial-b-20261201', release: 'isolated-b-20261201', planHash: '41ee8621fc5d0c4ca5780c14ce8226f43ac5db33234517e1abc95217f4440160', manifest: 'fb92d5c4c7e52e9a25c11045888dd4e41d22e2536471604831ef2600eada64b5' },
+];
+const inventory = json(p.state + '/inventory.json');
+const legacyPids = { 'notify-me.service': 585087, 'notify-me-proxy.service': 520981 };
+const receipt = p.root + '/apps-preparation-result.json';
+function absent(file) { try { fs.lstatSync(file); } catch (error) { if (error.code === 'ENOENT') return; throw error; } throw Error('unexpected existing preparation or wiring'); }
+function unchanged() {
+  const availableMemory = Number(fs.readFileSync('/proc/meminfo', 'utf8').match(/^MemAvailable:\s+(\d+)/m)?.[1]) * 1024;
+  if (!(availableMemory >= 3 * 1024 ** 3)) throw Error('insufficient available memory');
+  absent(p.root + '/selected');
+  for (const unit of Object.keys(legacyPids)) absent(p.home + '/.config/systemd/user/' + unit + '.d/80-ds030-release.conf');
+  for (const row of inventory.configuration) {
+    const st = fs.lstatSync(row.file);
+    if (!st.isFile() || st.uid !== row.uid || st.gid !== row.gid || (st.mode & 0o777) !== row.mode || digest(fs.readFileSync(row.file)) !== row.sha256) throw Error('original configuration changed');
+  }
+  for (const [unit, pid] of Object.entries(legacyPids)) {
+    const result = spawnSync('/usr/sbin/runuser', ['-u', p.user, '--', '/usr/bin/env', '-i', 'PATH=/usr/bin:/bin', 'XDG_RUNTIME_DIR=/run/user/' + p.uid, 'DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/' + p.uid + '/bus', '/usr/bin/systemctl', '--user', 'show', unit, '--property=MainPID,ActiveState'], { env, encoding: 'utf8', timeout: 5000 });
+    const props = Object.fromEntries((result.stdout ?? '').trim().split('\n').map(x => { const n=x.indexOf('='); return [x.slice(0,n),x.slice(n+1)]; }));
+    if (result.status !== 0 || Number(props.MainPID) !== pid || props.ActiveState !== 'active') throw Error('legacy service changed');
+  }
+}
+async function health() {
+  for (const [port, expected] of [[3443, 204], [3444, 404]]) {
+    const response = await fetch('http://127.0.0.1:' + port + '/internal/health', { redirect: 'error', signal: AbortSignal.timeout(5000) });
+    if (response.status !== expected) throw Error('legacy health changed');
+  }
+}
+function space(copies) {
+  const stat = fs.statfsSync(p.root), available = stat.bavail * stat.bsize;
+  const required = (copies * 600 + 1024) * 1024 ** 2;
+  if (available < required) throw Error('insufficient space reserve');
+  console.log(JSON.stringify({ remainingCopies: copies, availableMiB: Math.floor(available / 1024 ** 2), requiredMiB: required / 1024 ** 2 }));
+}
+absent(p.state + '/active.json'); absent(receipt); unchanged(); await health(); space(4);
+const plans = rows.map(row => {
+  const dir = p.state + '/jobs/' + row.job, file = dir + '/plan.json';
+  trusted(file); absent(dir + '/launch.json'); absent(p.root + '/releases/' + row.release);
+  if (fs.readdirSync(p.root + '/staging/' + row.job).length || digest(fs.readFileSync(file)) !== row.planHash) throw Error('job changed or partial preparation exists');
+  const plan = json(file);
+  if (plan.approval.id || plan.baselineVerified || plan.initialBaselineAcknowledged || plan.profileHash !== profileHash) throw Error('unexpected authorization');
+  if (plan.manifests[row.release] !== row.manifest) throw Error('manifest changed');
+  return [file, { ...plan, approval: { id: 'ds030-initial-20261201', scope: 'service-transition', sourceMessage: '3b040084' } }];
+});
+for (const [file, plan] of plans) atomicJson(file, plan);
+let copies = 4;
+for (const row of rows) for (const verb of ['stage', 'publish']) {
+  unchanged(); await health(); space(copies);
+  console.log(JSON.stringify({ phase: verb, job: row.job, release: row.release }));
+  const result = spawnSync(p.node, [p.root + '/control/' + p.controlId + '/release-control.mjs', verb, '--job', row.job], { env, stdio: 'inherit' });
+  if (result.status !== 0) throw Error('protected application preparation failed; preserve partial evidence');
+  copies--;
+}
+const releases = rows.map(row => {
+  const base = p.root + '/releases/' + row.release;
+  trusted(base); const verified = verifyRelease(base, row.manifest);
+  for (const entry of verified.manifest.files) { const file = base + '/' + entry.path; trusted(fs.realpathSync(file)); const st=fs.lstatSync(file); if (!st.isFile() || st.nlink !== 1 || st.uid !== 0 || st.mode & 0o022) throw Error('protected file ownership mismatch'); }
+  return { release: row.release, manifest: verified.digest, files: verified.manifest.files.length };
+});
+unchanged(); await health(); space(0);
+atomicJson(receipt, { at: new Date().toISOString(), approvalId: 'ds030-initial-20261201', sourceMessage: '3b040084', profileHash, releases, result: 'published-awaiting-unprivileged-runtime-check', servicesChanged: false, selectionCreated: false, newDropinsCreated: false });
+fs.chmodSync(receipt, 0o644);
+console.log(JSON.stringify({ result: 'published-awaiting-unprivileged-runtime-check', servicesChanged: false, receipt }));
