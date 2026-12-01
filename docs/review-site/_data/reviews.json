@@ -1257,5 +1257,88 @@
         "source_path": "aidlc/spaces/default/intents/261127-release-build-isolation/operation/environment-provisioning/roadmap-handoff.md"
       }
     ]
+  },
+  {
+    "id": "261127-release-build-isolation/deployment-execution/20261201-101944185988",
+    "intent": "261127-release-build-isolation",
+    "stage": "deployment-execution",
+    "stage_title": "실제 서비스 전환 결과",
+    "created_at": "2026-12-01T10:19:44.185988+00:00",
+    "next_stage": "Observability Setup",
+    "summary": "개발 checkout과 사용 API·웹의 실제 분리 완료. B 적용·정상 확인 2.31초, 기존 설정·영속 참조·DS-027 보존, 복구 A 유지. 운영 관측과 사용자 확인이 남아 있음.",
+    "files": [
+      {
+        "title": "DS-030 로드맵 전달 결과",
+        "summary": "- [실제 전환 기록](deployment-log.md), [검증 결과](smoke-test-results.md), [서비스 상태](health-check-report.md), [구현 검토](implementation-review.md), [승인안](service-transition-plan.md).",
+        "url": "/reviews/261127-release-build-isolation/deployment-execution/20261201-101944185988/01-roadmap-handoff/",
+        "source_path": "aidlc/spaces/default/intents/261127-release-build-isolation/operation/deployment-execution/roadmap-handoff.md"
+      },
+      {
+        "title": "DS-030 실제 서비스 전환 기록",
+        "summary": "- [배포 구성](../deployment-pipeline/cd-config.md), [배포 전략](../deployment-pipeline/deployment-strategy.md), [환경 목록](../environment-provisioning/environment-inventory.md), [전환 승인안](s...",
+        "url": "/reviews/261127-release-build-isolation/deployment-execution/20261201-101944185988/02-deployment-log/",
+        "source_path": "aidlc/spaces/default/intents/261127-release-build-isolation/operation/deployment-execution/deployment-log.md"
+      },
+      {
+        "title": "DS-030 전환 검증 결과",
+        "summary": "- [배포 구성](../deployment-pipeline/cd-config.md), [배포 전략](../deployment-pipeline/deployment-strategy.md), [환경 목록](../environment-provisioning/environment-inventory.md), [실제 전환 기록]...",
+        "url": "/reviews/261127-release-build-isolation/deployment-execution/20261201-101944185988/03-smoke-test-results/",
+        "source_path": "aidlc/spaces/default/intents/261127-release-build-isolation/operation/deployment-execution/smoke-test-results.md"
+      },
+      {
+        "title": "DS-030 전환 후 서비스 상태",
+        "summary": "- [배포 구성](../deployment-pipeline/cd-config.md), [배포 전략](../deployment-pipeline/deployment-strategy.md), [환경 목록](../environment-provisioning/environment-inventory.md), [전환 기록](de...",
+        "url": "/reviews/261127-release-build-isolation/deployment-execution/20261201-101944185988/04-health-check-report/",
+        "source_path": "aidlc/spaces/default/intents/261127-release-build-isolation/operation/deployment-execution/health-check-report.md"
+      },
+      {
+        "title": "DS-030 전환 도구 구현·검증",
+        "summary": "- [실제 전환 기록](deployment-log.md), [시험 결과](smoke-test-results.md), [서비스 상태](health-check-report.md), [권한 보완](runtime-readability-and-activation.md), [부분 준비 이어가기](partial-preparati...",
+        "url": "/reviews/261127-release-build-isolation/deployment-execution/20261201-101944185988/05-implementation-review/",
+        "source_path": "aidlc/spaces/default/intents/261127-release-build-isolation/operation/deployment-execution/implementation-review.md"
+      },
+      {
+        "title": "DS-030 실제 적용 전 준비의 확인 내용",
+        "summary": "- [배포 구성](../deployment-pipeline/cd-config.md), [배포 전략](../deployment-pipeline/deployment-strategy.md), [환경 목록](../environment-provisioning/environment-inventory.md), [환경 검증 결과]...",
+        "url": "/reviews/261127-release-build-isolation/deployment-execution/20261201-101944185988/06-deployment-execution-questions/",
+        "source_path": "aidlc/spaces/default/intents/261127-release-build-isolation/operation/deployment-execution/deployment-execution-questions.md"
+      },
+      {
+        "title": "DS-030 서비스 변경 없는 관리자 설치 준비",
+        "summary": "> 이 문서는 준비·승인 당시의 이력이다. 이후 2026-12-01 실제 B 전환이 성공했다. 현재 상태·적용 버전·복구 명령은 [실제 전환 기록](deployment-log.md), 독립 재확인은 [서비스 상태](health-check-report.md)를 우선한다.",
+        "url": "/reviews/261127-release-build-isolation/deployment-execution/20261201-101944185988/07-protected-installation-preparation/",
+        "source_path": "aidlc/spaces/default/intents/261127-release-build-isolation/operation/deployment-execution/protected-installation-preparation.md"
+      },
+      {
+        "title": "DS-030 조건부 실제 서비스 전환 승인안",
+        "summary": "> 이 문서는 준비·승인 당시의 이력이다. 이후 2026-12-01 실제 B 전환이 성공했다. 현재 상태·적용 버전·복구 명령은 [실제 전환 기록](deployment-log.md), 독립 재확인은 [서비스 상태](health-check-report.md)를 우선한다.",
+        "url": "/reviews/261127-release-build-isolation/deployment-execution/20261201-101944185988/08-service-transition-plan/",
+        "source_path": "aidlc/spaces/default/intents/261127-release-build-isolation/operation/deployment-execution/service-transition-plan.md"
+      },
+      {
+        "title": "DS-030 보호 사본 준비 중 연결 오류와 이어서 실행",
+        "summary": "> 이 문서는 준비·승인 당시의 이력이다. 이후 2026-12-01 실제 B 전환이 성공했다. 현재 상태·적용 버전·복구 명령은 [실제 전환 기록](deployment-log.md), 독립 재확인은 [서비스 상태](health-check-report.md)를 우선한다.",
+        "url": "/reviews/261127-release-build-isolation/deployment-execution/20261201-101944185988/09-partial-preparation-recovery/",
+        "source_path": "aidlc/spaces/default/intents/261127-release-build-isolation/operation/deployment-execution/partial-preparation-recovery.md"
+      },
+      {
+        "title": "DS-030 임시 설정 읽기 권한 보완과 승인된 전환 실행",
+        "summary": "> 이 문서는 준비·승인 당시의 이력이다. 이후 2026-12-01 실제 B 전환이 성공했다. 현재 상태·적용 버전·복구 명령은 [실제 전환 기록](deployment-log.md), 독립 재확인은 [서비스 상태](health-check-report.md)를 우선한다.",
+        "url": "/reviews/261127-release-build-isolation/deployment-execution/20261201-101944185988/10-runtime-readability-and-activation/",
+        "source_path": "aidlc/spaces/default/intents/261127-release-build-isolation/operation/deployment-execution/runtime-readability-and-activation.md"
+      },
+      {
+        "title": "배포 및 운영 설계 (초안)",
+        "summary": "상태: 초안",
+        "url": "/reviews/261127-release-build-isolation/deployment-execution/20261201-101944185988/11-06-deployment-and-operations/",
+        "source_path": "docs/06-deployment-and-operations.md"
+      },
+      {
+        "title": "Notify Me 프로젝트 작업 지침",
+        "summary": "이 프로젝트는 가족·동거인·파트너가 서로에게 부탁과 리마인더를 등록하고,",
+        "url": "/reviews/261127-release-build-isolation/deployment-execution/20261201-101944185988/12-agent/",
+        "source_path": "AGENT.md"
+      }
+    ]
   }
 ]
