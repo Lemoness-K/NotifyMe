@@ -1546,5 +1546,52 @@
         "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/reviews/review-01.md"
       }
     ]
+  },
+  {
+    "id": "261203-persistent-login/functional-design/20261203-214255131937",
+    "intent": "261203-persistent-login",
+    "stage": "functional-design",
+    "stage_title": "로그인 유지 기능 설계",
+    "created_at": "2026-12-03T21:42:55.131937+00:00",
+    "next_stage": "NFR Requirements",
+    "summary": "R-01 수정: 통신 실패 후 수동 로그인과 저장 장애 후 로그아웃 재시도의 상태 전이를 안전 조건과 함께 보완했습니다. 독립 재검토에서 R-01 해소, 추가 지적 없음. 문서 구조·요구사항 추적성 검증 통과. 실제 기능 구현·제품 테스트·운영 배포는 후속입니다.",
+    "files": [
+      {
+        "title": "로그인 유지의 논리 데이터 모델",
+        "summary": "출처: [승인 요구사항](../../inception/requirements-analysis/requirements.md). 아래 YAML이 이 단계의 데이터 모델 원본이다. 기존 모델의 인증 관련 속성과 새 클라이언트 제어 상태만 다루며 물리 schema·새 저장 테이블을 지시하지 않는다.",
+        "url": "/reviews/261203-persistent-login/functional-design/20261203-214255131937/01-entities/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/entities.md"
+      },
+      {
+        "title": "로그인 유지 규칙",
+        "summary": "출처: [승인 요구사항](../../inception/requirements-analysis/requirements.md). YAML이 규칙 원본이며 요약 표와 functional-spec의 순서는 파생/사용 관점이다.",
+        "url": "/reviews/261203-persistent-login/functional-design/20261203-214255131937/02-rules/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/rules.md"
+      },
+      {
+        "title": "로그인 유지·복원의 기능 명세",
+        "summary": "입력은 [승인 요구사항](../../inception/requirements-analysis/requirements.md)이다. 사용자0842b798이 요청한 정상 새 발급30일 명확화를 포함한다. 별도 Unit·Domain Design은 이 맞춤 계획에서 생략됐으므로 기존 [인증 구조](../../../../cod...",
+        "url": "/reviews/261203-persistent-login/functional-design/20261203-214255131937/03-functional-spec/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/functional-spec.md"
+      },
+      {
+        "title": "인증 복원 화면 구성",
+        "summary": "입력: [요구사항](../../inception/requirements-analysis/requirements.md), [기능 명세의 상태·흐름](functional-spec.md). 기존 공유 UI에서 인증 관련 책임을 정리하며 새 탐색 메뉴·업무 편집 화면·테마를 만들지 않는다.",
+        "url": "/reviews/261203-persistent-login/functional-design/20261203-214255131937/04-frontend-components/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/frontend-components.md"
+      },
+      {
+        "title": "로그인 유지 기능 설계의 결정 확인",
+        "summary": "- D-109 및 사용자0842b798: 정상 새 명시적 로그인은 발급 시각+30×24시간, 조기 종료와 기존 저장 만료는 유지한다.",
+        "url": "/reviews/261203-persistent-login/functional-design/20261203-214255131937/05-functional-design-questions/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/functional-design-questions.md"
+      },
+      {
+        "title": "Review 02",
+        "summary": "Verdict: READY",
+        "url": "/reviews/261203-persistent-login/functional-design/20261203-214255131937/06-review-02/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/reviews/review-02.md"
+      }
+    ]
   }
 ]
