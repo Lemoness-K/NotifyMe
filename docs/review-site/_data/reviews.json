@@ -1399,5 +1399,70 @@
         "source_path": "aidlc/spaces/default/intents/261127-release-build-isolation/operation/observability-setup/observability-setup-questions.md"
       }
     ]
+  },
+  {
+    "id": "261203-persistent-login/reverse-engineering/20261203-084603206783",
+    "intent": "261203-persistent-login",
+    "stage": "reverse-engineering",
+    "stage_title": "현재 인증 구현 분석",
+    "created_at": "2026-12-03T08:46:03.206783+00:00",
+    "next_stage": "Requirements Analysis",
+    "summary": "개인 기기 최대 30일 로그인 유지의 현재 웹·서버·Android 인증 경계와 구현 차이 분석. 이번에 읽지 않은 운영·업무 영역은 이전 참고 기록으로 보존.",
+    "files": [
+      {
+        "title": "사업 개요",
+        "summary": "2026-12-03T08:43:15Z의 새 exact-file snapshot 재조사로 현재 로그인·setup 호출 경계를 다시 대조했다. 제품 정책·비집중 영역의 기존 참고는 유지하고 실행 통과나 새 요구사항으로 확대하지 않았다.",
+        "url": "/reviews/261203-persistent-login/reverse-engineering/20261203-084603206783/01-business-overview/",
+        "source_path": "aidlc/spaces/default/codekb/toyproj_notify_me/business-overview.md"
+      },
+      {
+        "title": "아키텍처 분석",
+        "summary": "2026-12-03T08:43:15Z 새 exact-file snapshot 뒤 웹 App/client·서버 auth/provider/HTTP·Android API/보호 저장을 다시 읽었다. 아래 상호작용은 같은 현재 소스의 정적 흐름이며 설계 변경은 아니다. Mermaid 선언·참여자·연결과 텍스트 설명도 다시 검...",
+        "url": "/reviews/261203-persistent-login/reverse-engineering/20261203-084603206783/02-architecture/",
+        "source_path": "aidlc/spaces/default/codekb/toyproj_notify_me/architecture.md"
+      },
+      {
+        "title": "코드 구조 분석",
+        "summary": "2026-12-03T08:43:15Z 새 exact-file snapshot 뒤 인증23파일의 관련 import·호출·모델·검증 구간을 다시 대조했다. 아래 의존 방향과 과거 범위의 분리는 그대로 유지된다.",
+        "url": "/reviews/261203-persistent-login/reverse-engineering/20261203-084603206783/03-code-structure/",
+        "source_path": "aidlc/spaces/default/codekb/toyproj_notify_me/code-structure.md"
+      },
+      {
+        "title": "API 문서",
+        "summary": "2026-12-03T08:43:15Z 새 exact-file snapshot 뒤 HTTP의 challenge/session/setup/me/logout, native bridge 요청/오류 전달을 다시 대조했다. cookie의 속성과 만료·identity/authTime 확인은 현재 코드 근거이며 별도 복원 API는...",
+        "url": "/reviews/261203-persistent-login/reverse-engineering/20261203-084603206783/04-api-documentation/",
+        "source_path": "aidlc/spaces/default/codekb/toyproj_notify_me/api-documentation.md"
+      },
+      {
+        "title": "구성요소 목록",
+        "summary": "2026-12-03T08:43:15Z 새 exact-file snapshot 뒤 Web·서버·Android 인증과 Prisma 모델·관련 테스트 구성요소를 다시 읽었다. 직접 분석한6구성요소와 이전 조사만 남은 운영·업무 영역을 구분한다.",
+        "url": "/reviews/261203-persistent-login/reverse-engineering/20261203-084603206783/05-component-inventory/",
+        "source_path": "aidlc/spaces/default/codekb/toyproj_notify_me/component-inventory.md"
+      },
+      {
+        "title": "기술 스택",
+        "summary": "2026-12-03T08:43:15Z 새 exact-file snapshot 뒤 package manifest와 lock의 직접 의존 항목, Vitest/Playwright 설정을 다시 대조했다. 선언·고정 버전과 실제 설치/실행 결과를 구분하며 버전 표의 결론은 같다.",
+        "url": "/reviews/261203-persistent-login/reverse-engineering/20261203-084603206783/06-technology-stack/",
+        "source_path": "aidlc/spaces/default/codekb/toyproj_notify_me/technology-stack.md"
+      },
+      {
+        "title": "의존성 분석",
+        "summary": "2026-12-03T08:43:15Z 새 exact-file snapshot 뒤 SDK·서버 provider·native 보호 저장 의존과 setup의 공통 createSession 호출을 다시 확인했다. 수명 변경이 loginProof 보존과 최초 확정 세션에 미치는 연결은 그대로다.",
+        "url": "/reviews/261203-persistent-login/reverse-engineering/20261203-084603206783/07-dependencies/",
+        "source_path": "aidlc/spaces/default/codekb/toyproj_notify_me/dependencies.md"
+      },
+      {
+        "title": "코드 품질 평가",
+        "summary": "2026-12-03T08:43:15Z 새 exact-file snapshot 뒤 기존 session6사례·UI3사례·native bridge2사례와 fixture·검증 설정의 내용을 다시 대조했다. 테스트를 실행하지 않았으며 30일 복원 검증의 미입증 상태와 logout 오류 분기 위험은 유지된다.",
+        "url": "/reviews/261203-persistent-login/reverse-engineering/20261203-084603206783/08-code-quality-assessment/",
+        "source_path": "aidlc/spaces/default/codekb/toyproj_notify_me/code-quality-assessment.md"
+      },
+      {
+        "title": "Reverse Engineering Timestamp",
+        "summary": "- Date: 2026-12-03T08:43:15Z",
+        "url": "/reviews/261203-persistent-login/reverse-engineering/20261203-084603206783/09-reverse-engineering-timestamp/",
+        "source_path": "aidlc/spaces/default/codekb/toyproj_notify_me/reverse-engineering-timestamp.md"
+      }
+    ]
   }
 ]
