@@ -1464,5 +1464,40 @@
         "source_path": "aidlc/spaces/default/codekb/toyproj_notify_me/reverse-engineering-timestamp.md"
       }
     ]
+  },
+  {
+    "id": "261203-persistent-login/requirements-analysis/20261203-093149732079",
+    "intent": "261203-persistent-login",
+    "stage": "requirements-analysis",
+    "stage_title": "로그인 유지 요구사항",
+    "created_at": "2026-12-03T09:31:49.732079+00:00",
+    "next_stage": "Functional Design",
+    "summary": "개인 웹·Android 로그인 유지 요구사항 23개 추적 키와 제품 수용 기준 5개. 정상 발급 수명을 정확히 30일로 명시하자는 검토 의견 R-01이 남아 있음.",
+    "files": [
+      {
+        "title": "개인 기기 로그인 유지·복원 요구사항",
+        "summary": "- 작업: DS-032 로그인 유지·복원 / `persistent-login`",
+        "url": "/reviews/261203-persistent-login/requirements-analysis/20261203-093149732079/01-requirements/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/inception/requirements-analysis/requirements.md"
+      },
+      {
+        "title": "로그인 유지 요구사항의 기존 답변 확인",
+        "summary": "| 의제 | 기존 답변·근거 | 이번 적용 |",
+        "url": "/reviews/261203-persistent-login/requirements-analysis/20261203-093149732079/02-requirements-analysis-questions/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/inception/requirements-analysis/requirements-analysis-questions.md"
+      },
+      {
+        "title": "Review 01",
+        "summary": "Verdict: READY",
+        "url": "/reviews/261203-persistent-login/requirements-analysis/20261203-093149732079/03-review-01/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/inception/requirements-analysis/reviews/review-01.md"
+      },
+      {
+        "title": "Notify Me 제품 요구사항",
+        "summary": "- 문서 상태: 초안",
+        "url": "/reviews/261203-persistent-login/requirements-analysis/20261203-093149732079/04-01-product-requirements/",
+        "source_path": "docs/01-product-requirements.md"
+      }
+    ]
   }
 ]
