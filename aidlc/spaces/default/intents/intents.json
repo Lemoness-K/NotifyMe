@@ -6,5 +6,13 @@
     "scope": "classic",
     "status": "complete",
     "request": "e892c365"
+  },
+  {
+    "uuid": "01a23b02-3641-71bb-aa3b-6922c80eed0f",
+    "slug": "persistent-login",
+    "dirName": "261203-persistent-login",
+    "scope": "refactor",
+    "status": "in-flight",
+    "request": "d537f24d"
   }
 ]

@@ -1,40 +1,33 @@
 # 코드 구조 분석
 
-## 현재 저장소 구조
+2026-12-03T08:43:15Z 새 exact-file snapshot 뒤 인증23파일의 관련 import·호출·모델·검증 구간을 다시 대조했다. 아래 의존 방향과 과거 범위의 분리는 그대로 유지된다.
 
-실행 가능한 애플리케이션 코드나 패키지 디렉터리는 발견되지 않았다. 현재 확인되는 프로젝트 산출물은 제품 가이드와 설계 문서다.
+## 이번에 확인한 인증 구조
 
-| 경로 | 분류 | 현재 역할 |
+| 경로 | 분류 | 역할 |
 |---|---|---|
-| `AGENT.md` | 프로젝트 안내·운영 규칙 | 제품 범위, 문서 우선순위, 기술·검증·변경 제약 |
-| `docs/00-master-design.md` | 제품 기준선 | 목표, 사용자, 기능 트리, MVP와 상위 품질 기준 |
-| `docs/01-product-requirements.md` | 요구사항 | 사용자 흐름, 권한, 수용 기준 |
-| `docs/02-domain-and-data-design.md` | 도메인·데이터 설계 | 개념 모델, 논리 entity, 불변식 및 상태 |
-| `docs/03-system-architecture.md` | 아키텍처 설계 | 목표 runtime·모듈·port/adapter·배포 경계 |
-| `docs/04-notification-and-scheduling.md` | 기능 설계 | 시간·장소 Trigger, 회차, 전달 및 동기화 |
-| `docs/05-settings-and-feature-configuration.md` | 설정 설계 | Household/User/device scope와 기능 설정 카탈로그 |
-| `docs/06-deployment-and-operations.md` | 운영 설계 | Raspberry Pi 배포·백업·복구·운영 체크리스트 |
-| `docs/07-security-and-privacy.md` | 보안·개인정보 설계 | 인증·인가, 저장 보호, 데이터 최소화·삭제 |
-| `docs/08-test-strategy.md` | 검증 계획 | 구현 후 테스트 범위·환경·개발 루프 기준 |
-| `docs/09-feature-design-coverage-and-backlog.md` | 추적표·백로그 | 안정 ID별 설계·구현·테스트 연결 상태 |
-| `docs/decision-register.md` | 결정·질문 기준 목록 | `D-NNN` 결정 및 `Q-NNN` 상태 |
-| `docs/decisions/` | ADR | 주요 기술·제품 선택의 맥락, 대안, 결과 |
-| `docs/designs/` | UX 상세 설계 | 할 일·이력·보관함 흐름 (`DS-005`) |
-| `docs/interviews/` | 사용자 인터뷰 이력 | 질문 원문과 답변을 시간순으로 보존 |
-
-## 설계상 예정된 분해
-
-다음은 실제 디렉터리나 source module이 아니라 설계 문서가 제안하는 논리 경계다.
-
-- Identity/Household: 인증 identity 매핑, membership, 초대 및 권한
-- Reminder/Occurrence/Recurrence: 업무 정의, 반복 규칙, 수행 회차와 완료 이력
-- Settings: 가구·사용자 설정과 설치별 capability 상태
-- Sync/Notification: revision/change feed, FCM sync signal, 로컬 Trigger 조정
-- Persistence: Prisma repository, SQLite schema와 migration
-- Web UI: React Router/Vite SPA
-- Android adapters: Kotlin 알람·알림·지오펜싱·권한 adapter
-- Runtime/Operations: NestJS API와 Worker, Caddy, systemd/journald
+| `src/server/auth.ts` | 인증 서비스 | challenge·proof·opaque 세션 발급/검증/종료 |
+| `src/server/provider.ts` | 제공자 adapter | Firebase 회수 확인·Google proof 검증·합성 provider |
+| `src/server/http.ts` | HTTP 경계 | bearer/cookie·안전 오류·로그인/setup/me/종료 경로 |
+| `src/server/admin-onboarding.ts` | 온보딩 서비스 | 별도 후보·확인·취소·주기 권위·일반 세션 전환 |
+| `src/server/config.ts`, `storage.ts` | 구성·저장소 | loopback/HTTPS·test/target 구분·SQLite 생성 |
+| `src/web/client.ts`, `device.ts`, `App.tsx` | 클라이언트·bridge·UI | 수동 로그인·native restore·세션과 화면 상태 |
+| `android/app/src/main/java/app/notifyme/client/NativeApi.kt` | API adapter | Firebase 사용자·보호 cookie·HTTPS·allowlist |
+| `ProtectedState.kt`, `NotifyDevicePlugin.kt` | 저장·bridge | Keystore 암호화·로컬 WebView 제한 |
+| `DeviceSchedule.kt`의 인증 관련 구간 | native 조정 | scope·logout·401/회수 후 정리 |
+| `prisma/schema.prisma` 인증 관련 모델 | 데이터 모델 | identity·세션·membership·setup 경계 |
+| `tests/u1/`, `tests/e2e/u1/`, Android `NativeApiTest.kt` | 테스트 | 인증·온보딩·UI·bridge의 관련 검증 위치 |
 
 ## 소스 분류 및 의존성
 
-현재 코드 파일은 없으므로 Model/Entity, Controller/Handler, Service/UseCase, Repository/DAO, Middleware, Test, Migration, Asset 분류 대상이 없다. 실제 import/export 그래프, 순환 참조 및 internal package dependency도 만들 수 없다. 설계상 목표 의존성 흐름은 Web/API → application/domain 경계 → repository/port이고, 플랫폼·외부 provider adapter는 포트 구현체로 분리하는 것이다.
+`App` → `client` → Firebase Web SDK 또는 `device` bridge. Android bridge → `NativeApi` → Firebase Android/HTTPS 및 `ProtectedState`. `NativeApi`는 자격 원문을 공유 UI에 반환하지 않는다. 서버 HTTP → `SessionService` → `IdentityProvider`/Prisma. `FirstAdminOnboarding` ↔ `auth.ts`의 공통 생성 함수 경계는 type-only import와 runtime import가 구분돼 있다. 저장소는 Prisma SQLite adapter를 사용한다.
+
+`Session`은 digest/userId/issuer/subject/authTime/expiresAt/endedAt를 보존한다. `AuthIdentity`는 issuer+subject를 내부 사용자와 연결한다. Membership는 가구와 사용자를 분리하고 active로 접근을 제어한다. 클라이언트의 signedIn 신호나 내부 User ID 자체는 인증 자격이 아니다.
+
+## 이전 구조 분석의 보존 내용
+
+`docs/`는 마스터 설계, 요구사항, 도메인·아키텍처, 설정·알림, 보안·운영, 수용 기준·추적표, ADR·인터뷰를 구분한다.
+
+이전 조사 구조: `bootstrap-admin.ts` → `config.ts` / `storage.ts` / `auth.ts`. `main.ts` → Nest 앱·저장소·관리형 운영. 운영 복원은 `activation.ts`·삭제 원장·백업 및 저장소를 사용한다. `prisma/migrations/`는 로컬·복구 SQL 경로, `deploy/u1/`, `deploy/u5/`, `docs/u1-local-run.md`는 Caddy·systemd·운영/복구 절차를 제공한다. 해당 파일은 이번에 다시 깊게 읽지 않았다.
+
+Identity/Household, Reminder/Occurrence/Recurrence, Settings, Sync/Notification, Persistence, Web UI, Android adapters, Runtime/Operations 구분은 이전 설계에서 가져왔다. Android의 이번 인증 구간 외 알림 도메인 세부 의존성 및 전체 순환 참조는 조사 범위가 아니다.

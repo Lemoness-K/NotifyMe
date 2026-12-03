@@ -1,24 +1,26 @@
 # 기술 스택
 
-## 코드에서 확인된 항목
+2026-12-03T08:43:15Z 새 exact-file snapshot 뒤 package manifest와 lock의 직접 의존 항목, Vitest/Playwright 설정을 다시 대조했다. 선언·고정 버전과 실제 설치/실행 결과를 구분하며 버전 표의 결론은 같다.
 
-애플리케이션 언어, runtime, framework, DB, toolchain 및 버전은 manifest나 source로 확인되지 않았다. 코드 구현이 없는 설계 repository이므로 아래 표는 문서상 선택 또는 제안이다.
+## 현재 선언·잠금 파일에서 확인한 항목
 
-| 영역 | 문서상 계획 | 구현 확인 |
-|---|---|---|
-| 공유 UI | TypeScript, React Router framework mode, Vite SPA (`ssr: false`) | 아니오 |
-| Android | Capacitor shell, Kotlin capability adapters | 아니오 |
-| API | Node.js runtime, NestJS modular monolith | 아니오 |
-| Persistence | SQLite, Prisma ORM 7, `@prisma/adapter-better-sqlite3` | 아니오 |
-| Identity | Firebase Authentication, Google provider | 아니오 |
-| Change signal | Firebase Cloud Messaging (FCM) | 아니오 |
-| Ingress | Caddy, DDNS hostname, automatic HTTPS | 아니오 |
-| Raspberry Pi 운영 | ARM64 대상, systemd, journald | 아니오 |
+| 영역 | 선언 | lock 확인 | 역할 |
+|---|---|---|---|
+| 런타임·언어 | Node `>=24.0.0`, TS `~5.9.3` | TS `5.9.3` | TypeScript ESM·SQLite |
+| 공유 UI | React `^19.0.0`, Router `7.18.5`, Vite `^8.0.0` | React `19.3.1`, Vite `8.3.8` | 브라우저/앱 공유 SPA |
+| API | NestJS `11.2.10` | `11.2.10` | Express adapter 기반 API |
+| 저장 | Prisma/SQLite adapter `7.10.1` | Prisma client `7.10.1` | SQLite 접근 |
+| 인증 | Firebase Web `^12.0.0` | `12.19.0` | 웹 identity 상태 |
+| 서버 인증 | Firebase Admin `^13.0.0`, Google Auth `^10.0.0` | `13.10.0`, `10.9.1` | 서버 proof·회수 검증 |
+| 앱 bridge | Capacitor `8.6.2` | `8.6.2` | native 경계 |
+| 테스트 | Vitest `4.1.12`, Playwright `^1.60.0` | Vitest 고정 | unit/API/UI·Chromium |
 
-## 버전·호환성 상태
-
-Prisma major version 7만 명시적으로 고정되어 있다. 다른 framework, runtime, adapter, OS 및 native library의 구체 버전은 선택되지 않았다. 설계 문서는 Node.js·Prisma·SQLite native adapter의 실제 ARM64 호환성을 구현 착수 때 확인하라고 남긴다. lockfile이나 dependency manifest는 없다.
+이 표는 패키지 메타데이터이지 새 설치·실제 서비스 바이너리 검증 결과가 아니다. Android 소스에서 FirebaseAuth, AndroidKeyStore AES/GCM, OkHttp, CredentialManager, Kotlin coroutine 의존을 확인했으나 Gradle의 고정 버전은 snapshot 밖이어서 재확인하지 않았다. 새로운 패키지를 설치하거나 버전을 추천하지 않았다.
 
 ## 런타임 경계
 
-목표 구성은 RPi의 Node.js API/Worker와 SQLite 파일, Caddy ingress, 정적 UI build, 그리고 별도 Android 설치 앱이다. Docker Compose는 MVP에 사용하지 않는 결정이 문서화되어 있다. 이 runtime이 현재 환경에 설치·실행된다는 증거는 없다.
+Pi에서는 Node가 Nest API와 작업을 실행하고 SQLite를 사용한다. Android 인증 요청은 native OkHttp가 HTTPS로 수행하며 WebView의 프로세스 cookie 저장소를 사용하지 않는다. 브라우저는 같은 출처 cookie와 Firebase bearer를 함께 사용한다.
+
+## 이전 조사에서 보존한 운영 스택
+
+systemd/journald, Caddy, Tailscale Serve가 프로세스와 모바일 HTTPS 경계를 담당한다는 기존 조사 내용은 유지한다. Caddy는 정적 SPA와 API 프록시를 제공한다. FCM은 변경 동기화 신호에 사용한다는 이전 설계도 보존한다. 실제 운영 설치와 Android OS 기능 검증은 이번 조사에 포함하지 않았다.
