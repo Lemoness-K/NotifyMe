@@ -1048,3 +1048,987 @@
 **Context**: inception > requirements-analysis > requirements-analysis-questions.md
 
 ---
+
+## Session End
+**Timestamp**: 2026-12-03T13:21:55Z
+**Event**: SESSION_ENDED
+**Reason**: inferred - Codex has no SessionEnd event (D-4); reconciled at next SessionStart. Prior session 01a21aee-8151-70b2-abf5-62d7f643bedb last seen 2026-12-03T09:10:02.061Z.
+
+---
+
+## Session Start
+**Timestamp**: 2026-12-03T13:21:56Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 01a23c11-8fd3-7d92-bc6f-012cafb5ff5e
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-03T13:21:56Z
+**Event**: HUMAN_TURN
+**Session**: 01a23c11-8fd3-7d92-bc6f-012cafb5ff5e
+**Origin**: person
+**Source**: typed
+**Message Id**: 75fd5d99
+
+---
+
+## Session End
+**Timestamp**: 2026-12-03T13:41:03Z
+**Event**: SESSION_ENDED
+**Reason**: inferred - Codex has no SessionEnd event (D-4); reconciled at next SessionStart. Prior session 01a23c11-8fd3-7d92-bc6f-012cafb5ff5e last seen 2026-12-03T13:21:55.971Z.
+
+---
+
+## Session Resume
+**Timestamp**: 2026-12-03T13:41:03Z
+**Event**: SESSION_RESUMED
+**Source**: resume
+**Session**: 01a21aee-8151-70b2-abf5-62d7f643bedb
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-03T13:41:03Z
+**Event**: HUMAN_TURN
+**Session**: 01a21aee-8151-70b2-abf5-62d7f643bedb
+**Origin**: person
+**Source**: typed
+**Message Id**: 4a333750
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-03T13:49:49Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261203-persistent-login/verification/inception-construction-verification.md
+**Context**: verification > inception-construction-verification.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-03T13:49:49Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/functional-design-questions.md
+**Context**: construction > functional-design > functional-design-questions.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-03T13:49:50Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/entities.md
+**Context**: construction > functional-design > entities.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-03T13:49:50Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-03T13:51:42Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/entities.md
+**Context**: construction > functional-design > entities.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-03T13:51:43Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-03T13:51:43Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/frontend-components.md
+**Context**: construction > functional-design > frontend-components.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-03T13:53:14Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/entities.md
+**Context**: construction > functional-design > entities.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-03T13:53:14Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-03T13:53:15Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-03T13:53:16Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/traceability.json
+**Context**: construction > functional-design > traceability.json
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-03T13:54:21Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+
+---
+
+## Session Compacted
+**Timestamp**: 2026-12-03T13:54:24Z
+**Event**: SESSION_COMPACTED
+**Current Stage**: functional-design
+**State Validity**: valid
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-03T13:56:31Z
+**Event**: SENSOR_FIRED
+**Fire id**: 104ffa65
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-03T13:56:31Z
+**Event**: SENSOR_PASSED
+**Fire id**: 104ffa65
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/entities.md
+**Duration ms**: 185
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-03T13:56:31Z
+**Event**: SENSOR_FIRED
+**Fire id**: b4a8aedd
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/rules.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-03T13:56:31Z
+**Event**: SENSOR_PASSED
+**Fire id**: b4a8aedd
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/rules.md
+**Duration ms**: 184
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-03T13:56:31Z
+**Event**: SENSOR_FIRED
+**Fire id**: d7dab987
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/functional-spec.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-03T13:56:32Z
+**Event**: SENSOR_PASSED
+**Fire id**: d7dab987
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/functional-spec.md
+**Duration ms**: 185
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-03T13:56:32Z
+**Event**: SENSOR_FIRED
+**Fire id**: bc748db9
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-03T13:56:32Z
+**Event**: SENSOR_PASSED
+**Fire id**: bc748db9
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/traceability.json
+**Duration ms**: 184
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-03T13:56:32Z
+**Event**: SENSOR_FIRED
+**Fire id**: 00c58c52
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/frontend-components.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-03T13:56:32Z
+**Event**: SENSOR_PASSED
+**Fire id**: 00c58c52
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/frontend-components.md
+**Duration ms**: 183
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-03T13:56:32Z
+**Event**: SENSOR_FIRED
+**Fire id**: 1dc83618
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-03T13:56:33Z
+**Event**: SENSOR_PASSED
+**Fire id**: 1dc83618
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/entities.md
+**Duration ms**: 184
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-03T13:56:33Z
+**Event**: SENSOR_FIRED
+**Fire id**: 1ef7ac9e
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-03T13:56:33Z
+**Event**: SENSOR_PASSED
+**Fire id**: 1ef7ac9e
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/traceability.json
+**Duration ms**: 188
+
+---
+
+## Review Requested
+**Timestamp**: 2026-12-03T13:56:33Z
+**Event**: REVIEW_REQUESTED
+**Stage**: functional-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Iteration**: 1
+**Artifact Fingerprint**: sha256:5c688b135b84154f3ac169cab5902a07fc4d1d1ce1bff5126b2c3711c6bc6565
+**Request Id**: review:b16fa62d20f3aa4a85df3e1c8c82215b
+**Review File**: .aidlc-engine/reviews/functional-design/stage/dc0e149018048779/1.b16fa62d20f3aa4a85df3e1c8c82215b.review.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-03T13:58:22Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/memory.md
+**Context**: construction > functional-design > memory.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-03T13:58:45Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261203-persistent-login/.aidlc-engine/reviews/functional-design/stage/dc0e149018048779/1.b16fa62d20f3aa4a85df3e1c8c82215b.review.md
+**Context**: .aidlc-engine > reviews > functional-design > stage > dc0e149018048779 > 1.b16fa62d20f3aa4a85df3e1c8c82215b.review.md
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-03T13:58:53Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Agent ID**: 01a23c31-a22f-7553-94b6-3b2da1ca26be
+**Message**: **Reviewer:** aidlc-architecture-reviewer-agent\n\n**READY** — Critical/Major 없음, Minor 1건입니다.\n\n상태 전이 표에 `RETRYABLE → 수동 로그인`, `STORAGE_BLOCKED → 종료 재시도` 경로가 누락됐습니다. 본문에는 행동이 정의되어 있어 차단 결함은 아닙니다.\n\n구조 검사
+**Review File Digest**: .aidlc-engine/reviews/functional-design/stage/dc0e149018048779/1.b16fa62d20f3aa4a85df3e1c8c82215b.review.md=be266bf613abd081f260de2106fa10097ab2a9094871a0a5f0907087c2a52861
+
+---
+
+## Review Completed
+**Timestamp**: 2026-12-03T13:59:47Z
+**Event**: REVIEW_COMPLETED
+**Stage**: functional-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Iteration**: 1
+**Verdict**: READY
+**Review Verdict Dictated**: no
+**Request Fingerprint**: sha256:5c688b135b84154f3ac169cab5902a07fc4d1d1ce1bff5126b2c3711c6bc6565
+**Artifact Fingerprint**: sha256:5c688b135b84154f3ac169cab5902a07fc4d1d1ce1bff5126b2c3711c6bc6565
+**Request Id**: review:b16fa62d20f3aa4a85df3e1c8c82215b
+**Review Record**: .aidlc-engine/reviews/functional-design/stage/dc0e149018048779/1.json
+**Review Record Digest**: sha256:247731495ee81113d0be1af070ab9d95948f099de48bb7205d46675165150dfc
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-03T14:00:42Z
+**Event**: SENSOR_FIRED
+**Fire id**: 0510a30f
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-03T14:00:42Z
+**Event**: SENSOR_PASSED
+**Fire id**: 0510a30f
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/entities.md
+**Duration ms**: 184
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-03T14:00:42Z
+**Event**: SENSOR_FIRED
+**Fire id**: 5aa9f61a
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/rules.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-03T14:00:42Z
+**Event**: SENSOR_PASSED
+**Fire id**: 5aa9f61a
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/rules.md
+**Duration ms**: 185
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-03T14:00:43Z
+**Event**: SENSOR_FIRED
+**Fire id**: 25fd7a99
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/functional-spec.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-03T14:00:43Z
+**Event**: SENSOR_PASSED
+**Fire id**: 25fd7a99
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/functional-spec.md
+**Duration ms**: 184
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-03T14:00:43Z
+**Event**: SENSOR_FIRED
+**Fire id**: c42a468d
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-03T14:00:43Z
+**Event**: SENSOR_PASSED
+**Fire id**: c42a468d
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/traceability.json
+**Duration ms**: 185
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-03T14:00:43Z
+**Event**: SENSOR_FIRED
+**Fire id**: 1c8696a9
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/frontend-components.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-03T14:00:44Z
+**Event**: SENSOR_PASSED
+**Fire id**: 1c8696a9
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/frontend-components.md
+**Duration ms**: 187
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-03T14:00:44Z
+**Event**: SENSOR_FIRED
+**Fire id**: 1fa848df
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-03T14:00:44Z
+**Event**: SENSOR_PASSED
+**Fire id**: 1fa848df
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/entities.md
+**Duration ms**: 186
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-03T14:00:44Z
+**Event**: SENSOR_FIRED
+**Fire id**: 92d293ca
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-03T14:00:46Z
+**Event**: SENSOR_PASSED
+**Fire id**: 92d293ca
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/traceability.json
+**Duration ms**: 191
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-12-03T14:00:47Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: functional-design
+**Next Stage**: nfr-requirements
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/entities.md=passed; required-sections@aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/rules.md=passed; required-sections@aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/functional-spec.md=passed; required-sections@aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/traceability.json=passed; required-sections@aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/frontend-components.md=passed; upstream-coverage@aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/entities.md=passed; traceability@aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/traceability.json=passed
+**Open Decisions**: 0
+**Question Id**: c9223dd9
+**Question Type**: gate
+**Question Chat**: 01a21aee-8151-70b2-abf5-62d7f643bedb
+**Question Shows**: sha256:bcff1e016f86e01d08d806260b64a5d83227d58f0886d9a872ccf424477e4ecc
+
+---
+
+## Session Resume
+**Timestamp**: 2026-12-03T21:40:12Z
+**Event**: SESSION_RESUMED
+**Source**: resume
+**Session**: 01a21aee-8151-70b2-abf5-62d7f643bedb
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-03T21:40:13Z
+**Event**: HUMAN_TURN
+**Session**: 01a21aee-8151-70b2-abf5-62d7f643bedb
+**Origin**: person
+**Source**: typed
+**Message Id**: fd723de9
+**Open Questions**: c9223dd9
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/functional-design-questions.md","entries":{"재사용한 답변":"012b14b5f53437fd","추가 질문":"c15440bdb6b63fee"}}
+
+---
+
+## Gate Rejected
+**Timestamp**: 2026-12-03T21:40:34Z
+**Event**: GATE_REJECTED
+**Stage**: functional-design
+**Feedback**: R01을 보완하도록 하자
+**Conductor Summary**: R01을 보완하도록 하자
+**Message Id**: fd723de9
+
+---
+
+## Stage Revising
+**Timestamp**: 2026-12-03T21:40:34Z
+**Event**: STAGE_REVISING
+**Stage**: functional-design
+**Revision count**: 1
+**Feedback**: R01을 보완하도록 하자
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-03T21:40:57Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-03T21:41:05Z
+**Event**: SENSOR_FIRED
+**Fire id**: b8cd4c34
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-03T21:41:05Z
+**Event**: SENSOR_PASSED
+**Fire id**: b8cd4c34
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/entities.md
+**Duration ms**: 187
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-03T21:41:05Z
+**Event**: SENSOR_FIRED
+**Fire id**: b7a29957
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/rules.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-03T21:41:05Z
+**Event**: SENSOR_PASSED
+**Fire id**: b7a29957
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/rules.md
+**Duration ms**: 185
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-03T21:41:05Z
+**Event**: SENSOR_FIRED
+**Fire id**: ef71a32f
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/functional-spec.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-03T21:41:05Z
+**Event**: SENSOR_PASSED
+**Fire id**: ef71a32f
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/functional-spec.md
+**Duration ms**: 187
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-03T21:41:06Z
+**Event**: SENSOR_FIRED
+**Fire id**: 214b23be
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-03T21:41:06Z
+**Event**: SENSOR_PASSED
+**Fire id**: 214b23be
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/traceability.json
+**Duration ms**: 185
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-03T21:41:06Z
+**Event**: SENSOR_FIRED
+**Fire id**: f7e16e5d
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/frontend-components.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-03T21:41:06Z
+**Event**: SENSOR_PASSED
+**Fire id**: f7e16e5d
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/frontend-components.md
+**Duration ms**: 186
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-03T21:41:06Z
+**Event**: SENSOR_FIRED
+**Fire id**: c6a8ddbd
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-03T21:41:07Z
+**Event**: SENSOR_PASSED
+**Fire id**: c6a8ddbd
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/entities.md
+**Duration ms**: 186
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-03T21:41:07Z
+**Event**: SENSOR_FIRED
+**Fire id**: cb32c24f
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-03T21:41:07Z
+**Event**: SENSOR_PASSED
+**Fire id**: cb32c24f
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/traceability.json
+**Duration ms**: 191
+
+---
+
+## Review Requested
+**Timestamp**: 2026-12-03T21:41:07Z
+**Event**: REVIEW_REQUESTED
+**Stage**: functional-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Iteration**: 1
+**Artifact Fingerprint**: sha256:d5ce1978a1a5058d3a91bc53dff5eb316bb2d64e4e479c0f0ac7ad1004693553
+**Request Id**: review:ff850736c9ceee81b0c514a3087dcef5
+**Review File**: .aidlc-engine/reviews/functional-design/stage/f234b9488fc7c22f/1.ff850736c9ceee81b0c514a3087dcef5.review.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-03T21:42:20Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261203-persistent-login/.aidlc-engine/reviews/functional-design/stage/f234b9488fc7c22f/1.ff850736c9ceee81b0c514a3087dcef5.review.md
+**Context**: .aidlc-engine > reviews > functional-design > stage > f234b9488fc7c22f > 1.ff850736c9ceee81b0c514a3087dcef5.review.md
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-03T21:42:25Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Agent ID**: 01a23c31-a22f-7553-94b6-3b2da1ca26be
+**Message**: **Reviewer:** aidlc-architecture-reviewer-agent\n\n**READY** — R-01 **Fixed**, 신규 지적 없음.\n\n두 재시도 경로와 안전 조건이 상태 전이 표에 반영됐습니다. 구조 검사와 traceability 검증도 통과했습니다.\n\n검토 파일: `aidlc/spaces/default/intents/261203-p
+**Review File Digest**: .aidlc-engine/reviews/functional-design/stage/f234b9488fc7c22f/1.ff850736c9ceee81b0c514a3087dcef5.review.md=9a22902b1e0858232c50c7410cec5ad8b3264a7d810ca483c7e813eff46a37a9
+
+---
+
+## Review Completed
+**Timestamp**: 2026-12-03T21:42:33Z
+**Event**: REVIEW_COMPLETED
+**Stage**: functional-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Iteration**: 1
+**Verdict**: READY
+**Review Verdict Dictated**: no
+**Request Fingerprint**: sha256:d5ce1978a1a5058d3a91bc53dff5eb316bb2d64e4e479c0f0ac7ad1004693553
+**Artifact Fingerprint**: sha256:d5ce1978a1a5058d3a91bc53dff5eb316bb2d64e4e479c0f0ac7ad1004693553
+**Request Id**: review:ff850736c9ceee81b0c514a3087dcef5
+**Review Record**: .aidlc-engine/reviews/functional-design/stage/f234b9488fc7c22f/1.json
+**Review Record Digest**: sha256:ebdb0ab25bcf1ce5e0c8ad9bf39c968c4d3528d7f17d3c14007cbb3d7135d186
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-03T21:42:41Z
+**Event**: SENSOR_FIRED
+**Fire id**: 85521afa
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-03T21:42:41Z
+**Event**: SENSOR_PASSED
+**Fire id**: 85521afa
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/entities.md
+**Duration ms**: 186
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-03T21:42:42Z
+**Event**: SENSOR_FIRED
+**Fire id**: d6913eb8
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/rules.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-03T21:42:42Z
+**Event**: SENSOR_PASSED
+**Fire id**: d6913eb8
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/rules.md
+**Duration ms**: 187
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-03T21:42:42Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8661ffd8
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/functional-spec.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-03T21:42:42Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8661ffd8
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/functional-spec.md
+**Duration ms**: 187
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-03T21:42:42Z
+**Event**: SENSOR_FIRED
+**Fire id**: 53108598
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-03T21:42:43Z
+**Event**: SENSOR_PASSED
+**Fire id**: 53108598
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/traceability.json
+**Duration ms**: 185
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-03T21:42:43Z
+**Event**: SENSOR_FIRED
+**Fire id**: 28990aaa
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/frontend-components.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-03T21:42:43Z
+**Event**: SENSOR_PASSED
+**Fire id**: 28990aaa
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/frontend-components.md
+**Duration ms**: 185
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-03T21:42:43Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8dbaa96b
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-03T21:42:43Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8dbaa96b
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/entities.md
+**Duration ms**: 186
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-03T21:42:43Z
+**Event**: SENSOR_FIRED
+**Fire id**: 9905faf7
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-03T21:42:44Z
+**Event**: SENSOR_PASSED
+**Fire id**: 9905faf7
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/traceability.json
+**Duration ms**: 191
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-12-03T21:42:44Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: functional-design
+**Details**: Re-entering gate after revision
+**Next Stage**: nfr-requirements
+**Brief Digest**: sha256:c0df194b11d1e642c20ca562efe9800b8e012c39c35d0c89f2bb53f71416c3fe
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/entities.md=passed; required-sections@aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/rules.md=passed; required-sections@aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/functional-spec.md=passed; required-sections@aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/traceability.json=passed; required-sections@aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/frontend-components.md=passed; upstream-coverage@aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/entities.md=passed; traceability@aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/traceability.json=passed
+**Open Decisions**: 0
+**Question Id**: 064ae3da
+**Question Type**: gate
+**Question Chat**: 01a21aee-8151-70b2-abf5-62d7f643bedb
+**Question Shows**: sha256:1aedd5638de03bf089e2b245809fa6de533743e9e9226cc1da81bc0fe7ce11d1
+
+---
+
+## Session Resume
+**Timestamp**: 2026-12-03T23:18:17Z
+**Event**: SESSION_RESUMED
+**Source**: resume
+**Session**: 01a21aee-8151-70b2-abf5-62d7f643bedb
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-03T23:18:18Z
+**Event**: HUMAN_TURN
+**Session**: 01a21aee-8151-70b2-abf5-62d7f643bedb
+**Origin**: person
+**Source**: typed
+**Message Id**: 5196c942
+**Open Questions**: 064ae3da
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/functional-design-questions.md","entries":{"재사용한 답변":"012b14b5f53437fd","추가 질문":"c15440bdb6b63fee"}}
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-12-03T23:18:26Z
+**Event**: GATE_APPROVED
+**Stage**: functional-design
+**User Input**: Approve
+**Person Reply**: ㅇㅋ 승인할게
+**Message Id**: 5196c942
+**Brief Digest**: sha256:c90e73db4cf1177eda0d5ab92c30765ebb25c8ea1d3cd6ca609f3e8be512c82c
+
+---
+
+## Stage Completion
+**Timestamp**: 2026-12-03T23:18:26Z
+**Event**: STAGE_COMPLETED
+**Stage**: functional-design
+**Validation Basis**: {"graphContract":"sha256:9bcda5bd8a06c0847db3e05cd9c841a992450b498f36fead53d3737b78517a4e","inputs":[{"artifact":"components","contentHash":"sha256:eb18108ffeb9f357f4681e3a90afd6ebb98c69d4306fe9f0bd82814ad1facf09","instanceCount":1,"presentCount":0,"producer":"domain-design","required":true,"structureHash":"sha256:3f10572d81b69bfca7327f038cc1349dca28b2be1ba96ea5afcc27a03d5d2f96"},{"artifact":"requirements","contentHash":"sha256:522e446a058b6811b206c7d1003c7fd41e79b94a3340b7de23bb6f3072dde1cb","instanceCount":1,"presentCount":1,"producer":"requirements-analysis","required":true,"structureHash":"sha256:9849cd220f7ffbf582d9cae287786a22e4ae5bbc282526f8e6b805312345110c"},{"artifact":"unit-of-work","contentHash":"sha256:afbec60c802707760f8d5cfc7a830158f78d34bc3bba702be763eb1c21924e35","instanceCount":1,"presentCount":0,"producer":"units-generation","required":true,"structureHash":"sha256:52fcdd5ee3c20a9af6dddee3a8a6ddc12e703afe23b2a790e65b794d55a2c299"}],"outputs":[{"artifact":"entities","contentHash":"sha256:d9bd1a9cb9a7dac85841fd013f45d225e90a142099744e66d6895b334dba3232","instanceCount":1,"presentCount":1,"producer":"functional-design","required":true,"structureHash":"sha256:d51445632a7ed56839b06dde56581b3a00b01928b65d60d8a45be1645ec234a9"},{"artifact":"frontend-components","contentHash":"sha256:008fbff8a3ca9da601883493050ffd2b848c9405e54a63449512d740781e167f","instanceCount":1,"presentCount":1,"producer":"functional-design","required":false,"structureHash":"sha256:92a9bcbab870a75d424fa08e49e5b702eb91b75dacbb3ce3f7066d692c3a42a2"},{"artifact":"functional-spec","contentHash":"sha256:3bb35534a2947d0ac47d12efcf24d0c8b9a5db12c455a7ea95be0d2f645b2bac","instanceCount":1,"presentCount":1,"producer":"functional-design","required":true,"structureHash":"sha256:7527cddfefbca5a34708c6233261a09751905549b29ad7d261f3c250b2a98ada"},{"artifact":"rules","contentHash":"sha256:a6155c675d03e91f0bda66e39432547df908b31813e3d4d776249f8aaedaed93","instanceCount":1,"presentCount":1,"producer":"functional-design","required":true,"structureHash":"sha256:f03576ffc7107f885ff277b064eb7968c1bd0bc11f0b1f6b26579800f44c3090"},{"artifact":"traceability","contentHash":"sha256:42505866652dc8279cd55acb2b974171e0c282aefe15ac0aadfd87c235464d72","instanceCount":1,"presentCount":1,"producer":"functional-design","required":true,"structureHash":"sha256:6bc2747b21c89cc258483fe2a69ca5cb269e7a173990d4c6ec098c9004e618bd"}],"projectType":"brownfield","schema":3}
+**Details**: Stage Functional Design approved by gate
+
+---
+
+## Stage Start
+**Timestamp**: 2026-12-03T23:18:26Z
+**Event**: STAGE_STARTED
+**Stage**: nfr-requirements
+**Agent**: aidlc-architect-agent
+
+---
