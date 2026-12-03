@@ -1593,5 +1593,64 @@
         "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/reviews/review-02.md"
       }
     ]
+  },
+  {
+    "id": "261203-persistent-login/nfr-requirements/20261203-232524465169",
+    "intent": "261203-persistent-login",
+    "stage": "nfr-requirements",
+    "stage_title": "로그인 유지 비기능 요구사항",
+    "created_at": "2026-12-03T23:25:24.465169+00:00",
+    "next_stage": "NFR Design",
+    "summary": "승인된 상위 NFR5개를 보안·성능·신뢰성·용량·관측의 상세 기준14개로 연결했습니다. 기존 서버 p95 500ms·복원 대기 예산15초는 검증 목표이며 실제 측정 결과가 아닙니다. 독립 검토 지적 없음, 구조·링크·추적성 검사 통과. 실제 구현·제품 테스트·운영 배포는 후속입니다.",
+    "files": [
+      {
+        "title": "로그인 유지 보안 요구사항",
+        "summary": "원본은 [승인 NFR1·NFR2](../../inception/requirements-analysis/requirements.md)와 [기능 명세 W1~W6](../functional-design/functional-spec.md)다. 아래 하위 ID는 이 intent에서만 사용하는 상세 추적 키다. 모든 행은 Ty...",
+        "url": "/reviews/261203-persistent-login/nfr-requirements/20261203-232524465169/01-security-requirements/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/nfr-requirements/security-requirements.md"
+      },
+      {
+        "title": "로그인 복원 성능과 시간 예산",
+        "summary": "원천: [NFR3 검증·NFR4 환경 제약](../../inception/requirements-analysis/requirements.md), 전역 NFR-PERF-001 주요 서버 응답 p95≤500ms, NFR-PERF-002 Pi 자원 제약. 모든 하위 행은 Type=NFR, Origin=Derived, St...",
+        "url": "/reviews/261203-persistent-login/nfr-requirements/20261203-232524465169/02-performance-requirements/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/nfr-requirements/performance-requirements.md"
+      },
+      {
+        "title": "로그인 복원 신뢰성과 검증 요구사항",
+        "summary": "원천은 [NFR3·NFR4](../../inception/requirements-analysis/requirements.md)와 [기능 명세](../functional-design/functional-spec.md)다. 아래 모든 행은 Type=NFR, Origin=Derived, Status=Approved(승인...",
+        "url": "/reviews/261203-persistent-login/nfr-requirements/20261203-232524465169/03-reliability-requirements/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/nfr-requirements/reliability-requirements.md"
+      },
+      {
+        "title": "로그인 복원 용량과 확장 경계",
+        "summary": "원천은 [NFR5의 폴링·새 인프라 금지와 NFR4의 자원 격리](../../inception/requirements-analysis/requirements.md), 전역 NFR-PERF-002/003 단일 Pi 우선이다. 상세 행은 Type=NFR, Origin=Derived, Status=Approved(원천 상...",
+        "url": "/reviews/261203-persistent-login/nfr-requirements/20261203-232524465169/04-scalability-requirements/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/nfr-requirements/scalability-requirements.md"
+      },
+      {
+        "title": "로그인 복원 관측과 운영 인계",
+        "summary": "원천은 [NFR5 문서·운영 안내와 NFR2 비밀 보호](../../inception/requirements-analysis/requirements.md)다. 아래 행은 Type=NFR, Origin=Derived, Status=Approved(원천 상세화)다. 기존 journald·테스트 결과·사용자 오류 안내를...",
+        "url": "/reviews/261203-persistent-login/nfr-requirements/20261203-232524465169/05-observability-requirements/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/nfr-requirements/observability-requirements.md"
+      },
+      {
+        "title": "로그인 유지 기술 선택의 경계",
+        "summary": "[현재 기술 스택](../../../../codekb/toyprojnotifyme/technology-stack.md), [승인 요구사항](../../inception/requirements-analysis/requirements.md), [기능 명세](../functional-design/functional-spe...",
+        "url": "/reviews/261203-persistent-login/nfr-requirements/20261203-232524465169/06-tech-stack-decisions/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/nfr-requirements/tech-stack-decisions.md"
+      },
+      {
+        "title": "로그인 유지 품질 기준의 결정 확인",
+        "summary": "기준은 [승인 요구사항](../../inception/requirements-analysis/requirements.md), [기능 명세](../functional-design/functional-spec.md), D-108의 기술 판단 위임과 D-109의 개인 기기30일 정책이다. 이 단계는 품질 목표와 검증 조건...",
+        "url": "/reviews/261203-persistent-login/nfr-requirements/20261203-232524465169/07-nfr-requirements-questions/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/nfr-requirements/nfr-requirements-questions.md"
+      },
+      {
+        "title": "Review 01",
+        "summary": "Verdict: READY",
+        "url": "/reviews/261203-persistent-login/nfr-requirements/20261203-232524465169/08-review-01/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/nfr-requirements/reviews/review-01.md"
+      }
+    ]
   }
 ]
