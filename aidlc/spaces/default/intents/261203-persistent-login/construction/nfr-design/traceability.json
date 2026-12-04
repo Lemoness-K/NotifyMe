@@ -1,0 +1,91 @@
+{
+  "stage": "nfr-design",
+  "upstream_ids": [
+    "NFR1.1",
+    "NFR1.2",
+    "NFR2.1",
+    "NFR2.2",
+    "NFR2.3",
+    "NFR3.1",
+    "NFR3.2",
+    "NFR3.3",
+    "NFR3.4",
+    "NFR4.1",
+    "NFR4.2",
+    "NFR5.1",
+    "NFR5.2",
+    "NFR5.3"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "security-design.md: 신원과30일 세션"
+    },
+    {
+      "id": "NFR1.2",
+      "status": "OK",
+      "target": "security-design.md: 신원과30일 세션"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "security-design.md: 웹 SDK와 초기 복원 / Android 경계"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "OK",
+      "target": "security-design.md: 로그아웃은 먼저 차단하고 각각 정리"
+    },
+    {
+      "id": "NFR2.3",
+      "status": "OK",
+      "target": "security-design.md: 같은 출처의 인증 변경 직렬화"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "OK",
+      "target": "reliability-design.md: 출시 전 검증 표 / 검증과 운영 격리"
+    },
+    {
+      "id": "NFR3.2",
+      "status": "OK",
+      "target": "performance-design.md: 기존 p95 측정 경계"
+    },
+    {
+      "id": "NFR3.3",
+      "status": "OK",
+      "target": "performance-design.md: 단일15초 deadline"
+    },
+    {
+      "id": "NFR3.4",
+      "status": "OK",
+      "target": "reliability-design.md: 오류 분류와 복구"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "reliability-design.md: 검증과 운영 격리"
+    },
+    {
+      "id": "NFR4.2",
+      "status": "OK",
+      "target": "reliability-design.md: 검증과 운영 격리"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "observability-design.md: 문서와 사용자 인계"
+    },
+    {
+      "id": "NFR5.2",
+      "status": "OK",
+      "target": "scalability-design.md: 단일 Pi와 쓰기 억제"
+    },
+    {
+      "id": "NFR5.3",
+      "status": "OK",
+      "target": "observability-design.md: 안전한 SLI와 오류 기록"
+    }
+  ]
+}
