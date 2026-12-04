@@ -1652,5 +1652,70 @@
         "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/nfr-requirements/reviews/review-01.md"
       }
     ]
+  },
+  {
+    "id": "261203-persistent-login/nfr-design/20261204-031937229641",
+    "intent": "261203-persistent-login",
+    "stage": "nfr-design",
+    "stage_title": "로그인 유지 비기능 설계",
+    "created_at": "2026-12-04T03:19:37.229641+00:00",
+    "next_stage": "Code Generation",
+    "summary": "SDK LOCAL 저장·서버 확인·탭 간 잠금과 미확인 작업 기록·native 독립 정리 시도를 설계했습니다. Q-085는 사용자 위임에 따라 진행자가 A를 선택했습니다. 독립 검토 지적 없음, 14개 상세 요구 추적성·문서 링크 검사 통과. 구현·제품 테스트·운영 적용은 후속이며 사용자의 자율 진행 요청에 따라 진행자가 검토합니다.",
+    "files": [
+      {
+        "title": "로그인 유지 보안 설계",
+        "summary": "[승인 보안 기준](../nfr-requirements/security-requirements.md), [기능 흐름](../functional-design/functional-spec.md), [Q-085의 위임에 따른 선택](nfr-design-questions.md)을 따른다. 대응: NFR1.1/1.2, NFR...",
+        "url": "/reviews/261203-persistent-login/nfr-design/20261204-031937229641/01-security-design/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/nfr-design/security-design.md"
+      },
+      {
+        "title": "로그인 복원 시간·성능 설계",
+        "summary": "대응: [NFR3.2·3.3](../nfr-requirements/performance-requirements.md).",
+        "url": "/reviews/261203-persistent-login/nfr-design/20261204-031937229641/02-performance-design/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/nfr-design/performance-design.md"
+      },
+      {
+        "title": "로그인 복원 실패·검증·복구 설계",
+        "summary": "대응: [NFR3.1/3.4·NFR4.1/4.2](../nfr-requirements/reliability-requirements.md). 동시 실패 경계는 [Q-085 답변](nfr-design-questions.md)을 따른다.",
+        "url": "/reviews/261203-persistent-login/nfr-design/20261204-031937229641/03-reliability-design/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/nfr-design/reliability-design.md"
+      },
+      {
+        "title": "단일 Pi의 로그인 복원 부하 설계",
+        "summary": "대응: [NFR5.2](../nfr-requirements/scalability-requirements.md).",
+        "url": "/reviews/261203-persistent-login/nfr-design/20261204-031937229641/04-scalability-design/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/nfr-design/scalability-design.md"
+      },
+      {
+        "title": "로그인 복원 관측과 문서 인계 설계",
+        "summary": "대응: [NFR5.1/5.3](../nfr-requirements/observability-requirements.md).",
+        "url": "/reviews/261203-persistent-login/nfr-design/20261204-031937229641/05-observability-design/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/nfr-design/observability-design.md"
+      },
+      {
+        "title": "로그인 복원의 논리 구성요소와 실패 경계",
+        "summary": "기존 공유 UI·Firebase·서버·native 경계를 확장한다. 별도 Unit/Domain Design은 맞춤 계획에서 생략됐으며 새 도메인이나 서비스 배포 단위를 만들지 않는다.",
+        "url": "/reviews/261203-persistent-login/nfr-design/20261204-031937229641/06-logical-components/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/nfr-design/logical-components.md"
+      },
+      {
+        "title": "로그인 유지 구체 설계의 보장 범위 확인",
+        "summary": "[승인 보안 기준](../nfr-requirements/security-requirements.md)의 NFR2.2와 [기능 명세 W5](../functional-design/functional-spec.md), [결정 등록부](../../../../../../../docs/decision-register.md),...",
+        "url": "/reviews/261203-persistent-login/nfr-design/20261204-031937229641/07-nfr-design-questions/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/nfr-design/nfr-design-questions.md"
+      },
+      {
+        "title": "Review 01",
+        "summary": "Verdict: READY",
+        "url": "/reviews/261203-persistent-login/nfr-design/20261204-031937229641/08-review-01/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/nfr-design/reviews/review-01.md"
+      },
+      {
+        "title": "ADR-041 개인 기기 로그인 복원과 인증 변경 조정",
+        "summary": "D-109 개인 기기30일과 D-111 자율 판단, DS-032·F-ACC-002·PR-AC-071~075가 원천이다. Firebase 신원과 서버 HttpOnly session cookie를 함께 검증하는 기존 구조에서 웹은 inMemory 인증이라 재진입 복원이 없었다. cookie를 바꾸는 늦은 응답은 UI g...",
+        "url": "/reviews/261203-persistent-login/nfr-design/20261204-031937229641/09-adr-041-persistent-login-coordination/",
+        "source_path": "docs/decisions/ADR-041-persistent-login-coordination.md"
+      }
+    ]
   }
 ]
