@@ -1886,5 +1886,58 @@
         "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/build-and-test/security-test-instructions.md"
       }
     ]
+  },
+  {
+    "id": "261203-persistent-login/build-and-test/20261206-145035095029",
+    "intent": "261203-persistent-login",
+    "stage": "build-and-test",
+    "stage_title": "Build and Test",
+    "created_at": "2026-12-06T14:50:35.095029+00:00",
+    "next_stage": "Deployment Execution",
+    "summary": "자동 검증370개·line88.25%·Chromium18개와 Android 앱 빌드 통과. 사용자는 실기기·고정 후보 전환/복구 미확인을 유지하고 후보 준비로 진행하도록 선택했다. 운영 전환 승인은 별도다.",
+    "files": [
+      {
+        "title": "로그인 유지 후보 빌드 절차",
+        "summary": "[구현 계획](../code-generation/code-generation-plan.md), [구성요소 검증 명령](../code-generation/unit-test-instructions.md), [구현 요약과 미확인 항목](../code-generation/code-summary.md)을 입력으로 한다. 상세...",
+        "url": "/reviews/261203-persistent-login/build-and-test/20261206-145035095029/01-build-instructions/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/build-and-test/build-instructions.md"
+      },
+      {
+        "title": "로그인 유지 빌드·테스트 현황",
+        "summary": "[구현 계획과 Testing Contract](../code-generation/code-generation-plan.md), [구성요소 명령](../code-generation/unit-test-instructions.md), [검토된 구현 요약](../code-generation/code-summary.md),[...",
+        "url": "/reviews/261203-persistent-login/build-and-test/20261206-145035095029/02-build-and-test-summary/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/build-and-test/build-and-test-summary.md"
+      },
+      {
+        "title": "로그인 유지 빌드·테스트 실행 기록",
+        "summary": "[구현 계획](../code-generation/code-generation-plan.md),[구성요소 명령](../code-generation/unit-test-instructions.md),[구현 단계 결과](../code-generation/code-summary.md),[실행 절차](build-instruct...",
+        "url": "/reviews/261203-persistent-login/build-and-test/20261206-145035095029/03-test-results/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/build-and-test/test-results.md"
+      },
+      {
+        "title": "로그인 유지 요구사항 최종 연결 점검",
+        "summary": "`aidlc engine sensor-traceability --stage build-and-test`의 실행 결과와 [구현 추적표](../code-generation/traceability.json), [검증 결과](test-results.md), [품질 목표 판정](build-and-test-summary.md#...",
+        "url": "/reviews/261203-persistent-login/build-and-test/20261206-145035095029/04-cross-unit-traceability/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/build-and-test/cross-unit-traceability.md"
+      },
+      {
+        "title": "로그인 유지 통합 검증",
+        "summary": "[구현 계획](../code-generation/code-generation-plan.md), [구성요소 검증 명령](../code-generation/unit-test-instructions.md), [현재 구현 결과](../code-generation/code-summary.md)를 따른다. [빌드 절차](bui...",
+        "url": "/reviews/261203-persistent-login/build-and-test/20261206-145035095029/05-integration-test-instructions/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/build-and-test/integration-test-instructions.md"
+      },
+      {
+        "title": "로그인 유지 성능 검증",
+        "summary": "[구현 계획](../code-generation/code-generation-plan.md), [구성요소 검증 명령](../code-generation/unit-test-instructions.md), [기존 측정과 한계](../code-generation/code-summary.md), [NFR3.2/3.3](.....",
+        "url": "/reviews/261203-persistent-login/build-and-test/20261206-145035095029/06-performance-test-instructions/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/build-and-test/performance-test-instructions.md"
+      },
+      {
+        "title": "로그인 유지 보안 검증",
+        "summary": "[구현 계획](../code-generation/code-generation-plan.md), [구성요소 검증 명령](../code-generation/unit-test-instructions.md), [구현·검증 경계](../code-generation/code-summary.md), [NFR1.1~2.3](../...",
+        "url": "/reviews/261203-persistent-login/build-and-test/20261206-145035095029/07-security-test-instructions/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/build-and-test/security-test-instructions.md"
+      }
+    ]
   }
 ]
