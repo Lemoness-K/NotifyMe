@@ -63,6 +63,27 @@ npx vitest run tests/u1/native-auth-state.test.ts tests/u1/native-auth-web.test.
 
 이 타깃은 실제 Kotlin Plugin/Android SDK 실행을 대체하지 않는다. 순수 lifecycle26개는 별도 JVM 증거이며 앱 Kotlin 컴파일 시도는 offline AGP/google-services/Kotlin plugin cache 부재로 configure 단계 exit1, 실제 앱 Kotlin 컴파일·앱 테스트0건이었다. 기존 Android CI의 exact reviewed commit 검증과 실제 기기 수용은 미확인으로 유지한다. timeout·coverage 기준은 바꾸지 않는다.
 
+## Loop-back 1 — 기존 설치 설정 Chromium fixture
+
+`tests/e2e/u4/installation-notifications.spec.ts`는 현재 native 인증 상태·구독·snapshot·요청 성공/오류의 참조를 합성한다. 제품 인증 코드를 우회하지 않고 기존 좁은 터치 화면·초안 보존·위치 용량 확인의 assertion과30초 제한을 유지한다. 같은 독립 source에서 변경 전 실패와 수정 후 통과를 다음 명령으로 대조한다.
+
+```sh
+env TMPDIR=/home/junshome/sandbox/toyproj_notify_me/.local/persistent-login/tmp npx playwright test tests/e2e/u4/installation-notifications.spec.ts --workers=1
+env TMPDIR=/home/junshome/sandbox/toyproj_notify_me/.local/persistent-login/tmp npx playwright test --workers=1
+env TMPDIR=/home/junshome/sandbox/toyproj_notify_me/.local/persistent-login/tmp npm run typecheck
+env TMPDIR=/home/junshome/sandbox/toyproj_notify_me/.local/persistent-login/tmp npx vitest run tests/u4/web-interactions.test.tsx --maxWorkers=1
+```
+
+이 Pi에서는 이미 준비된 browser/library/fontconfig를 사용하기 위해 Playwright 명령에 다음 환경 변수도 지정한다. 새 browser·패키지를 설치하거나 HOME을 바꾸지 않는다. 최초 기본 cache의 실행파일 누락은 runner 준비 실패로 구분한다.
+
+```text
+PLAYWRIGHT_BROWSERS_PATH=/home/junshome/sandbox/toyproj_notify_me/.local/playwright
+LD_LIBRARY_PATH=/home/junshome/sandbox/toyproj_notify_me/.local/chromium-deps/usr/lib/aarch64-linux-gnu
+FONTCONFIG_FILE=/home/junshome/sandbox/toyproj_notify_me/.local/fontconfig-u1.conf
+```
+
+합성 Capacitor와 Chromium의 UI 소비 시험이며 실제 Android 기기·provider 통신 검증은 아니다. 기존 소스 commit의 전체370개/line88.25% 및 Android 앱 컴파일·JVM·assemble CI 결과는 [통합 검증 기록](../build-and-test/test-results.md)의 별도 입력 증거로 유지한다. fixture만 바꾼 뒤 그 전체 검증을 새로 실행했다고 표시하지 않는다.
+
 ## 통합 시 품질 기준
 
 현재 전체 line coverage≥80%는 Build and Test에서 조립된 전체 suite로 확인한다. 위 파일 한정 명령은 전체 threshold 판정을 대체하지 않는다. 부분 run을 위해 threshold를 낮추거나 변경하지 않는다. TypeScript typecheck·후보 build·전체 coverage는 통합 검증에서 각각 실행하며 앞선 exit 때문에 후속 검증을 생략하지 않는다.

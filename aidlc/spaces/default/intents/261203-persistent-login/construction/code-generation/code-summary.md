@@ -116,6 +116,27 @@ Native 상태는 최초8개 중7개 assertion 실패,실제 App/client와 합성
 
 계획 Step7/9에는 앱 통합·전체 coverage가 남고 Step10의 일반 문서 갱신·요약·추적성·후보 확인 절차는 완료했다. 이번 결과는 이 미완료 검증을 생략하자는 선택이 아니며,다음 검증 단계에서 계속 확인할 작업이다. 위젯 DS-033은 후속 작업으로 유지한다.
 
+## Loop-back 1 — 설치 설정 Chromium fixture 보완
+
+통합 검증에서 source commit `3f3bfcca1b28cccc1fb753552141d6b44f70ec4f`의 application CI는 typecheck/build·Vitest370/370·전체 line88.25%를 통과했고 Chromium17/18이었다. Android CI는 앱 SDK 컴파일·JVM·assemble에 성공했다. 이 결과는 [Build and Test 실행 기록](../build-and-test/test-results.md)의 해당 입력 증거이며 아래 fixture 변경 뒤 새로 실행한 결과와 구분한다. 위 표의 이전 로컬 미확인·실패 이력도 삭제하지 않는다.
+
+이번 변경은 [설치 설정 E2E](../../../../../../../tests/e2e/u4/installation-notifications.spec.ts)1파일의 가상 Capacitor 계약만 보완한다. auth epoch/generation/revision/active와 restoreAllowed, native callback listener 등록·해제, snapshot/status, 요청 성공·오류의 origin metadata를 제공한다. 요청은 captured ref를 확인한다. 앱·Kotlin·의존성·CI·제품 정책·기존30초·화면 동작/assertion은 변경하지 않았다. 실제 Android SDK나 기기 실행으로 간주하지 않는다.
+
+검증 cwd는 계속 `ds030-work/login/source`다. 프로젝트의 기존 Chromium/library/fontconfig와 프로젝트 TMPDIR을 사용했으며 설치나 HOME 재지정은 하지 않았다. 환경과 재현 명령은 [검증 안내](unit-test-instructions.md#loop-back-1--기존-설치-설정-chromium-fixture)에 있다.
+
+| 이번 실제 실행 | 결과 |
+|---|---|
+| 기본 browser cache로 지정 타깃 실행 | 실행파일 부재로 launch exit1,6ms. 제품 Red로 세지 않음 |
+| 기존 browser 경로를 지정한 변경 전 같은 타깃 | Add reminder link 대기30.1초·기존 line49,exit1. CI 실패를 실제 재현 |
+| 최소 fixture 수정 뒤 같은 타깃 | 1/1pass,case835ms,total1.9초,exit0. 기존 assertion과30초 유지 |
+| 영향 UI `npx vitest run tests/u4/web-interactions.test.tsx --maxWorkers=1` | 2/2pass,exit0,2.47초 |
+| `npm run typecheck` | exit0. 독립 source의 Prisma 생성·TypeScript 검사 |
+| 전체 `npx playwright test --workers=1`1회 | 10pass/2fail/1interrupted/5did-not-run,5.1분,exit130. 기존 core-flow75초/90초 timeout2개이며 두 번째는 서버 준비 poll에서 제한 초과. I/O full avg60=70.83%를 관찰했으나 원인을 확정하지 않음. root 요청으로 실행 중 안정상태60초 시험을 중단. 전체 suite 통과로 표시하지 않음 |
+
+전체 실행에서 u4 사례는 아직 실행되지 않았으며 위 단독 Green이 이번 수정의 실제 근거다. 같은 Pi에서 전체를 반복하지 않고 독립 검토 후 fixture-only commit의 기존 hosted CI에서 전체 Chromium을 다시 확인한다. 이번 변경을 이전 독립 검토가 검토했다고 표시하지 않는다. 실제 기기·Firebase 서비스·운영 전환·APK 설치는 여전히 미수행이다.
+
+fixture SHA-256은 변경 전 `09fd53c8b22e68f23f9763308ef7b3af18ddc5f0beb63ceb59cf303d55edbdd2`, 최종 `928db132fb66c8b7d1804bf5c9a2a0398a714b1148dc1726e356ad2c27a4e091`이다. 첫 Green 뒤에는 응답 wrapper 내부 들여쓰기만 정리했고, 전체 실행 중단 후 이 최종 입력의 같은 u4 타깃을1회 확인해 **1/1pass,case13.2초,total14.0초,exit0**였다. shared/isolated183개 입력 불일치0,aggregate `ba4e53acbf434d0d4c2b9efd38e6827bdfb1fbbad34ad216ebbdddaa326f1fd0`이며 root의 더 넓은 공개 입력 집계와 범위가 다르다. 문서 검사1,686링크 오류0,요약의 새 링크3개 대상/anchor 오류0,`git diff --check` exit0을 확인했다. 앱·테스트 설정·lock은 이번 작업에서 변경하지 않았다. 운영 접근/변경·서비스 재시작은 하지 않았다. 이 입력의 fixture/단계 문서를 동결하고 새 독립 검토로 인계한다.
+
 ## Assumptions & Open Questions
 
 None.

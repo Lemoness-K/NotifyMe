@@ -40,6 +40,10 @@ DS-032 로그인 유지의 단일 구현 반복이다. 별도 Unit·story는 생
 
 - [ ] Step 10 — 문서·추적성·코드 요약과 후속 인계. docs/01-product-requirements.md, docs/05-settings-and-feature-configuration.md(정책 상수 소유만), docs/07-security-and-privacy.md, docs/08-test-strategy.md, docs/06-deployment-and-operations.md, docs/u1-local-run.md, docs/09-feature-design-coverage-and-backlog.md와 ADR-041의 실제 변경·검증 링크를 정합화한다. 다른 기존 변경은 덮어쓰지 않는다. 원본 사용 asset/manifest·서비스/PID·DB 대상 불변을 재확인한다. code-summary.md와 traceability.json은 실제 구현/시험 파일을 가리키며 테스트 미수행 이유를 명시한다. 배포 후보·브라우저 옛 탭 종료·재방문/로그아웃 확인·복구 절차를 준비하되 실제 운영 전환/재시작·APK 설치는 이 계획에서 실행하지 않는다. [NFR4.2, NFR5.1/5.3]
 
+## 통합 검증에서 확인한 fixture 보완
+
+Step 8·9의 필요한 회귀 fixture 범위에 `tests/e2e/u4/installation-notifications.spec.ts`를 포함한다. 기존 가상 Capacitor의 인증 상태·구독·snapshot·요청 응답 참조를 현재 Android bridge 계약에 맞춘다. 변경 전 같은30초 제한의 실제 Chromium 시나리오 실패를 확인하고, 최소 fixture 수정 후 같은 시나리오와 전체 Chromium 회귀를 확인한다. 실제 인증 차단·제품 코드·기존 timeout·coverage 기준을 완화하지 않는다. 적용 근거와 예상 영향은 [통합 검증 실행 기록](../build-and-test/test-results.md#loop-back-log)에 보존한다. 그 외 구현은 보존하며 이번 수정은 기기 수용이나 운영 전환의 승인이 아니다.
+
 ## 검증 결과의 해석
 
 현재는 구현 전 계획이다. 테스트 수는 범위 산정이며 통과 수가 아니다. 사전 runner 실패를 기능 실패로, fake SDK를 실제 Firebase/기기로, dependency 복사를 fresh 설치로 바꾸어 보고하지 않는다. 성공 기준은 승인 요구사항과 NFR 원본을 따른다. 변경이 불필요한 schema/formatter/package/CI는 그대로 두며 필요한 차이가 확인되면 영향과 근거를 계획에 기록한다. 출시/운영 전환은 검증된 후보·복구 근거와 별도 확인 뒤다.
