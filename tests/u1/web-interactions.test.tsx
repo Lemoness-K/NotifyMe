@@ -1,18 +1,23 @@
 // @vitest-environment jsdom
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, useLocation, useNavigate } from 'react-router';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { App } from '../../src/web/App.js';
 
-const firebase = vi.hoisted(() => ({ getIdToken: vi.fn(), signOut: vi.fn() }));
+const firebase = vi.hoisted(() => ({ getIdToken: vi.fn(), signOut: vi.fn(), currentUser: null as null | { getIdToken: () => Promise<string> },
+  queue: async (send: () => Promise<unknown>) => send(), _onStorageEvent: async () => {}, _startProactiveRefresh() {}, _stopProactiveRefresh() {},
+  authStateReady: async () => {} }));
 vi.mock('firebase/app', () => ({ getApps: () => [{}], getApp: () => ({}) }));
 vi.mock('firebase/auth', () => ({
-  getAuth: () => ({}),
+  getAuth: () => firebase,
+  initializeAuth: () => firebase,
   setPersistence: async () => {},
   inMemoryPersistence: {},
+  browserLocalPersistence: {},
+  onAuthStateChanged: () => () => {},
   GoogleAuthProvider: { credential: () => ({}) },
-  signInWithCredential: async () => ({ user: { getIdToken: firebase.getIdToken } }),
+  signInWithCredential: async () => { firebase.currentUser = { getIdToken: firebase.getIdToken }; return { user: firebase.currentUser }; },
   signOut: firebase.signOut,
 }));
 
@@ -27,7 +32,9 @@ const reminder = {
 
 beforeEach(() => {
   setup.IS_REACT_ACT_ENVIRONMENT = true;
-  vi.stubGlobal('navigator', { language: 'ko-KR' });
+  vi.stubGlobal('navigator', { language: 'ko-KR', locks: { request: async (_: string, action: () => Promise<unknown>) => action() } });
+  localStorage.clear();
+  firebase.currentUser = null;
   host = document.createElement('div');
   document.body.append(host);
   root = createRoot(host);
@@ -278,4 +285,53 @@ it('lets users retry the sign-in configuration without exposing response details
   expect(host.textContent).not.toContain('PRIVATE');
   await click('다시 시도');
   expect(host.querySelector('button')?.disabled).toBe(false);
+});
+
+
+it.each(['/reminders/first', '/reminders/history', '/reminders/archive', '/settings'])(
+  'DS-031 / PR-AC-064: returns from %s to tasks through the service heading', async (entry) => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    try {
+      vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+        if (url.endsWith('/client-config')) return reply({ mode: 'synthetic' });
+        if (url.endsWith('/challenges')) return reply({ nonce: 'test', issuedAt: '2000-01-01T00:00:00Z' });
+        if (url.endsWith('/local-proof')) return reply({ firebaseToken: 'firebase', googleToken: 'google' });
+        if (url.endsWith('/sessions')) return reply({}, 201);
+        if (url.endsWith('/me')) return reply({ userId: 'user', householdId: 'home' });
+        if (url.endsWith('/first')) return reply({ ...reminder, lifecycle: 'ACTIVE', revision: 1 });
+        return reply({ items: [] });
+      }));
+      function Location() {
+        const navigate = useNavigate();
+        const location = useLocation();
+        return <><output data-testid="location">{location.pathname}</output>
+          <button type="button" onClick={() => navigate(entry)}>Open test page</button></>;
+      }
+      await act(async () => root.render(<MemoryRouter><App /><Location /></MemoryRouter>));
+      await click('테스트 계정으로 로그인');
+      await act(async () => vi.runAllTimersAsync());
+      expect(host.querySelector('[data-testid=location]')?.textContent).toBe('/reminders');
+      await click('Open test page');
+      expect(host.querySelector('[data-testid=location]')?.textContent).toBe(entry);
+      const home = host.querySelector<HTMLAnchorElement>('h1 a');
+      expect(home?.getAttribute('href')).toBe('/reminders');
+      expect(home?.textContent).toBe('Notify Me');
+      home?.focus();
+      expect(document.activeElement).toBe(home);
+      await act(async () => home!.click());
+      expect(host.querySelector('[data-testid=location]')?.textContent).toBe('/reminders');
+      expect(host.querySelector('h2')?.textContent).toBe('리마인더');
+    } finally { vi.useRealTimers(); }
+  },
+);
+
+it('DS-031: heading navigation while signed out keeps protected tasks behind sign-in', async () => {
+  const requests = vi.fn(async (_url: string) => reply({ mode: 'synthetic' }));
+  vi.stubGlobal('fetch', requests);
+  await act(async () => root.render(<MemoryRouter initialEntries={['/settings']}><App /></MemoryRouter>));
+  const home = host.querySelector<HTMLAnchorElement>('h1 a');
+  expect(home?.getAttribute('href')).toBe('/reminders');
+  await act(async () => home!.click());
+  expect(host.textContent).toContain('테스트 계정으로 로그인');
+  expect(requests.mock.calls.every(([url]) => !String(url).includes('/households/'))).toBe(true);
 });

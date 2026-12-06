@@ -25,6 +25,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicReference
+import org.json.JSONObject
 
 @CapacitorPlugin(name = "NotifyDevice")
 class NotifyDevicePlugin : Plugin() {
@@ -32,6 +33,28 @@ class NotifyDevicePlugin : Plugin() {
     private val schedule get() = DeviceSchedule.get(context)
     private var signingIn = false
     private val pendingReminder = AtomicReference<String?>()
+    private var stopAuth: (() -> Unit)? = null
+    private var stopProvider: (() -> Unit)? = null
+
+    override fun load() {
+        stopAuth = NativeAuthLifecycle.process.observe { snapshot ->
+            activity.runOnUiThread { notifyListeners("authChanged", JSObject().put("auth", authPayload(snapshot))) }
+        }
+        stopProvider = NativeApi(context).observeProvider()
+    }
+
+    private fun authPayload(auth: AuthSnapshot) = JSObject().apply {
+        put("epoch", auth.epoch); put("generation", auth.generation.toString()); put("revision", auth.revision.toString()); put("active", auth.active)
+    }
+    private fun readAuth(value: JSONObject?): AuthSnapshot? = value?.let {
+        val epoch = it.getString("epoch")
+        require(epoch.matches(Regex("[A-Za-z0-9-]{1,128}")))
+        AuthSnapshot(epoch, it.getString("generation").toLong(), it.getString("revision").toLong(), it.getBoolean("active"))
+    }
+    private fun authResult(auth: AuthSnapshot, signedIn: Boolean, restoreAllowed: Boolean = signedIn) = JSObject().apply {
+        put("auth", authPayload(auth)); put("authRef", auth.reference); put("generation", auth.generation.toString())
+        put("signedIn", signedIn); put("restoreAllowed", restoreAllowed)
+    }
 
     override fun shouldOverrideLoad(url: Uri): Boolean? {
         if (local(url)) return null
@@ -43,7 +66,7 @@ class NotifyDevicePlugin : Plugin() {
 
     private fun local(url: Uri): Boolean = url.scheme == "https" && url.encodedAuthority == "localhost"
 
-    private fun safely(call: PluginCall, action: suspend () -> JSObject?) {
+    private fun safely(call: PluginCall, fence: Boolean = false, action: suspend () -> JSObject?) {
         activity.runOnUiThread {
             val source = bridge.webView.url
             if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER) || source == null || !local(Uri.parse(source))) {
@@ -51,28 +74,55 @@ class NotifyDevicePlugin : Plugin() {
                 return@runOnUiThread
             }
             jobs.launch {
+                val suppliedOrigin = runCatching { readAuth(call.getObject("auth")) }.getOrNull()
+                val origin = suppliedOrigin ?: NativeAuthLifecycle.process.snapshot()
+                fun reject(code: String, status: Int?, body: JSONObject?, auth: AuthSnapshot, retryAfter: String? = null) {
+                    val data = JSObject().apply {
+                        status?.let { put("status", it) }; body?.let { put("body", it) }
+                        put("auth", authPayload(auth)); put("authRef", auth.reference); put("generation", auth.generation.toString())
+                        put("retryAfter", retryAfter)
+                    }
+                    call.reject("Request failed", code, data)
+                }
                 try {
                     val payload = action()
-                    if (payload == null) call.resolve() else call.resolve(payload)
-                } catch (failure: ApiFailure) {
-                    val data = JSObject().apply {
-                        put("status", failure.status)
-                        put("body", failure.payload)
-                        put("retryAfter", failure.retryAfter)
+                    activity.runOnUiThread {
+                        if (fence && payload != null && payload.optString("authRef") != NativeAuthLifecycle.process.snapshot().reference) {
+                            val captured = runCatching { readAuth(payload.optJSONObject("auth")) }.getOrNull() ?: origin
+                            reject("AUTH_ATTEMPT_ENDED", 409, JSONObject().put("code", "AUTH_ATTEMPT_ENDED"), captured)
+                        } else if (payload == null) call.resolve() else call.resolve(payload)
                     }
-                    call.reject("Request failed", failure.code, data)
+                } catch (failure: ApiFailure) {
+                    reject(failure.code, failure.status, failure.payload, if (suppliedOrigin != null) origin else failure.auth ?: origin, failure.retryAfter)
+                } catch (failure: NativeOperationFailure) {
+                    reject("DEVICE_UNAVAILABLE", 503, JSONObject().put("code", "DEVICE_UNAVAILABLE"), failure.auth)
                 } catch (_: Exception) {
-                    call.reject("Device operation unavailable", "DEVICE_UNAVAILABLE")
+                    reject("DEVICE_UNAVAILABLE", 503, JSONObject().put("code", "DEVICE_UNAVAILABLE"), origin)
                 }
             }
         }
     }
 
     @PluginMethod
-    fun status(call: PluginCall) = safely(call) { JSObject(schedule.identity().toString()) }
+    fun authSnapshot(call: PluginCall) = safely(call, true) {
+        val snapshot = NativeApi(context).authSnapshot()
+        JSObject().put("auth", authPayload(snapshot)).put("authRef", snapshot.reference)
+    }
 
     @PluginMethod
-    fun request(call: PluginCall) = safely(call) {
+    fun status(call: PluginCall) = safely(call, true) {
+        try {
+            val snapshot = schedule.api.authStatus(call.getString("authRef"))
+            JSObject(schedule.identity().toString()).apply {
+                val metadata = authResult(snapshot.auth, snapshot.signedIn, snapshot.restoreAllowed)
+                metadata.keys().forEach { key -> put(key, metadata.get(key)) }
+            }
+        } catch (failure: ApiFailure) { throw failure }
+        catch (_: Exception) { throw ApiFailure(503, org.json.JSONObject().put("code", "AUTH_STORAGE_BLOCKED")) }
+    }
+
+    @PluginMethod
+    fun request(call: PluginCall) = safely(call, true) {
         val method = requireNotNull(call.getString("method"))
         val path = requireNotNull(call.getString("path"))
         val body = call.getObject("body")
@@ -85,16 +135,14 @@ class NotifyDevicePlugin : Plugin() {
             if (segments.getOrNull(3) == "installations" && segments.getOrNull(5) == "location-exclusions") segments[4] else null
         }
         if (installation != null) require(installation == schedule.identity().getString("installationId"))
-        try {
-            val response = schedule.api.webRequest(method, path, body, key, revision)
-            JSObject().apply { put("status", response.status); put("body", response.payload) }
-        } finally {
-            if (method == "DELETE" && path == "/sessions/current") schedule.signOut()
-        }
+        val timeout = (call.getInt("timeoutMs") ?: 15_000).toLong().coerceIn(1, 15_000)
+        val response = NativeApi(context).webRequest(method, path, body, key, revision, timeout, requireNotNull(call.getString("authRef")))
+        JSObject().apply { put("status", response.status); put("body", response.payload)
+            put("auth", authPayload(response.auth)); put("authRef", response.auth.reference); put("generation", response.generation.toString()) }
     }
 
     @PluginMethod
-    fun signIn(call: PluginCall) = safely(call) {
+    fun signIn(call: PluginCall) = safely(call, true) {
         withContext(Dispatchers.Main) {
             check(!signingIn)
             signingIn = true
@@ -102,9 +150,8 @@ class NotifyDevicePlugin : Plugin() {
         try {
             val api = schedule.api
             check(api.auth() != null)
-            if (api.hasSession()) schedule.signOut()
             val clientId = api.clientId()
-            val challenge = api.challenge()
+            val challenge = api.challenge(requireNotNull(call.getString("authRef"))) { schedule.clearAuthScope(it) }
             val receivedAt = android.os.SystemClock.elapsedRealtime()
             val proof = withContext(Dispatchers.Main) {
                 val option = GetGoogleIdOption.Builder().setServerClientId(clientId)
@@ -121,15 +168,33 @@ class NotifyDevicePlugin : Plugin() {
                 require(invitation.getString("key")?.matches(Regex("[A-Za-z0-9._-]{1,128}")) == true)
             }
             api.signIn(challenge, proof, invitation)
-            applyScope()
-            JSObject(schedule.identity().toString())
+            authResult(api.issuedSnapshot(challenge.stamp), true, false)
         } finally {
             withContext(Dispatchers.Main) { signingIn = false }
         }
     }
 
     @PluginMethod
-    fun clearSession(call: PluginCall) = safely(call) { schedule.clearCredentials(); null }
+    fun clearSession(call: PluginCall) = safely(call, true) {
+        val result = NativeApi(context).clearSessionResult(requireNotNull(call.getString("authRef"))) { schedule.clearAuthScope(it) }
+        if (!result.cleanup.durable) throw ApiFailure(503, JSONObject().put("code", "AUTH_STORAGE_BLOCKED"), auth = result.auth)
+        authResult(result.auth, false)
+    }
+
+    @PluginMethod
+    fun completeSession(call: PluginCall) = safely(call, true) {
+        authResult(NativeApi(context).completeSession(requireNotNull(call.getString("authRef"))), true)
+    }
+
+    @PluginMethod
+    fun endSession(call: PluginCall) = safely(call, true) {
+        val result = NativeApi(context).logout(requireNotNull(call.getString("authRef"))) { schedule.clearAuthScope(it) }
+        authResult(result.auth, false).apply {
+            put("serverConfirmed", result.serverConfirmed)
+            put("localConfirmed", result.localConfirmed)
+            put("scopeCleared", result.scopeCleared)
+        }
+    }
 
     @PluginMethod
     fun takeReminder(call: PluginCall) = safely(call) {
@@ -145,16 +210,22 @@ class NotifyDevicePlugin : Plugin() {
     }
 
     @PluginMethod
-    fun bind(call: PluginCall) = safely(call) {
-        applyScope()
+    fun bind(call: PluginCall) = safely(call, true) {
+        val reference = requireNotNull(call.getString("authRef"))
+        val before = schedule.api.requireReference(reference)
+        applyScope(before)
         ScheduleWork.periodic(context)
         schedule.recover(ScheduleEntry.FOREGROUND)
-        JSObject(schedule.identity().toString())
+        val status = schedule.api.authStatus(reference)
+        JSObject(schedule.identity().toString()).apply {
+            put("auth", authPayload(status.auth)); put("authRef", status.auth.reference); put("generation", status.auth.generation.toString())
+            put("signedIn", status.signedIn); put("restoreAllowed", status.restoreAllowed)
+        }
     }
 
-    private fun applyScope() {
-        val identity = schedule.api.userRequest("GET", "/me").body
-        schedule.scope(identity.getString("userId"), identity.optString("householdId").ifEmpty { null })
+    private fun applyScope(expected: AuthSnapshot) {
+        val response = schedule.api.userRequest("GET", "/me", generation = expected.generation)
+        if (!schedule.scope(response)) throw ApiFailure(409, JSONObject().put("code", "AUTH_ATTEMPT_ENDED"), generation = response.generation)
     }
 
     @PluginMethod
@@ -198,5 +269,5 @@ class NotifyDevicePlugin : Plugin() {
         notifyListeners("capabilitiesChanged", JSObject())
     }
 
-    override fun handleOnDestroy() { jobs.cancel() }
+    override fun handleOnDestroy() { stopProvider?.invoke(); stopAuth?.invoke(); jobs.cancel() }
 }

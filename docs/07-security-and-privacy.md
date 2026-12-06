@@ -94,6 +94,14 @@ identity 정보와 로그인 가능성이 외부 인증 서비스에 의존한�
 - 라우터에서 TCP 80/443만 Caddy로 전달한다. NestJS, DB, SSH와 다른 관리 포트는 인터넷에 직접 공개하지 않는다. 실제 port forwarding 및 방화벽 변경은 배포 운영 단계에서 수행한다.
 - Caddy의 인증서와 설정 저장 경로는 영속 저장소에 두고, 인증서 관련 비밀을 저장소·로그·문서에 기록하지 않는다.
 
+### 2.4 개인 기기 로그인 유지의 요구사항 경계
+
+`D-109`의 일반 로그인 정책은 [제품 수용 기준 PR-AC-071~075](./01-product-requirements.md#61-개인-기기-로그인-유지와-복원)와 [DS-032 요구사항](../aidlc/spaces/default/intents/261203-persistent-login/inception/requirements-analysis/requirements.md)에 연결한다. 기존 사용자·Membership·객체 인가, Firebase 회수 확인과 서버 세션의 신원·만료·종료 검사는 계속 권위다. SDK 사용자나 cookie의 존재만으로 보호 자료를 복원하지 않는다.
+
+일반 세션의 유지와 최초 관리자 후보·초대·challenge의 자격을 구분한다. 명시적 로그아웃의 로컬 효력과 서버 취소 수락, 네트워크 일시 장애와 확정된 자격 거부를 구별하며 원격/오프라인 즉시 정리의 기존 한계를 확대하지 않는다. SDK 저장 수단·구체 오류 매핑·호환과 안전한 로그아웃 후처리는 후속 비기능 설계에서 결정한다. 이 요구사항 연결은 구현·보안 검증 완료가 아니다.
+
+Q-085는 D-111의 위임에 따라 진행자가 A를 선택했다. 종료 표시 저장·제공자 자격 삭제·서버 종료 중 안전한 지속 효력을 확인해야 종료 완료로 표시한다. 통신 단독 실패는 기기의 지속 차단으로 처리하며, 모든 지속 수단과 서버 종료까지 전부 실패하면 현재 화면 차단·미완료·복구 안내를 제공하고 이후 재시작의 자동 복귀 차단을 거짓 보장하지 않는다. 구체 저장·탭 간 조정 원본은 [DS-032 보안 설계](../aidlc/spaces/default/intents/261203-persistent-login/construction/nfr-design/security-design.md)다.
+
 ## 3. 초대 URL
 
 ### 3.1 발급과 보관
@@ -207,3 +215,21 @@ identity 정보와 로그인 가능성이 외부 인증 서비스에 의존한�
 - [Firebase 세션 관리](https://firebase.google.com/docs/auth/admin/manage-sessions): refresh token 취소와 서버의 token revocation 검사
 - [Android 알림 표시 수준](https://developer.android.com/develop/ui/compose/notifications/create-notification#lockscreenNotification): `PUBLIC`, `PRIVATE`, `SECRET`, 가린 `publicVersion`, OS 사용자 제어
 - [NIST SP 800-57 Part 1 Rev. 5](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final): cryptographic key 수명주기와 보호
+
+## DS-032 로그인 유지 구현 연결
+
+[ADR-041](./decisions/ADR-041-persistent-login-coordination.md)의 후보 구현은 [서버 auth](../src/server/auth.ts), [웹 변경 조정](../src/web/browser-auth-state.ts), [SDK 경계](../src/web/persistent-auth-client.ts)에 있다. 원문 token은 SDK, 서버 session은 기존 HttpOnly/Secure/SameSite cookie가 소유한다. 작업 기록과 종료 key에는 자격·이메일·가구 식별자를 넣지 않는다.
+
+웹은 모든 발급 경로와 최초 설정 확인/취소를 하나의 lease로 연결한다. 실제 headers 수신과 body 해석을 구분하며, 미확인 cookie/SDK 쓰기의 기록은 시간 경과로 지우지 않는다. 명확한 SETTLED 기록과 exclusive lock을 함께 확보한 경우에만 종료된 소유자를 회수한다. 종료된 시도의 callback은 새 쓰기를 시작하지 않는다. 자격 삭제는 독립 시도하되 이미 불확실한 이전 요청을 삭제 성공만으로 SETTLED로 바꾸지 않는다.
+
+token 조회에 따른 SDK refresh 저장/invalid 자동 삭제와 초기 SDK 준비·storage-event도 같은 소유권 경계다. [SDK 저장 adapter](../src/web/sdk-auth-storage.ts)는 기존 SDK 저장소를 위임하며 원문 자격의 별도 저장소를 만들지 않는다. queue 진입 및 저장값 조회 전의 소유권을 캡처해 오래된 SDK 작업이 새 lease를 빌리는 것을 차단한다. 고정 SDK 내부 계약·미사용 proactive refresh 제어·업그레이드 회귀 조건은 [ADR-041](./decisions/ADR-041-persistent-login-coordination.md)에 기록한다.
+
+Android [NativeApi](../android/app/src/main/java/app/notifyme/client/NativeApi.kt)는 공통 generation과 NO_COOKIES를 유지하고 종료용 자격 snapshot을 메모리에만 둔다. [ProtectedState](../android/app/src/main/java/app/notifyme/client/ProtectedState.kt)의 종료 metadata 및 cookie 항목 제거는 KeyStore 새 암호화를 요구하지 않는다. provider의 메모리 signOut만으로 지속 종료를 확정하지 않는다. generic bridge의 세션 DELETE는 차단하고 안전한 전용 종료 결과만 UI에 전달한다.
+
+응답/오류 generation은 scheduler까지 유지한다. `/me` scope 저장과 `/sync`의 retire/reconcile/drain 및401 정리 직전 현재 generation을 검사하며 옛 응답의 정리가 새 인증 generation을 시작하거나 새 자격을 삭제하지 않는다.
+
+Native→JS에는 비밀 없는 epoch/generation/revision/active와 검증 상태만 전달한다. token/cookie·SDK 사용자 원문은 전달하지 않는다. [상태 mirror](../src/web/native-auth-state.ts)는 listener 선등록 후 authoritative snapshot을 합류하고 낮은 revision을 폐기한다. 보호 응답과401 소비 전 현재 native ref를 다시 확인하며 요청/정리에도 캡처한 ref를 보낸다. 오류는 실제 요청의 origin metadata를 보존하고 현재 신원으로 다시 라벨링하지 않는다. 초기/own SDK 통지는 baseline과 현재 Task 결과로 구분하고 외부 사용자 불일치는 정리 전에 generation을 무효화한다. UI thread의 provider callback은 원자 metadata만 처리한다.
+
+Native 발급과 profile 검증은 분리된다. pending 검증 맥락은 프로세스 메모리에만 있으며 native `/me` 성공을 확인한 pending만 completeSession에서 캡처한 이전 종료 key를 제거한다. exact ref publication은 같은 generation의 revision을 증가시켜 옛 status가 완료 상태를 되돌리지 못하게 한다. SDK+cookie signedIn과 restoreAllowed를 구분하므로 미확인 pending을 자동 복원하지 않는다. 등록/해제 실패와 늦은 listener callback도 현재 구독 owner를 바꾸지 못한다.
+
+[종료/경합 회귀](../tests/u1/persistent-login-web.test.tsx), [SDK/bridge 회귀](../tests/u1/persistent-auth-client.test.ts), [설치 SDK 계약](../tests/u1/sdk-auth-contract.test.ts), [native 순수 JVM 회귀](../android/app/src/test/java/app/notifyme/client/NativeAuthLifecycleTest.kt)가 연결 근거다. 외부 Firebase 서비스·실제 브라우저 완전 재시작·Android 앱 SDK 통합·실기기 실패 조합은 별도 검증이다. 기존 lock의 npm audit 경고는 별도 의존성 보안 정비 후속이며 이번 변경에서 임의 패키지 변경으로 해결했다고 표시하지 않는다.

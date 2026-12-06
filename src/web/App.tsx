@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Route, Routes, useLocation, useNavigate } from 'react-router';
-import { api, ApiError, deviceError, openSession, type ClientConfig, type LoginCredential, type Me, type Preferences,
+import { api, authRequest, ApiError, deviceError, endNativeSession, openSession, restoreSession, type ClientConfig, type LoginCredential, type Me, type Preferences,
   type Reminder, type SetupAccount } from './client.js';
 import { errorText, localeFor, retryAfterText, words } from './messages.js';
 import { HouseholdPreferences, Invitations, Members, PersonalPreferences, SettingsHome } from './Settings.js';
@@ -9,11 +9,14 @@ import { workErrorText, workLabel, workWords } from './work-messages.js';
 import { WorkDetail, WorkHistory, WorkSchedule } from './work-pages.js';
 import { androidDevice, type DeviceStatus } from './device.js';
 import { CapacityAdjustment, InstallationSettings } from './InstallationSettings.js';
+import { AuthCoordinator, type AuthAttempt, type AuthState } from './auth-coordinator.js';
+import { browserAuthState, journalKey, logoutPrefix } from './browser-auth-state.js';
 
 export { errorText, localeFor };
 type Locale = ReturnType<typeof localeFor>;
 type CreateAttempt = { key: string; title: string; description: string; localTime: string; retryAt?: number };
 export type Session = {
+  nativeAuthRef?: string;
   me: Me;
   request: <T>(path: string, init?: RequestInit, key?: string) => Promise<T>;
   end: () => void;
@@ -50,7 +53,7 @@ export function App() {
   const [session, setSession] = useState<Session>();
   const [setup, setSetup] = useState<{ account: SetupAccount; credential: LoginCredential }>();
   const [setupHint, setSetupHint] = useState(getSetupHint);
-  const setupSubmit = useRef(false);
+  const setupSubmit = useRef<object>(undefined);
   const setupHeading = useRef<HTMLHeadingElement>(null);
   const [profile, setProfile] = useState<Me>();
   const [preferences, setPreferences] = useState<Preferences>();
@@ -59,7 +62,17 @@ export function App() {
   const activeSession = useRef<Session>(undefined);
   const signOutPending = useRef<Promise<void>>(undefined);
   const [error, setError] = useState('');
+  const [cleanupWarning, setCleanupWarning] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [coordinator] = useState(() => new AuthCoordinator<{ credential: LoginCredential; me?: Me; attempt: AuthAttempt }>());
+  const [authState, setAuthState] = useState<AuthState>(coordinator.state);
+  const authCredential = useRef<LoginCredential>(undefined);
+  const authAttempt = useRef<AuthAttempt>(undefined);
+  const loginPending = useRef(false);
+  const localLogout = useRef(false);
+  const authAction = useRef(0);
+  const profileRetry = useRef<LoginCredential>(undefined);
+  const stopIdentityWatch = useRef<(() => void)>(undefined);
   const [retryAt, setRetryAt] = useState<number>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -72,17 +85,58 @@ export function App() {
     setError('');
     try {
       const device = androidDevice();
-      if (!device) { setConfig(await api<ClientConfig>('/client-config')); return; }
-      const nativeConfig = { mode: 'android' } as const;
-      setConfig(nativeConfig);
-      if (!inviting && (await device.status()).signedIn) await login(nativeConfig, true);
+      const loaded = device ? { mode: 'android' } as const : await api<ClientConfig>('/client-config');
+      setConfig(loaded);
+      if (!inviting && !setupHint && loaded.mode !== 'synthetic') await login(loaded, true);
     }
     catch { setError('UNAVAILABLE'); }
   }
   useEffect(() => {
+    const unsubscribe = coordinator.subscribe(state => {
+      setAuthState(state);
+      if (state.code) setError(state.code);
+      if (!['RESTORING', 'SIGNING_IN'].includes(state.phase)) { setBusy(false); loginPending.current = false; }
+    });
+    return () => {
+      authAction.current++; stopIdentityWatch.current?.(); unsubscribe(); coordinator.dispose(); activeSession.current?.end(); authCredential.current?.mutation?.finish();
+    };
+  }, [coordinator]);
+  useEffect(() => {
     void loadConfig();
   }, []);
   useEffect(() => { if (setup) setupHeading.current?.focus(); }, [setup]);
+  useEffect(() => {
+    if (!config || config.mode === 'android') return;
+    const change = (event: StorageEvent) => {
+      if (event.key !== null && event.key !== journalKey && !event.key.startsWith(logoutPrefix)) return;
+      if (event.key === journalKey) {
+        try { if (event.newValue !== window.localStorage.getItem(journalKey)) return; }
+        catch {
+          if (activeSession.current) closeSession(activeSession.current);
+          coordinator.invalidate('STORAGE_BLOCKED');
+          setError('AUTH_STORAGE_BLOCKED');
+          return;
+        }
+        try {
+          const record = JSON.parse(event.newValue ?? event.oldValue ?? 'null');
+          if (record?.version === 1 && record.kind === 'SDK' && ['SETTLED', 'UNSETTLED'].includes(record.phase)) return;
+        } catch { /* Malformed coordination data must still close the protected view. */ }
+      }
+      const interruptedManual = coordinator.state.phase === 'SIGNING_IN';
+      authAction.current++;
+      profileRetry.current = undefined; setupSubmit.current = undefined;
+      coordinator.invalidate('SIGNED_OUT'); loginPending.current = false;
+      authCredential.current?.mutation?.finish();
+      if (activeSession.current) closeSession(activeSession.current);
+      setSetup(undefined);
+      if (interruptedManual) setError('AUTH_ATTEMPT_ENDED');
+      try {
+        if (!localLogout.current && !browserAuthState().logoutKeys().length) void login(config, true);
+      } catch { setError('AUTH_STORAGE_BLOCKED'); }
+    };
+    window.addEventListener('storage', change);
+    return () => window.removeEventListener('storage', change);
+  }, [config, coordinator]);
   useEffect(() => {
     document.documentElement.lang = locale;
     if (session) void androidDevice()?.locale({ locale: locale === 'en-US' ? 'en' : 'ko' }).catch(() => {});
@@ -108,10 +162,12 @@ export function App() {
 
   function closeSession(current: Session, reason = '') {
     if (activeSession.current !== current) return;
+    stopIdentityWatch.current?.(); stopIdentityWatch.current = undefined;
     activeSession.current = undefined;
     current.end();
     current.pendingCreates.clear();
     current.pendingWrites.clear();
+    coordinator.invalidate(reason === 'UNAUTHENTICATED' ? 'REAUTH_REQUIRED' : 'SIGNED_OUT');
     setSession(undefined);
     setProfile(undefined);
     setPreferences(undefined);
@@ -121,31 +177,87 @@ export function App() {
     navigate('/', { replace: true });
   }
 
-  async function login(loginConfig = config, restore = false) {
-    if (!loginConfig || busy || (retryAt !== undefined && Date.now() < retryAt)) return;
-    setError('');
+  function checkCredential(credential: LoginCredential, attempt = authAttempt.current) {
+    if (credential.storageBlocked?.()) throw new ApiError('AUTH_STORAGE_BLOCKED', undefined, 503);
+    if (attempt && !attempt.current() || credential.isCurrent?.() === false || authCredential.current !== credential) throw new ApiError('AUTH_ATTEMPT_ENDED');
+  }
+  function observeCredential(credential: LoginCredential) {
+    stopIdentityWatch.current?.();
+    stopIdentityWatch.current = credential.watch?.(() => {
+      if (authCredential.current !== credential || credential.isCurrent?.() !== false) return;
+      if (localLogout.current && !credential.nativeSuperseded?.() && ['SIGNING_OUT', 'LOCAL_SIGNED_OUT', 'STORAGE_BLOCKED'].includes(coordinator.state.phase)) return;
+      authAction.current++; profileRetry.current = undefined; setupSubmit.current = undefined;
+      credential.mutation?.finish();
+      if (activeSession.current) closeSession(activeSession.current);
+      coordinator.invalidate(credential.storageBlocked?.() ? 'STORAGE_BLOCKED' : 'REAUTH_REQUIRED'); loginPending.current = false;
+      setSetup(undefined); setError(credential.storageBlocked?.() ? 'AUTH_STORAGE_BLOCKED' : 'AUTH_ATTEMPT_ENDED');
+    });
+  }
+  async function login(loginConfig = config, restore = false, retryProfile = false) {
+    const retained = retryProfile ? profileRetry.current : undefined;
+    if (!loginConfig || loginPending.current || (retryAt !== undefined && Date.now() < retryAt) || restore && localLogout.current && !retained) return;
+    if (restore && !retained && loginConfig.mode !== 'android') {
+      try { if (browserAuthState().logoutKeys().length) { coordinator.invalidate('SIGNED_OUT'); return; } }
+      catch { setError('AUTH_STORAGE_BLOCKED'); coordinator.invalidate('STORAGE_BLOCKED'); return; }
+    }
+    loginPending.current = true;
+    authAction.current++;
+    setupSubmit.current = undefined;
+    if (!retained) {
+      profileRetry.current = undefined;
+      stopIdentityWatch.current?.(); stopIdentityWatch.current = undefined;
+      authCredential.current?.mutation?.finish(); authCredential.current = undefined;
+    }
+    setError(previous => restore && previous === 'AUTH_ATTEMPT_ENDED' ? previous : '');
     setRetryAt(undefined);
     setBusy(true);
-    let credential: Awaited<ReturnType<typeof openSession>> | undefined;
-    try {
+    const result = await coordinator.run(restore ? 'RESTORE' : 'MANUAL_LOGIN', async attempt => {
+      authAttempt.current = attempt;
       await signOutPending.current;
+      if (!attempt.current()) return;
       const join = inviting && invitation ? { ...invitation, key: invitation.key || crypto.randomUUID() } : undefined;
       if (join) setInvitation(join);
-      const device = androidDevice();
-      credential = restore && device ? { token: async () => undefined, signOut: () => device.clearSession() } :
-        await openSession(loginConfig, 'google-button', join);
-      if (credential.setup) {
-        setSetup({ account: credential.setup, credential });
-        rememberSetup(true);
-      } else await activateSession(credential);
-    } catch (failure) {
-      if (credential && (!restore || failure instanceof ApiError && failure.status === 401)) await credential.signOut().catch(() => {});
-      if (failure instanceof ApiError) setRetryAt(failure.retryAt);
-      setError(failure instanceof ApiError
-        ? failure.status === 401 ? 'UNAUTHENTICATED' : failure.code
-        : 'UNAVAILABLE');
-    } finally {
-      setBusy(false);
+      let credential: LoginCredential | undefined;
+      try {
+        credential = retained ?? (restore ? await restoreSession(loginConfig, attempt) : await openSession(loginConfig, 'google-button', join, attempt));
+        if (!attempt.current()) { credential?.mutation?.finish(); return; }
+        if (!credential) return;
+        authCredential.current = credential;
+        observeCredential(credential);
+        checkCredential(credential, attempt);
+        const me = credential.setup ? undefined : await api<Me>('/me', await credential.token(), {
+          signal: attempt.signal, authBudgetMs: Math.min(15_000, attempt.remaining()), nativeAuthRef: credential.nativeAuthRef,
+        });
+        checkCredential(credential, attempt);
+        if (!credential.setup && credential.complete && !await credential.complete()) throw new ApiError('AUTH_ATTEMPT_ENDED');
+        checkCredential(credential, attempt);
+        return { credential, me, attempt };
+      } catch (failure) {
+        if (attempt.current()) {
+          if (failure instanceof ApiError) setRetryAt(failure.retryAt);
+          if (credential && credential.isCurrent?.() !== false && authCredential.current === credential) {
+            if ((!restore || retained) && !credential.setup && !(failure instanceof ApiError && failure.status === 401) &&
+                !(failure instanceof ApiError && failure.code === 'AUTH_ATTEMPT_ENDED')) {
+              credential.retain?.(); profileRetry.current = credential;
+            } else if (failure instanceof ApiError && failure.status === 401) {
+              stopIdentityWatch.current?.(); stopIdentityWatch.current = undefined;
+              await credential.signOut().catch(() => {});
+            }
+          }
+        }
+        throw failure;
+      }
+    });
+    if (result?.attempt.current() && result.credential.isCurrent?.() !== false && authCredential.current === result.credential) {
+      profileRetry.current = undefined;
+      setError('');
+      setCleanupWarning(false);
+      if (result.credential.setup) {
+        setSetup({ account: result.credential.setup, credential: result.credential }); rememberSetup(true);
+      } else {
+        localLogout.current = false;
+        await activateSession(result.credential, result.me, result.attempt);
+      }
     }
   }
 
@@ -154,26 +266,35 @@ export function App() {
     writeSetupHint(active);
   }
 
-  async function activateSession({ token, signOut }: LoginCredential) {
-    const me = await api<Me>('/me', await token());
+  async function activateSession(credential: LoginCredential, verified?: Me, attempt = authAttempt.current) {
+    checkCredential(credential, attempt);
+    const { token, signOut } = credential;
+    const me = verified ?? await api<Me>('/me', await token(), { signal: attempt?.signal, nativeAuthRef: credential.nativeAuthRef });
+    checkCredential(credential, attempt);
+    if (credential.complete && credential.mutation && !await credential.complete()) throw new ApiError('AUTH_ATTEMPT_ENDED');
+    checkCredential(credential, attempt);
     const controller = new AbortController();
     const signal = controller.signal;
     const current: Session = {
-      me, signOut, end: () => controller.abort(), pendingCreates: new Map(), pendingWrites: new Map(),
+      me, nativeAuthRef: credential.nativeAuthRef, signOut, end: () => controller.abort(), pendingCreates: new Map(), pendingWrites: new Map(),
       async request<T>(path: string, init?: RequestInit, key?: string) {
         try {
           signal.throwIfAborted();
           const bearer = await token();
           signal.throwIfAborted();
-          const result = await api<T>(path, bearer, { ...init, signal }, key);
+          if (credential.isCurrent?.() === false) throw new ApiError('AUTH_ATTEMPT_ENDED');
+          const result = await api<T>(path, bearer, { ...init, signal, nativeAuthRef: credential.nativeAuthRef }, key);
           signal.throwIfAborted();
           return result;
         } catch (failure) {
           if (!signal.aborted && failure instanceof ApiError && failure.status === 401) {
+            if (!androidDevice()) browserAuthState().markLogout();
             closeSession(current, 'UNAUTHENTICATED');
             signOutPending.current = signOut().catch(() => {});
           } else if (!signal.aborted && path.startsWith('/households/') &&
               failure instanceof ApiError && ['HOUSEHOLD_ACCESS_DENIED', 'HOUSEHOLD_ACCESS_REVOKED'].includes(failure.code)) {
+            current.pendingCreates.clear(); current.pendingWrites.clear(); setInstallation(undefined);
+            setProfile({ userId: current.me.userId });
             void refreshProfile(current).catch(() => {});
           }
           throw failure;
@@ -198,66 +319,139 @@ export function App() {
 
   async function finishSetup(action: 'confirm' | 'cancel') {
     if (!setup || setupSubmit.current) return;
-    setupSubmit.current = true;
+    const submission = {};
+    setupSubmit.current = submission;
     setBusy(true);
     setError('');
     setRetryAt(undefined);
     const { credential } = setup;
+    const generation = authAction.current, attempt = authAttempt.current, mutation = credential.mutation;
+    const current = () => generation === authAction.current && setupSubmit.current === submission && authCredential.current === credential && credential.isCurrent?.() !== false && (!attempt || attempt.current());
+    const check = () => { if (!current() || credential.webMutation && (!mutation || credential.mutation !== mutation)) throw new ApiError('AUTH_ATTEMPT_ENDED'); };
+    const captured = { ...credential, mutation };
     let confirmed = false;
     try {
+      check();
       const token = await credential.token();
+      check();
       if (action === 'confirm') {
-        await api('/setup/confirm', token, { method: 'POST' });
+        await authRequest(captured, '/setup/confirm', token, { method: 'POST' });
+        check();
         confirmed = true;
         await activateSession(credential);
       } else {
-        await api('/setup/candidate', token, { method: 'DELETE' });
+        await authRequest(captured, '/setup/candidate', token, { method: 'DELETE' });
+        check();
         setSetup(undefined);
         rememberSetup(false);
+        stopIdentityWatch.current?.(); stopIdentityWatch.current = undefined;
         await credential.signOut().catch(() => {});
       }
     } catch (failure) {
+      if (!current()) return;
       if (failure instanceof ApiError) setRetryAt(failure.retryAt);
       const reauthenticate = confirmed || (failure instanceof ApiError &&
         (failure.status === 401 || failure.code === 'SETUP_EXPIRED'));
       if (reauthenticate) {
         setSetup(undefined);
         rememberSetup(true);
+        stopIdentityWatch.current?.(); stopIdentityWatch.current = undefined;
         await credential.signOut().catch(() => {});
       }
+      if (!current()) return;
       setError(action === 'cancel' ? 'SETUP_CANCEL_UNKNOWN' :
         failure instanceof ApiError && failure.code === 'SETUP_EXPIRED' ? failure.code : 'SETUP_RESULT_UNKNOWN');
     } finally {
-      setupSubmit.current = false;
-      setBusy(false);
+      if (current()) { setupSubmit.current = undefined; setBusy(false); }
     }
   }
 
   async function logout() {
-    if (!session || busy) return;
+    if (authState.phase === 'SIGNING_OUT') return;
+    const credential = authCredential.current;
+    const action = ++authAction.current;
+    profileRetry.current = undefined; setupSubmit.current = undefined;
+    const current = activeSession.current;
+    localLogout.current = true;
+    loginPending.current = false;
+    if (current) closeSession(current);
+    coordinator.invalidate('SIGNING_OUT');
+    setSetup(undefined);
     setError('');
     setBusy(true);
-    try {
-      await session.request('/sessions/current', { method: 'DELETE' }, crypto.randomUUID());
-    } catch (failure) {
-      if (activeSession.current === session) {
-        const reason = failure instanceof ApiError ? failure.code : 'UNAVAILABLE';
-        if (androidDevice()) closeSession(session, reason);
-        else setError(reason);
-      }
+    setCleanupWarning(false);
+    const barrier = !androidDevice() && browserAuthState().markLogout();
+    let serverConfirmed = false, providerCleared = false;
+    let nativeAttempted = false;
+    let nativeCompleted = false;
+    let nativeScopeCleared: boolean | undefined;
+    let nativeReference = credential?.nativeAuthRef;
+    const report = () => {
+      if (action !== authAction.current) return;
+      const durable = barrier || providerCleared || serverConfirmed;
+      coordinator.invalidate(durable ? 'LOCAL_SIGNED_OUT' : 'STORAGE_BLOCKED');
+      setError(!durable ? 'AUTH_LOGOUT_INCOMPLETE' : !serverConfirmed ? 'AUTH_LOGOUT_UNCONFIRMED' : '');
+      setCleanupWarning(durable && nativeScopeCleared === false);
       setBusy(false);
-      return;
+    };
+    const timer = setTimeout(report, 15_000);
+    const checkAction = () => {
+      if (action !== authAction.current) throw new ApiError('AUTH_ATTEMPT_ENDED');
+    };
+    try {
+      if (androidDevice()) {
+        nativeAttempted = true;
+        const result = await endNativeSession(nativeReference, reference => { nativeReference = reference; });
+        nativeCompleted = true;
+        nativeScopeCleared = result.scopeCleared;
+        serverConfirmed = result.serverConfirmed;
+        providerCleared = result.localConfirmed;
+      } else if (credential) {
+        // A retained LOGIN lease is not authority for termination after a new logout marker.
+        // End that executor, then bind token preparation and deletion to one LOGOUT owner.
+        if (credential.release) credential.release(); else credential.mutation?.finish();
+        const operation = await browserAuthState().begin('LOGOUT');
+        try {
+          checkAction();
+        let tokenTimer: ReturnType<typeof setTimeout> | undefined;
+        let bearer: string | undefined;
+        let tokenReady = false;
+        try {
+          bearer = await Promise.race([credential.token(operation), new Promise<never>((_resolve, reject) => {
+            tokenTimer = setTimeout(() => reject(new ApiError('AUTH_TIMEOUT')), 15_000);
+          })]);
+          tokenReady = true;
+        } catch { /* Provider deletion must still be attempted when token preparation fails. */
+        } finally { if (tokenTimer !== undefined) clearTimeout(tokenTimer); }
+          checkAction();
+            try { await operation.cleanup(async () => { checkAction(); await (credential.clear ?? credential.signOut)(operation); }); providerCleared = true; }
+            catch { /* Still attempt server termination with the captured token. */ }
+            checkAction();
+            if (tokenReady) {
+              await operation.effect(headers => { checkAction(); return api('/sessions/current', bearer, { method: 'DELETE' }, crypto.randomUUID(), headers); }, true);
+              serverConfirmed = true;
+            }
+        } finally { operation.finish(); }
+      }
+    } catch { /* Server confirmation is separate from local deletion. */ }
+    try { if (credential && !providerCleared && !nativeAttempted && action === authAction.current) {
+      if (credential.clear) await browserAuthState().clearProvider(async deletion => { checkAction(); await credential.clear!(deletion); }, checkAction);
+      else { checkAction(); await credential.signOut(); }
+      providerCleared = true;
+    } }
+    catch { /* The durable barrier and server result are assessed independently. */ }
+    if (nativeAttempted && !nativeCompleted && nativeReference !== undefined && action === authAction.current) {
+      try { await androidDevice()!.clearSession({ authRef: nativeReference }); providerCleared = true; } catch { /* Report incomplete native deletion. */ }
     }
-    closeSession(session);
-    try { await session.signOut(); }
-    catch { setError('UNAVAILABLE'); }
-    finally { setBusy(false); }
+    clearTimeout(timer);
+    if (action === authAction.current) authCredential.current = undefined;
+    report();
   }
 
   async function bindInstallation(current: Session) {
     setInstallationError(undefined);
     try {
-      const device = await androidDevice()?.bind();
+      const device = await androidDevice()?.bind({ authRef: current.nativeAuthRef });
       if (activeSession.current === current) setInstallation(device);
     } catch (failure) {
       if (activeSession.current === current) {
@@ -280,16 +474,18 @@ export function App() {
   const viewSession = session && profile ? { ...session, me: profile, installation, installationError,
     retryInstallation: () => void bindInstallation(session) } : session;
   return <main>
-    <header><h1>Notify Me</h1>
+    <header><h1><Link className="home-link" to="/reminders">Notify Me</Link></h1>
       {session && <nav aria-label={text.navigation}>
         {profile?.householdId && <Link to="/reminders">{text.reminders}</Link>}
         {profile?.householdId && <Link to="/reminders/history">{workWords[locale].history}</Link>}
         {profile?.householdId && <Link to="/reminders/archive">{workWords[locale].archive}</Link>}
         <Link to="/settings">{text.settings}</Link>
       </nav>}
-      {session && <button type="button" onClick={() => void logout()} disabled={busy}>{text.logout}</button>}
+      {(session || setup || profileRetry.current || authState.phase === 'RESTORING' || authState.phase === 'SIGNING_IN') && <button type="button" data-testid="auth-logout"
+        onClick={() => void logout()} disabled={authState.phase === 'SIGNING_OUT'}>{text.logout}</button>}
     </header>
     {error && <p role="alert">{errorText(locale, error)}</p>}
+    {cleanupWarning && <p role="alert">{text.AUTH_DEVICE_CLEANUP_UNCONFIRMED}</p>}
     {retryAt !== undefined && <p role="status">{retryAfterText(locale, retryAt)}</p>}
     {setup ? <section className="panel" aria-labelledby="setup-heading" aria-busy={busy}>
       <h2 id="setup-heading" ref={setupHeading} tabIndex={-1}>{text.setupHeading}</h2>
@@ -301,7 +497,7 @@ export function App() {
         </button>
         <button type="button" data-testid="setup-cancel" onClick={() => void finishSetup('cancel')} disabled={busy}>{text.cancel}</button>
       </div>
-      {busy && <p role="status">{text.loading}</p>}
+      {busy && <p role="status">{authState.phase === 'RESTORING' ? text.restoring : text.loading}</p>}
     </section> : !session ? <section className="panel">
       <h2>{inviting ? text.inviteJoin : text.login}</h2>
       {!inviting && setupHint && <p>{text.setupReauthenticate}</p>}
@@ -311,7 +507,9 @@ export function App() {
             : config?.mode === 'synthetic' ? text.localLogin : text.googleLogin}
         </button>}
       {inviting && <Link to="/">{text.login}</Link>}
-      {busy && <p role="status">{text.loading}</p>}
+      {busy && <p role="status">{authState.phase === 'RESTORING' ? text.restoring : text.loading}</p>}
+      {config && authState.phase === 'RETRYABLE' && <button type="button" data-testid="auth-retry"
+        disabled={busy} onClick={() => void login(config, true, true)}>{text.retry}</button>}
       {config?.mode === 'google' && <div id="google-button" />}
       {!config && error && <button type="button" onClick={() => void loadConfig()}>{text.retry}</button>}
     </section> : viewSession &&

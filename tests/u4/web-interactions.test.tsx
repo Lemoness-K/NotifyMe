@@ -19,14 +19,15 @@ beforeEach(() => {
   (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
   vi.clearAllMocks();
   excluded = false;
-  const status = { signedIn: true, installationId: 'device-a', installationName: 'Device A', notifications: true,
+  const auth = { epoch: 'native-device', generation: '1', revision: '1', active: true };
+  const status = { signedIn: true, auth, restoreAllowed: true, installationId: 'device-a', installationName: 'Device A', notifications: true,
     exactAlarms: false, location: true, timeChannel: true, locationChannel: true };
   bridge.status.mockResolvedValue(status);
   bridge.bind.mockResolvedValue(status);
   bridge.locale.mockResolvedValue(undefined);
   bridge.openSettings.mockResolvedValue(undefined);
   bridge.takeReminder.mockResolvedValue({});
-  bridge.request.mockImplementation(async ({ path, method, body }) => {
+  const respond = async ({ path, method, body }: { path: string; method: string; body?: { excluded: boolean } }) => {
     if (path === '/me') return { status: 200, body: { userId: 'self', householdId: 'home', householdRole: 'ADMIN' } };
     if (path === '/me/settings') return { status: 200, body: { revision: 0, locale: 'en-US' } };
     if (path === '/households/home/members') return { status: 200, body: [{ userId: 'self', displayName: 'Member' }] };
@@ -35,11 +36,12 @@ beforeEach(() => {
       locationCapacity: { state: excluded ? 'ACTIVE' : 'CAPACITY_PENDING', requiredSlots: excluded ? 100 : 101, limit: 100 },
       items: [{ reminderId: 'reminder-a', title: '현관', excluded, slots: 1 }] } };
     if (path === `${devicePath}/reminder-a` && method === 'PUT') {
-      excluded = body.excluded;
+      excluded = body!.excluded;
       return { status: 204 };
     }
     return { status: 200, body: { items: [] } };
-  });
+  };
+  bridge.request.mockImplementation(async options => ({ ...await respond(options), auth, authRef: 'native-device:1', generation: '1' }));
   vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ mode: 'synthetic' }))));
   host = document.createElement('div');
   document.body.append(host);

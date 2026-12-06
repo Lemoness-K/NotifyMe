@@ -16,6 +16,17 @@ header, .section-title, .form-actions {
 }
 h1, h2, h3, h4 { line-height: 1.25; overflow-wrap: anywhere; }
 h1 { font-size: clamp(1.75rem, 6vw, 2.5rem); }
+.home-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: #76918a;
+  text-underline-offset: .15em;
+  border-radius: .2rem;
+}
+.home-link:hover { color: #175948; text-decoration-thickness: .12em; }
 .panel { padding: clamp(.75rem, 4vw, 1.5rem); border: 1px solid #becdcb; background: #fff; border-radius: .75rem; }
 .reminders { padding: 0; display: grid; gap: .75rem; list-style: none; }
 .reminders h3, .reminders h4, .reminders p { margin-block: 0 .5rem; }
@@ -50,7 +61,43 @@ nav { display: flex; flex-wrap: wrap; gap: .75rem; }
 .work-days { display: flex; flex-wrap: wrap; gap: .75rem; }
 .work-days label, .check-row { display: flex; align-items: center; gap: .5rem; }
 .work-days input, .check-row input { width: auto; }
-.work-badge { display: inline-block; margin-inline-end: .6rem; padding: .15rem .55rem; border: 1px solid #71928d; border-radius: .4rem; }
+.work-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  max-width: 100%;
+  margin-inline-end: .6rem;
+  padding: .2rem .6rem;
+  border-radius: 999px;
+  background: #e7efed;
+  color: #35534f;
+  font-size: .875rem;
+  font-weight: 600;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+.work-badge svg {
+  flex: 0 0 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.work-detail button, .work-detail .action {
+  border: 1.5px solid #46635d;
+  border-radius: .4rem;
+  background: #fff;
+  box-shadow: 0 2px 0 #aebfbb;
+  font-weight: 600;
+  cursor: pointer;
+}
+.work-detail button:not(:disabled):hover, .work-detail .action:hover { background: #f0f5f3; }
+.work-detail button:not(:disabled):active, .work-detail .action:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.work-detail button:disabled { box-shadow: none; cursor: not-allowed; }
 .work-metadata { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem .75rem; overflow-wrap: anywhere; }
 .work-metadata dt { font-weight: 600; }
 .work-metadata dd { margin: 0; }

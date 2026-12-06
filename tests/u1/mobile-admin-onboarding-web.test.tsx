@@ -27,7 +27,8 @@ describe('mobile first-administrator screen', () => {
   beforeEach(async () => {
     vi.useFakeTimers({ toFake: ['setTimeout'] });
     Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-    vi.stubGlobal('navigator', { language: 'ko-KR' });
+    vi.stubGlobal('navigator', { language: 'ko-KR', locks: { request: async (_: string, action: () => Promise<unknown>) => action() } });
+    localStorage.clear();
     vi.stubGlobal('fetch', fetcher);
     fetcher.mockClear();
     sessionStorage.clear();
@@ -84,7 +85,7 @@ describe('mobile first-administrator screen', () => {
     expect(fetcher.mock.calls.some(([path]) => path.endsWith('/me'))).toBe(false);
   });
 
-  it('reports an unknown confirmation outcome and keeps the candidate so confirmation can be checked again', async () => {
+  it('retains an uncertain candidate without sending another cookie mutation after lost headers', async () => {
     const standard = answer;
     answer = (path, options) => path.endsWith('/setup/confirm') ? Promise.reject(new TypeError('network')) : standard(path, options);
     await click('테스트 계정으로 로그인');
@@ -93,7 +94,8 @@ describe('mobile first-administrator screen', () => {
     expect(host.textContent).toContain(email);
     answer = standard;
     await click('설정 시작');
-    expect(host.textContent).toContain('리마인더 추가');
+    expect(host.textContent).not.toContain('리마인더 추가');
+    expect(fetcher.mock.calls.filter(([path]) => path.endsWith('/setup/confirm'))).toHaveLength(1);
   });
 
   it('retains the candidate through an unacknowledged cancellation', async () => {

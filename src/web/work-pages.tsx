@@ -146,7 +146,7 @@ export function WorkDetail({ session, locale, displayTimeZone, edit }: Props & {
         onClick={() => void action(row, value)}>{workLabel(locale, value)}</button>)}
     </div>;
   }
-  return <section className="panel">
+  return <section className="panel work-detail">
     <h2>{item.currentOccurrence?.override?.title ?? item.title}</h2>
     {(item.currentOccurrence?.override?.description ?? item.description) !== undefined &&
       <p className="original">{item.currentOccurrence?.override?.description ?? item.description}</p>}

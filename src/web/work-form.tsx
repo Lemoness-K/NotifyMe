@@ -125,5 +125,20 @@ export function WorkOptions({ session, locale, reminder, mode, setMode }: PagePr
 }
 
 export function WorkBadge({ state, locale }: { state: string; locale: PageProps['locale'] }) {
-  return <span className="work-badge">{workLabel(locale, state)}</span>;
+  const symbols: Record<string, string> = {
+    ACTIVE: 'M8 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z',
+    PENDING: 'M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM8 4v4l2.5 1.5',
+    VERIFICATION_PENDING: 'M4 1.5h8M4 14.5h8M5 1.5v3L8 8l3-3.5v-3M5 14.5v-3L8 8l3 3.5v3',
+    COMPLETED: 'M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM4.5 8l2.25 2.25L11.5 5.5',
+    ARCHIVED: 'M2 2h12v3H2ZM3 5v9h10V5M6 8h4',
+    CANCELLED: 'M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM5.5 5.5l5 5M10.5 5.5l-5 5',
+    MISSED: 'M8 1.5 15 14H1ZM8 6v4M8 12v.5',
+    SKIPPED: 'M3 3l7 5-7 5ZM12 3v10',
+  };
+  return <span className="work-badge">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+      <path d={symbols[state] ?? 'M8 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z'} />
+    </svg>
+    {workLabel(locale, state)}
+  </span>;
 }

@@ -10,9 +10,31 @@ import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
+import java.util.UUID
 
 internal class ProtectedState(context: Context) {
     private val preferences = context.getSharedPreferences("notify-device", Context.MODE_PRIVATE)
+    private val metadata = context.getSharedPreferences("notify-auth-metadata", Context.MODE_PRIVATE)
+
+    fun logoutKeys(): Set<String> = metadata.all.keys.filter { it.startsWith("logout:") }.toSet().also { keys ->
+        check(keys.all { metadata.getBoolean(it, false) })
+    }
+
+    fun markLogout(): Boolean = runCatching {
+        val key = "logout:" + UUID.randomUUID()
+        metadata.edit().putBoolean(key, true).commit() && metadata.getBoolean(key, false)
+    }.getOrDefault(false)
+
+    fun completeLogin(captured: Set<String>): Boolean {
+        val editor = metadata.edit()
+        captured.forEach { check(it.startsWith("logout:")); editor.remove(it) }
+        check(editor.commit())
+        check(captured.none(metadata::contains))
+        return logoutKeys().isEmpty()
+    }
+
+    // Removing an existing encrypted credential must not require a working KeyStore or new encryption.
+    fun removeCredential(name: String): Boolean = preferences.edit().remove(name).commit() && !preferences.contains(name)
 
     private fun key(): SecretKey = synchronized(lock) {
         val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }

@@ -1,4 +1,12 @@
 const korean = {
+  restoring: '저장된 로그인을 확인하고 있습니다.',
+  AUTH_TIMEOUT: '로그인 확인 시간이 지났습니다. 연결을 확인하고 다시 시도하세요.',
+  AUTH_STORAGE_BLOCKED: '이 환경에서 로그인 상태를 안전하게 저장할 수 없습니다. 브라우저 설정을 확인하거나 다른 프로필에서 로그인하세요.',
+  AUTH_MUTATION_UNCERTAIN: '이전 로그인 처리가 끝났는지 확인하지 못했습니다. 다른 브라우저 프로필을 사용하거나 모든 브라우저 프로세스를 종료하고 사이트 자료를 정리한 뒤 다시 시작하세요.',
+  AUTH_ATTEMPT_ENDED: '로그인 상태가 변경됐습니다. 다시 로그인하세요.',
+  AUTH_LOGOUT_UNCONFIRMED: '이 기기에서는 로그아웃했습니다. 서버의 세션 종료는 확인하지 못했습니다.',
+  AUTH_LOGOUT_INCOMPLETE: '로그아웃을 완료하지 못했습니다. 현재 업무는 닫았습니다. 브라우저나 앱을 완전히 종료하고 저장 자료를 정리한 뒤 다시 시작하세요.',
+  AUTH_DEVICE_CLEANUP_UNCONFIRMED: '이 기기의 로그인은 종료했습니다. 일부 알림 예약 또는 기기 자료를 정리하지 못했습니다. 앱을 다시 열어 기기 상태를 확인하세요.',
   login: '로그인', googleLogin: 'Google 로그인 시작', localLogin: '테스트 계정으로 로그인', logout: '로그아웃',
   loading: '처리 중입니다.', retry: '다시 시도', noHousehold: '참여 중인 가구가 없습니다.',
   setupHeading: '최초 관리자 설정', setupAccount: '로그인한 Google 계정', setupStart: '설정 시작',
@@ -42,6 +50,14 @@ const korean = {
 };
 
 const english: Record<keyof typeof korean, string> = {
+  restoring: 'Verifying your saved sign-in.',
+  AUTH_TIMEOUT: 'Sign-in verification timed out. Check your connection and try again.',
+  AUTH_STORAGE_BLOCKED: 'Sign-in state cannot be stored safely here. Check browser settings or use another profile.',
+  AUTH_MUTATION_UNCERTAIN: 'The previous sign-in operation could not be confirmed. Use another browser profile, or fully stop all browser processes and clear this site’s data before starting again.',
+  AUTH_ATTEMPT_ENDED: 'Your sign-in state changed. Please sign in again.',
+  AUTH_LOGOUT_UNCONFIRMED: 'You are signed out on this device. Server session termination could not be confirmed.',
+  AUTH_LOGOUT_INCOMPLETE: 'Sign-out could not be completed. Your work is closed. Fully stop the browser or app and clear its stored data before restarting.',
+  AUTH_DEVICE_CLEANUP_UNCONFIRMED: 'Sign-in on this device has ended. Some scheduled alerts or device data could not be cleared. Reopen the app and check its device status.',
   login: 'Sign in', googleLogin: 'Start Google sign-in', localLogin: 'Sign in with test account', logout: 'Sign out',
   loading: 'Working…', retry: 'Try again', noHousehold: 'You do not belong to a household.',
   setupHeading: 'Set up the first administrator', setupAccount: 'Signed-in Google account', setupStart: 'Start setup',

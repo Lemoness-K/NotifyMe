@@ -39,7 +39,8 @@ beforeEach(() => {
     return destination(path, init);
   });
   vi.stubGlobal('fetch', fetcher);
-  vi.stubGlobal('navigator', { language: 'ko-KR' });
+  localStorage.clear();
+  vi.stubGlobal('navigator', { language: 'ko-KR', locks: { request: async (_: string, action: () => Promise<unknown>) => action() } });
 });
 
 afterEach(async () => {

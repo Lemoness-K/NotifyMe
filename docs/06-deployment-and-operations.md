@@ -2,7 +2,7 @@
 
 상태: 초안
 기준일: 2026-09-12 (Asia/Seoul)
-최근 갱신일: 2026-11-10
+최근 갱신일: 2026-11-27
 
 이 문서는 가정과 실제 점검 결과를 구분해, 가정용 Raspberry Pi 배포에서 향후 외부 서비스로 확장하기 위한 운영 방향을 기록한다. 이 문서 작성 과정에서는 호스트에 패키지, 서비스, 네트워크 설정 또는 데이터 변경을 수행하지 않았다.
 
@@ -13,6 +13,8 @@
 - `[확인]`: 2026-09-12에 호스트에서 읽기 전용으로 확인한 값
 - `[가정]`: 현재 구현 전까지 임시로 두는 운영 가정
 - `[미결정]`: 기술 선택 또는 제품 요구사항 인터뷰가 필요한 항목
+
+> 현재 사용 서비스와 테스트의 실제 분리 상태는 [§7 실행 환경 점검](#7-사용-서비스와-테스트의-실제-분리-상태)을 따른다. 기존 §1~§6의 초기 계획·스냅샷과 구분한다.
 
 ## 1. 호스트 스냅샷
 
@@ -196,3 +198,106 @@ SQLite 데이터베이스는 선택됐다(`D-053`). Web UI는 React Router + Vit
 - [ ] 중앙 모니터링, 오프사이트 백업, RPO/RTO 및 장애 대응 문서화
 
 이 체크리스트의 미완료 항목은 실제 설치·변경을 의미하지 않는다. 다음 인터뷰에서 미결정 항목을 확정한 뒤에만 호스트 변경 작업을 별도 승인하고 실행한다.
+
+
+## 7. 사용 서비스와 테스트의 실제 분리 상태
+
+아래 최초 점검과 §7.1~7.2는 분리 전 조사·설계 이력이다. 2026-12-01 승인된 실제 전환 이후의 상태는 [§7.3](#73-ds-030-실제-전환-결과)을 우선한다.
+
+- 점검 시각: 2026-11-27T18:14:05+09:00
+- 계기: 사용자가 DS-027의 바뀐 화면을 실기기에서 확인하고 수용 승인했으나 진행자는 별도 배포를 하지 않았다고 보고했다. 서비스·설정·DB 내용은 변경하지 않고 실제 경로와 정적 응답을 읽기 전용으로 대조했다.
+- 결론: **DB·인증·테스트 프로세스는 분리되어 있으나 개발 빌드 산출물과 사용 중인 서비스의 실행·웹 경로는 공유한다.** 완전히 분리된 운영/테스트 구조가 아니다.
+
+| 경계 | 점검 근거 | 판정 |
+|---|---|---|
+| 사용자 접속 | Tailscale HTTPS 443 → loopback 3444 Caddy → `/api`는 loopback 3443 Node. 실제 3443/3444 listener 확인. 호스트명은 기록하지 않는다. | 별도 사용 서비스가 실행 중 |
+| 사용 API | user systemd `notify-me.service`의 WorkingDirectory는 개발 저장소 루트, ExecStart는 그 저장소의 `dist/server/main.js`. target mode이며 2026-11-27 16:25:48 KST 기동. | 개발 checkout의 실행 산출물 공유 |
+| 사용 웹 | `~/.config/notify-me/Caddyfile`의 root가 같은 저장소 `dist/web`. Node도 `resolve('dist/web')`를 정적 root로 구성한다. HTTP 3444의 HTML은 현재 `dist/web/index.html`과 바이트 단위 일치. | 개발 build와 사용 화면의 정적 파일 공유 |
+| 실제 반영 파일 | 응답의 `index-CQYWdQRW.js`, `index-CfSltg2k.css`를 내려받아 로컬 파일과 SHA-256 일치 확인. 두 파일에 DS-027의 work-detail 표시가 존재하고 수정 시각은 17:40:21 KST. | DS-027 웹 변경은 현재 사용 주소에 이미 반영됨 |
+| 사용 DB | 실행 프로세스 환경의 두 DB 설정이 `~/.local/share/notify-me-mobile/notify.sqlite`를 가리킨다. 내용은 읽거나 수정하지 않았다. | 테스트 임시 SQLite와 경로 분리 |
+| 자동 테스트 | U1/U3 브라우저 fixture는 저장소 아래 임의 이름의 `.u1-db-*`에 새 SQLite·인증 자료를 만들고 synthetic/local 인증·임의 loopback 포트의 별도 Node를 사용한다. U5도 전용 임시 state/archive 경로를 만든다. | 인증·DB·포트·프로세스 분리 |
+| 빌드 경계 | `npm run build`는 저장소의 `dist/server`, Vite outDir `dist/web`을 다시 쓴다. 브라우저 E2E도 동일 `dist/server/main.js`로 테스트 프로세스를 띄우며 정적 파일은 같은 `dist/web`에서 읽는다. | 산출물 비분리; 자동 테스트를 위한 build도 사용 화면을 변경할 수 있음 |
+| 과거 격리 경로 | Tailscale 8443 → loopback 3446 매핑은 남아 있으나 점검 시 3446 listener는 없었다. | 경로 설정 존재만으로 테스트 인스턴스 실행 중이라 볼 수 없음 |
+
+이 때문에 DS-027 검증 중 `npm run build`가 사용 중인 정적 파일을 교체했다. 별도 배포 명령·서비스 재시작은 하지 않았지만 웹 화면 반영은 발생했다. 앞선 ‘운영 배포 미수행’은 명시적 배포 명령에만 근거한 부정확한 보고였으며 ‘사용 화면 미반영’의 의미로 사용하면 안 된다. 이번 확인으로 API 전체가 같은 빌드 버전으로 다시 기동됐다고 판정하지 않는다. 서비스 기동보다 웹 파일 생성이 늦어 웹/API가 하나의 고정된 릴리스라는 보장도 없다.
+
+실제 사용자 요청이나 운영 DB를 대상으로 테스트한 근거는 없으며 테스트 DB가 분리된 점은 유지된다. 그렇더라도 shared build의 사용 화면 영향은 별도 사실이다. 이번 조사에서는 서비스 재시작·build·migration·설정 변경을 실행하지 않았다.
+
+### 7.1 분리 전의 작업 제약과 후속 설계
+
+현재 사용 경로가 개발 저장소의 `dist`인 동안 이 checkout에서 `npm run build`, `npm run verify:u1` 또는 동등하게 dist를 다시 쓰는 명령을 무심코 실행하지 않는다. 검증은 사용 서비스가 참조하지 않는 별도 checkout/작업 복사본·산출물에서 수행한다. 데이터 격리뿐 아니라 webRoot·API 실행 파일 경로도 대조한다. 이미 사용 중인 경로의 산출물을 지우거나 테스트 산출물을 복사해 되돌리지 않는다.
+
+영구 해결 후보는 [DS-030](./09-feature-design-coverage-and-backlog.md#ds-030)에서 관리한다. 별도 고정 릴리스 디렉터리와 개발·테스트 build 경로, 명시적인 버전 전환·웹/API 정합성·복구를 검토한다. systemd·Caddy·Tailscale의 현재 사용 서비스와 DB를 건드리는 실제 전환은 이번 점검에 포함하지 않았다. 재점검 시는 서비스의 WorkingDirectory·ExecStart·정적 root·산출물 해시와 테스트 fixture 경로를 대조하되, 환경 파일 전체·인증 비밀·DB 내용을 출력하지 않는다.
+
+### 7.2 DS-030의 전환·복구 운영 기준
+
+자동 상태 확인·배포 실패 시 이전 릴리스 복구와 시간 목표의 사용자 결정은 [D-106](./decision-register.md#확정된-사용자-결정), 원문은 [선택 기록](./interviews/2026-11-29-session-11.md#자동-복구와-시간-목표-선택)을 따른다. 이는 후속 설계·격리 리허설에 적용할 기준이며 위 실제 배치 상태가 이미 변경됐거나 자동 복구가 구현·검증됐다는 의미가 아니다. 구체적인 릴리스·설정·명령·시간 배분·실패 처리와 복구 근거를 준비한 뒤 실제 서비스 전환은 별도로 승인받는다.
+
+운영 기준 상세안은 이 intent의 [데이터 보존·자동 복구 기준](../aidlc/spaces/default/intents/261127-release-build-isolation/construction/nfr-requirements/reliability-requirements.md), [상태 확인·운영 기록 기준](../aidlc/spaces/default/intents/261127-release-build-isolation/construction/nfr-requirements/observability-requirements.md), [보안·자료 분리 기준](../aidlc/spaces/default/intents/261127-release-build-isolation/construction/nfr-requirements/security-requirements.md)에 연결한다. 세부 ID는 원본 요구사항과 동반 추적 파일로 연결하며, 문서 작성·승인과 구현·격리 검증·실제 적용은 구분한다.
+
+### 7.3 DS-030 실제 전환 결과
+
+2026-12-01T10:00:31.477Z(19:00:31 KST), 사용자가 승인한 `initial-b-20261201` 전환은 `applied`로 종료됐다. journal 기준 재시작 구간부터 정상 확인까지 2,310ms이며 감독 작업 종료·pending=false·verify 성공·임시 설정 정리를 확인했다. 준비·복사 시간은 이 시간에 포함하지 않는다.
+
+사용 API의 실제 cwd·Node·실행 파일과 웹 파일은 `/opt/notify-me-release/releases/isolated-b-20261201`에 고정됐다. `selected`도 이 B를 가리킨다. 두 기존 사용자 서비스는 새 영구 80 설정을 로드했고 임시 90 설정은 제거됐다. 프록시는 보호된 Caddy와 B의 Caddyfile을 사용한다. 개발 checkout의 `dist`는 사용 API·웹 경로가 아니다. 개발·테스트 검증은 계속 별도 작업 복사본에서 수행하고, 완성본을 보호 경로로 인수한 뒤 명시적으로 전환한다.
+
+적용 버전은 B manifest `fb92d5c4c7e52e9a25c11045888dd4e41d22e2536471604831ef2600eada64b5`, 제어 `control-readable-20261201`로 식별한다. 실제 앱의 Git 커밋은 미확정이므로 도구 커밋을 앱 버전으로 대신 쓰지 않는다. root 소유 완료 결과와 별도 읽기 전용 검사에서 API204·프록시 내부404·DS-027 HTML/JS/CSS 해시·기존 설정6개·영속 참조 보존을 확인했다. DB 내용을 시험에 사용하거나 migration·복원·계정/키 재생성·주소/공개 포트 변경을 하지 않았다.
+
+복구용 `legacy-a-20261201`은 독립 Node·의존물과 manifest `3848054dfd8cbd9c853457434ddd401d56e89ff8fed5a7e00688921cbe13bb16`로 보호 경로에 보존했다. 합성 자료의 A→B→A 검사는 통과했으나 이번 실제 후보는 성공했으므로 운영 실패에 따른 자동 복구를 실행했다고 주장하지 않는다. 수동 복구에는 별도 승인과 종료 상태 확인이 필요하며 DB·키·백업을 과거로 덮어쓰지 않는다.
+
+상세 조회·복구 명령은 [실제 전환 기록](../aidlc/spaces/default/intents/261127-release-build-isolation/operation/deployment-execution/deployment-log.md), 변경·검증·한계와 로드맵 전달은 [인계 결과](../aidlc/spaces/default/intents/261127-release-build-isolation/operation/deployment-execution/roadmap-handoff.md)를 따른다. 사용자 소유 준비 사본 두 개만 manifest 보관 후 정리했으며 사용 B·복구 A는 유지했다. 정리 후 가용 공간은 약 2.3GB다. 실제 사용자 로그인·기존 자료·화면 확인, 호스트 재부팅 시험, 운영 실패 유도·부하 시험은 미수행이다. 운영 관측과 단계 결과 승인은 후속 작업으로 남긴다.
+
+
+### 7.4 임시 산출물 정리 사전 점검
+
+이 절은 정리 전 조사 이력이다. 이후 사용자 승인에 따른 실제 정리 결과는 [§7.5](#75-승인된-캐시-정리-결과)를 따른다.
+
+2026-12-02 사용자가 다음 작업 전 임시 파일 정리 가능성을 먼저 확인하도록 요청했다. 이 절은 읽기 전용 점검이며 **삭제·서비스 재시작·build·자료 이동은 하지 않았다**. DS-015의 개발 준비 점검과 연결한다.
+
+`df`에서 루트 디스크 여유는 약 1.76GiB, 사용률 94%였다. `/tmp`는 별도 tmpfs로 약 8.8MiB만 사용하고 있어 이를 비워도 루트 디스크 공간은 늘지 않는다. `du`는 할당 공간 기준이며 아래 용량은 정리 후 실측으로 다시 확인할 추정치다.
+
+| 분류 | 대상 | 확인한 할당 용량 | 판단 |
+|---|---|---:|---|
+| 1차 정리 후보 | `ds030-work/a1/source/node_modules` | 764,841,984 B (약 729MiB) | 격리 검증 작업의 설치 의존물. source·입력 manifest·lockfile·evidence는 보존하고 필요 시 재설치 가능. |
+| 1차 정리 후보 | `ds030-work/a1/npm-cache` | 260,292,608 B (약 248MiB) | 위 작업 전용 다운로드 캐시. 재생성 가능. |
+| 1차 정리 후보 | `ds030-work/a1/browsers` | 300,257,280 B (약 286MiB) | 위 작업 전용 브라우저 설치. 이후 필요하면 다시 준비. |
+| 추가 선택 후보 | `~/.npm/_cacache` | 3,229,741,056 B (약 3.01GiB) | 사용자 전체 npm 다운로드 캐시. 프로젝트 코드·운영 DB는 아니나 다음 설치 시 다시 내려받아야 하며 다른 프로젝트도 사용할 수 있다. |
+| 추가 선택 후보 | `~/.npm/_npx` | 2,068,140,032 B (약 1.93GiB) | npx 도구 실행용 설치 캐시. 재다운로드 가능하지만 다른 도구 재설치·실행 지연을 고려해 npm 다운로드 캐시보다 뒤에 검토. |
+| 소규모 후순위 | root `coverage/`, `.local/u1-review-coverage`, `.local/u3-preflight` | 합계 약 4.9MiB | 생성된 검증 보고서. 디스크 확보 효과가 작으며 필요한 검증 요약을 먼저 보존. |
+| 유지 권장 | `.local/playwright`, `.local/chromium-deps` | 약 698MiB·371MiB | 현재 플랫폼의 브라우저 검증에 사용하는 도구·라이브러리. 1차 정리에서 제외. |
+| 당장은 유지 | `.local/u4-jdk`, `.local/u4-gradle`, `.local/gradle-8.14.3` | 약 412MiB·503MiB·146MiB | Android 개발 환경. 재설치 가능하지만 향후 Android 작업에 필요하고 임시 파일만으로 단정할 수 없음. |
+| 보존 | `ds030-work/a1/evidence`, 입력/source·plan/manifest, `.local/ds030`의 기록 | evidence 약 9.7MiB | 초기 실패 기록과 최종 재검증·전환/복구 근거를 포함. source 전체·작업 디렉터리 전체를 통째로 삭제하는 안은 제외. |
+| 보존 | root 소유 사용 B·복구 A·control/tools, 사용 DB·설정·키·백업 | A/B 릴리스 각각 약 582MiB 등 | 현재 서비스와 복구 자료. 개발 캐시와 구분하며 자동 정리하지 않음. |
+
+1차 후보 세 경로만으로 약 **1.23GiB** 회수 가능성을 확인했다. 회수되면 여유가 약 3GiB가 되지만 다음 작업의 실제 최대 증가량+1GiB 조건은 다시 계산한다. 추가로 npm 다운로드 캐시를 선택하면 약 3.01GiB가 더 대상이 된다. 캐시를 지운 뒤 재설치하면 공간을 다시 사용한다.
+
+확인한 실행 상태: 사용 API는 `/opt/notify-me-release/selected` 아래의 Node/main.js, 프록시도 보호된 tools와 selected의 Caddy 설정을 사용한다. 읽을 수 있는 프로세스의 cwd/exe/maps/fd에서 위 개발 캐시·작업 사본 참조는 찾지 못했다. 이 확인을 모든 관리자/다른 세션의 미완료 작업 부재 증명으로 확대하지 않는다. 실제 정리 직전에 실행 중 설치/테스트·다른 세션의 작업·대상 실경로·소유권을 재확인한다.
+
+`ds030-work/a1/evidence/verification.json`에는 초기 실패가 남지만 `full-recheck-result.json`은 passed다. 따라서 폴더 이름이나 단일 결과만으로 전체 작업을 실패/불필요 자료로 판단하지 않았으며 재현 source와 근거는 보존 대상으로 분류했다. root checkout의 `.u1-db-*` 잔여 네 디렉터리도 11월 19~22일 임시 테스트 경로로 보이나 용량이 작고, 실제 정리 시 다른 자료와의 비연결을 확인한다. `.local/notify-production-release.*`는 과거 입력 사본이므로 고유 변경·보존 근거 확인 전 삭제 후보에 넣지 않았다.
+
+관리자 staging·보호 작업 상태의 추가 크기 확인은 비대화형 sudo에서 인증이 필요해 완료하지 못했다. 이를 빈 디렉터리로 판정하거나 관리자 정리 승인을 요청하지 않았다. 현재 확인한 사용자 소유 후보만으로도 공간 확보 가능성이 있어 보호 영역에 손대지 않는 안을 우선한다.
+
+
+### 7.5 승인된 캐시 정리 결과
+
+- 실행 시각: 2026-12-02T17:54:52+09:00
+- 사용자 승인: “2순위까지 제거 고고잇”. §7.4의 1차 작업 전용 산출물과 2순위 npm 다운로드 캐시만 승인 범위로 해석했다.
+- 삭제 대상: `ds030-work/a1/source/node_modules`, `ds030-work/a1/npm-cache`, `ds030-work/a1/browsers`, `~/.npm/_cacache` 네 디렉터리. 각각의 절대 실경로·비심볼릭링크·사용자 소유와 읽을 수 있는 실행 참조를 재확인한 뒤 제거했다.
+- 실측 여유: 1.76GiB → 6.00GiB, 약 4.24GiB 증가 (디스크 가용 바이트 전후 차이). 재다운로드·설치 시 일부를 다시 사용하므로 다음 build 계획의 실제 최대 증가량+1GiB 조건은 계속 적용한다.
+- 보존 확인: 작업 source/src·package-lock·evidence와 사용/복구 A/B manifest의 전후 SHA-256이 일치했다. 선택 릴리스 경로와 현재 웹 HTML 해시도 동일하며 `~/.npm/_npx`는 남겼다. user systemd의 API/프록시는 같은 PID로 active, NRestarts=0을 확인했다.
+- 운영·복구 릴리스, DB·키·백업·권위 저장소·설정·다른 세션 자료 및 .local의 기존 Android/브라우저 개발 도구는 정리 대상으로 삼지 않았다. 서비스 재시작·build·migration은 실행하지 않았다.
+- 작업별 상세 증거는 로컬 `.local/roadmap-review-20261202/cache-cleanup-20261202.json`에 기록했다. 이 로컬 기록에는 삭제 경로·용량·보존 해시와 실행 결과가 있으며 사용자 업무 내용이나 인증 비밀은 수집하지 않았다.
+
+### 7.6 DS-032 후보 전환과 복구 준비
+
+로그인 유지 후보는 사용 서비스가 참조하지 않는 `ds030-work/login/source/dist/server`와 `dist/web`에서 함께 검증한다. fixture 전용 `dist/persistent-web`은 제공자 fake build이므로 배포 후보에 포함하지 않는다. 이번 작업은 실제 selected 전환·서비스 재시작·프록시 reload·APK 설치를 실행하지 않는다.
+
+Review-01 후보는 고정 Firebase SDK 내부 persistence/queue 계약에 의존한다. SDK 버전이나 lock이 바뀌면 [설치 browser SDK 계약](../tests/u1/sdk-auth-contract.test.ts)·실제 cookie 다중 탭을 다시 검증하고 [ADR-041](./decisions/ADR-041-persistent-login-coordination.md)의 지원 경계를 확인한다. 합성 transport의 설치 SDK 시험과 fake SDK의 브라우저 시험은 외부 Firebase 서비스 수용을 대신하지 않는다. 전체 coverage와 Android SDK 앱통합은 exact reviewed commit의 기존 CI gate로 별도 확인한다.
+
+Review-02의 Android 후보는 native와 패키징한 웹 자산이 같은 인증 metadata 프로토콜을 사용해야 한다. epoch/generation/revision·status의 필수 필드가 없는 bridge는 안전한 저장 차단으로 처리하며 세대 확인 없는 요청/정리로 우회하지 않는다. APK 빌드와 웹 자산 동기화·기기 재실행은 기존 Android CI/출시 절차에서 함께 확인한다. 로컬 앱 Kotlin 컴파일 시도는 offline AGP/google-services/Kotlin plugin 준비에서 실패해 실제 앱 컴파일0건이며, 순수 JVM 성공으로 대신하지 않는다.
+
+후속 전환 전에는 웹/API가 같은 검증 버전인지와 고정 릴리스 manifest/asset·API/proxy 실행 경로·PID·DB 대상을 대조한다. 실제 active 프록시의 config 경로를 확인하며 과거 홈 디렉터리의 Caddyfile만 읽은 지문으로 현재 config 불변을 대신하지 않는다. 기존 DS-030 전환·복구 절차와 별도 승인을 사용한다.
+
+배포할 때 기존 브라우저 탭을 모두 닫고 새 버전으로 진입한다. 과거 탭은 새 인증 변경 조정에 참여하지 않으므로 혼재를 안전하다고 간주하지 않는다. 사용자 확인은 로그인→재방문→로그아웃→재방문이며, Android는 검증된 앱 버전으로 재실행/종료를 별도 확인한다.
+
+이번 변경은 schema/migration을 추가하거나 기존 session expiresAt/endedAt을 재작성하지 않는다. 복구 후보에서도 기존12시간·새30일·종료 세션의 저장 값으로 검증한다. 미확인 인증 처리로 차단된 브라우저는 분리된 profile을 이용하거나 모든 관련 프로세스를 종료하고 사이트 자료를 정리하는 사용자 절차가 필요하다. 브라우저별 완전 종료·정리 절차와 실제 기기 수용은 배포 전 별도 확인 대상이다.

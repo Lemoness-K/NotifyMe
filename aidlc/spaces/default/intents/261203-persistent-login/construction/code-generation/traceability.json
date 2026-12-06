@@ -1,0 +1,247 @@
+{
+  "stage": "code-generation",
+  "upstream_ids": [
+    "FR1.1",
+    "FR1.2",
+    "FR1.3",
+    "FR2.1",
+    "FR2.2",
+    "FR2.3",
+    "FR3.1",
+    "FR3.2",
+    "FR3.3",
+    "FR4.1",
+    "FR4.2",
+    "FR5.1",
+    "FR5.2",
+    "NFR3.2",
+    "NFR3.3",
+    "NFR1.1",
+    "NFR1.2",
+    "NFR2.1",
+    "NFR2.2",
+    "NFR2.3",
+    "NFR5.2",
+    "NFR3.1",
+    "NFR3.4",
+    "NFR4.1",
+    "NFR4.2",
+    "BR1.1",
+    "BR1.2",
+    "BR1.3",
+    "BR2.1",
+    "BR2.2",
+    "BR2.3",
+    "BR3.1",
+    "BR3.2",
+    "BR3.3",
+    "BR4.1",
+    "BR4.2",
+    "BR5.1",
+    "BR5.2",
+    "NFR5.1",
+    "NFR5.3"
+  ],
+  "coverage": [
+    {
+      "id": "FR1.1",
+      "status": "OK",
+      "target": "src/server/auth.ts"
+    },
+    {
+      "id": "FR1.2",
+      "status": "OK",
+      "target": "tests/u1/auth-session.test.ts"
+    },
+    {
+      "id": "FR1.3",
+      "status": "OK",
+      "target": "tests/u1/auth-session.test.ts"
+    },
+    {
+      "id": "FR2.1",
+      "status": "OK",
+      "target": "tests/e2e/u1/persistent-login.spec.ts"
+    },
+    {
+      "id": "FR2.2",
+      "status": "OK",
+      "target": "android/app/src/main/java/app/notifyme/client/NativeApi.kt"
+    },
+    {
+      "id": "FR2.3",
+      "status": "OK",
+      "target": "tests/u1/browser-auth-state.test.ts"
+    },
+    {
+      "id": "FR3.1",
+      "status": "OK",
+      "target": "tests/u1/persistent-login-web.test.tsx"
+    },
+    {
+      "id": "FR3.2",
+      "status": "OK",
+      "target": "tests/u1/persistent-login-web.test.tsx"
+    },
+    {
+      "id": "FR3.3",
+      "status": "OK",
+      "target": "src/web/App.tsx"
+    },
+    {
+      "id": "FR4.1",
+      "status": "OK",
+      "target": "tests/u1/persistent-auth-client.test.ts"
+    },
+    {
+      "id": "FR4.2",
+      "status": "OK",
+      "target": "tests/u1/native-auth-web.test.tsx"
+    },
+    {
+      "id": "FR5.1",
+      "status": "OK",
+      "target": "tests/u1/mobile-admin-onboarding-web.test.tsx"
+    },
+    {
+      "id": "FR5.2",
+      "status": "OK",
+      "target": "tests/u1/mobile-admin-onboarding.test.ts"
+    },
+    {
+      "id": "NFR3.2",
+      "status": "OK",
+      "target": "src/server/http.ts"
+    },
+    {
+      "id": "NFR3.3",
+      "status": "OK",
+      "target": "tests/u1/auth-coordinator.test.ts"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "tests/u1/auth-session.test.ts"
+    },
+    {
+      "id": "NFR1.2",
+      "status": "OK",
+      "target": "tests/u1/auth-session.test.ts"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "src/web/client.ts"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "OK",
+      "target": "tests/u1/persistent-login-web.test.tsx"
+    },
+    {
+      "id": "NFR2.3",
+      "status": "OK",
+      "target": "tests/e2e/u1/persistent-login.spec.ts"
+    },
+    {
+      "id": "NFR5.2",
+      "status": "OK",
+      "target": "tests/e2e/u1/persistent-login.spec.ts"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "OK",
+      "target": "vitest.config.ts"
+    },
+    {
+      "id": "NFR3.4",
+      "status": "OK",
+      "target": "tests/e2e/u1/persistent-login.spec.ts"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "tests/ds030/environment.test.mjs"
+    },
+    {
+      "id": "NFR4.2",
+      "status": "OK",
+      "target": "tests/u1/auth-session.test.ts"
+    },
+    {
+      "id": "BR1.1",
+      "status": "OK",
+      "target": "src/server/auth.ts"
+    },
+    {
+      "id": "BR1.2",
+      "status": "OK",
+      "target": "tests/u1/auth-session.test.ts"
+    },
+    {
+      "id": "BR1.3",
+      "status": "OK",
+      "target": "tests/u1/auth-session.test.ts"
+    },
+    {
+      "id": "BR2.1",
+      "status": "OK",
+      "target": "tests/e2e/u1/persistent-login.spec.ts"
+    },
+    {
+      "id": "BR2.2",
+      "status": "OK",
+      "target": "android/app/src/main/java/app/notifyme/client/NativeApi.kt"
+    },
+    {
+      "id": "BR2.3",
+      "status": "OK",
+      "target": "tests/u1/browser-auth-state.test.ts"
+    },
+    {
+      "id": "BR3.1",
+      "status": "OK",
+      "target": "tests/u1/persistent-login-web.test.tsx"
+    },
+    {
+      "id": "BR3.2",
+      "status": "OK",
+      "target": "tests/u1/persistent-login-web.test.tsx"
+    },
+    {
+      "id": "BR3.3",
+      "status": "OK",
+      "target": "src/web/App.tsx"
+    },
+    {
+      "id": "BR4.1",
+      "status": "OK",
+      "target": "tests/u1/persistent-auth-client.test.ts"
+    },
+    {
+      "id": "BR4.2",
+      "status": "OK",
+      "target": "tests/u1/browser-auth-state.test.ts"
+    },
+    {
+      "id": "BR5.1",
+      "status": "OK",
+      "target": "tests/u1/mobile-admin-onboarding-web.test.tsx"
+    },
+    {
+      "id": "BR5.2",
+      "status": "OK",
+      "target": "tests/u1/mobile-admin-onboarding.test.ts"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "src/web/messages.ts"
+    },
+    {
+      "id": "NFR5.3",
+      "status": "OK",
+      "target": "src/server/http.ts"
+    }
+  ]
+}

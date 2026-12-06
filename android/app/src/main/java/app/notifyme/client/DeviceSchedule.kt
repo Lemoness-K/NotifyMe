@@ -107,7 +107,11 @@ internal class DeviceSchedule(private val context: Context) {
     }
 
     @Synchronized
-    fun scope(user: String, household: String?) {
+    fun scope(response: NativeApi.Reply): Boolean {
+      return api.consume(response.generation, this) {
+        val identity = response.body
+        val user = identity.getString("userId")
+        val household = identity.optString("householdId").ifEmpty { null }
         val state = state()
         if (state.optString("user") != user || state.optString("household") != household.orEmpty()) {
             requireAuthorization()
@@ -120,32 +124,39 @@ internal class DeviceSchedule(private val context: Context) {
             state.put("user", user).put("lastUser", user).put("household", household.orEmpty()).remove("registered")
             save(state)
         }
+      }
     }
 
     @Synchronized
     fun signOut() {
-        requireAuthorization()
-        val state = state()
-        // Leave durable cleanup state if an OS operation is unavailable during logout.
-        try { retire(state) } finally {
-            state.remove("user")
-            state.remove("household")
-            state.remove("registered")
-            save(state)
-            api.clearSession()
-        }
+        api.clearSession { clearAuthScope(it) }
     }
 
     @Synchronized
-    fun clearCredentials() {
-        val state = state()
-        state.remove("registered")
-        save(state)
-        api.clearSession()
+    fun clearCredentials(stamp: Long? = null) {
+        val result = if (stamp == null) api.clearSession { clearAuthScope(it) } else api.clearSessionAt(stamp) { clearAuthScope(it) }
+        if (!result.durable) throw ApiFailure(503, JSONObject().put("code", "AUTH_STORAGE_BLOCKED"))
+    }
+
+    @Synchronized
+    fun clearAuthScope(current: () -> Boolean = { true }) {
+        if (!current()) return
+        var failed = false
+        fun attempt(action: () -> Unit) { try { action() } catch (_: Exception) { failed = true } }
+        attempt { requireAuthorization() }
+        attempt {
+            val state = state()
+            try { retire(state) } finally {
+                state.remove("user"); state.remove("household"); state.remove("registered"); save(state)
+            }
+        }
+        attempt { os.cancelFenceDelivery() }
+        if (failed) throw java.io.IOException("Local scope cleanup incomplete")
     }
 
     @Synchronized
     fun refresh(full: Boolean = false, signal: JSONObject? = null) {
+        val generation = api.generation()
         observeStart()
         val state = state()
         var authorization = safety.current().authorizationVersion
@@ -167,18 +178,22 @@ internal class DeviceSchedule(private val context: Context) {
             val id = identity().getString("installationId")
             val latest = state()
             val household = latest.getString("household")
-            register(latest, id)
+            register(latest, id, generation)
             val base = "/households/$household/installations/$id"
             val active = latest.optJSONObject("active")
             val cursor = if (needsFull) "" else active?.let { "?afterEpoch=${it.getString("epoch")}&afterRevision=${it.getLong("revision")}" }.orEmpty()
-            var reply = api.userRequest("GET", "$base/sync$cursor").body
+            var response = api.userRequest("GET", "$base/sync$cursor", generation = generation)
+            var reply = response.body
+            if (!api.isCurrent(response.generation)) return
 
             if (active != null && requiresCleanup(version(active), version(reply))) {
                 authorization = safety.requireAuthorization()
                 val pending = version(reply)
-                retire(latest)
+                if (!api.consume(response.generation, this) { retire(latest) }) return
                 // Pending fetched plans cannot survive a failed authorization/revalidation.
-                reply = api.userRequest("GET", "$base/sync").body
+                response = api.userRequest("GET", "$base/sync", generation = generation)
+                reply = response.body
+                if (!api.isCurrent(response.generation)) return
                 check(reply.getString("mode") == "FULL" && canApplyAfterCleanup(pending, version(reply)))
             }
             if (authorization != safety.current().authorizationVersion) return
@@ -187,17 +202,21 @@ internal class DeviceSchedule(private val context: Context) {
             val isFull = reply.getString("mode") == "FULL"
             if (needsFull && !isFull) return
             if (previous != null && previous.revision > currentVersion.revision) return
-            if (!reconcile(latest, reply, authorization)) return
-            drain(latest, base)
+            if (!api.isCurrent(response.generation) || !reconcile(latest, reply, authorization) { api.isCurrent(generation) }) return
+            if (!api.isCurrent(generation)) return
+            drain(latest, base, generation = generation)
         } catch (failure: ApiFailure) {
+          val stamp = failure.generation ?: throw failure
+          api.consume(stamp, this) {
             when {
-                failure.status == 401 -> clearCredentials()
+                failure.status == 401 -> clearCredentials(stamp)
                 failure.code in listOf("HOUSEHOLD_ACCESS_REVOKED", "HOUSEHOLD_ACCESS_DENIED", "INSTALLATION_ACCESS_DENIED") -> {
                     requireAuthorization()
                     retire(state())
                 }
                 else -> throw failure
             }
+          }
         }
     }
 
@@ -231,7 +250,7 @@ internal class DeviceSchedule(private val context: Context) {
         }
     }
 
-    private fun register(state: JSONObject, id: String) {
+    private fun register(state: JSONObject, id: String, generation: Long) {
         val token = if (FirebaseApp.getApps(context).isNotEmpty()) runCatching {
             Tasks.await(FirebaseMessaging.getInstance().token, 8, TimeUnit.SECONDS)
         }.getOrNull() else null
@@ -241,15 +260,14 @@ internal class DeviceSchedule(private val context: Context) {
         val input = JSONObject().put("installationId", id).put("platform", "ANDROID").put("appVersion", BuildConfig.VERSION_NAME)
         if (token != null) input.put("pushToken", token)
         try {
-            api.userRequest("PUT", "/installations", input, key)
+            api.userRequest("PUT", "/installations", input, key, generation = generation)
         } catch (failure: ApiFailure) {
             if (failure.code != "PUSH_UNAVAILABLE") throw failure
             input.remove("pushToken")
-            api.userRequest("PUT", "/installations", input, stableId(key, "without-push"))
+            api.userRequest("PUT", "/installations", input, stableId(key, "without-push"), generation = generation)
             return
         }
-        state.put("registered", key)
-        save(state)
+        api.consume(generation, this) { state.put("registered", key); save(state) }
     }
 
     private fun version(value: JSONObject) = ScheduleVersion(value.getString("scopeRef"), value.getString("epoch"), value.getLong("revision"))
@@ -287,7 +305,8 @@ internal class DeviceSchedule(private val context: Context) {
         ScheduleWork.enqueue(context, "location")
     }
 
-    private fun reconcile(state: JSONObject, reply: JSONObject, authorization: Long): Boolean {
+    private fun reconcile(state: JSONObject, reply: JSONObject, authorization: Long, current: () -> Boolean = { true }): Boolean {
+        if (!current()) return false
         val previous = state.optJSONObject("active")
         val currentVersion = version(reply)
         val delta = reply.getString("mode") == "DELTA"
@@ -320,6 +339,7 @@ internal class DeviceSchedule(private val context: Context) {
             state.remove("awaitingFull")
             state.put("lastBoot", observedBoot())
         }
+        if (!current()) return false
         save(state)
         // Persist the authorized snapshot before removing a gate that survives process death.
         if (!delta && !safety.confirmAuthorization(authorization)) return false
@@ -338,10 +358,11 @@ internal class DeviceSchedule(private val context: Context) {
         val pending = state.collection("pendingFenceRemovals")
         cancelled.objects().filter { (_, plan) -> plan.location() }.forEach { (id, _) -> pending.put(id, true) }
         applied.remove("cancelled")
+        if (!current()) return false
         save(state)
         if (!applyIndependentSchedules({
-            plans.objects().filterNot { (_, plan) -> plan.location() }.forEach { (_, plan) -> applyTime(state, plan) }
-        }, { reconcileLocation(state) })) ScheduleWork.enqueue(context, "location")
+            plans.objects().filterNot { (_, plan) -> plan.location() }.forEach { (_, plan) -> if (current()) applyTime(state, plan) }
+        }, { if (current()) reconcileLocation(state) })) if (current()) ScheduleWork.enqueue(context, "location")
         return true
     }
 
@@ -410,6 +431,7 @@ internal class DeviceSchedule(private val context: Context) {
 
     @Synchronized
     fun fired(id: String, timer: Boolean) {
+        if (!api.hasSession()) return
         observeStart()
         val state = state()
         if (awaitsFull(state)) return
@@ -428,6 +450,7 @@ internal class DeviceSchedule(private val context: Context) {
 
     @Synchronized
     fun boundary(ids: List<String>, boundary: Boundary) {
+        if (!api.hasSession()) return
         observeStart()
         val state = state()
         val active = state.optJSONObject("active") ?: return
@@ -482,18 +505,19 @@ internal class DeviceSchedule(private val context: Context) {
         }
     }
 
-    private fun drain(state: JSONObject, base: String? = null, upload: Boolean = true) {
+    private fun drain(state: JSONObject, base: String? = null, upload: Boolean = true, generation: Long? = null) {
         if (awaitsFull(state)) return
         val active = state.optJSONObject("active") ?: return
         val endpoint = base ?: "/households/${state.getString("household")}/installations/${state.getString("installationId")}"
         val plans = active.collection("plans")
         active.collection("events").objects().forEach { (id, event) ->
+            if (generation != null && !api.isCurrent(generation)) return@forEach
             if (event.optString("epoch") != active.getString("epoch") ||
                 System.currentTimeMillis() - instant(event.getString("detectedAt")) >= 30 * DAY_MS) return@forEach
             val plan = plans.optJSONObject(event.getString("occurrenceId")) ?: return@forEach
             if (!event.optBoolean("posted")) {
                 safety.admitTime {
-                    if (os.post(id, true, english(state), plan)) {
+                    if ((generation == null || api.isCurrent(generation)) && os.post(id, true, english(state), plan)) {
                         event.put("posted", true)
                         save(state)
                     }
@@ -502,7 +526,8 @@ internal class DeviceSchedule(private val context: Context) {
             if (upload && !event.optBoolean("uploaded")) {
                 val input = JSONObject(event.toString()).apply { remove("posted"); remove("uploaded") }
                 try {
-                    api.userRequest("POST", "$endpoint/events", input, id)
+                    api.userRequest("POST", "$endpoint/events", input, id, generation = generation)
+                    if (generation != null && !api.isCurrent(generation)) return@forEach
                     event.put("uploaded", true)
                     save(state)
                 } catch (failure: ApiFailure) {

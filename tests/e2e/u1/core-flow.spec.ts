@@ -62,6 +62,28 @@ test('creates a time reminder over HTTPS and reads the same SQLite data after pr
     await page.setViewportSize({ width: 340, height: 720 });
     await page.goto(origin);
     await page.getByRole('button', { name: '테스트 계정으로 로그인' }).click({ timeout: 8_000 });
+    // DS-031 / PR-AC-064 / NFR-UX-002: the service heading is a native
+    // internal home link, reachable with a keyboard and touch on narrow screens.
+    await page.getByRole('navigation').getByRole('link', { name: '설정', exact: true }).click();
+    const home = page.getByRole('heading', { name: 'Notify Me', exact: true })
+      .getByRole('link', { name: 'Notify Me', exact: true });
+    await expect(home).toHaveAttribute('href', '/reminders');
+    await home.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(origin + '/reminders');
+    await page.getByRole('navigation').getByRole('link', { name: '이력', exact: true }).click();
+    await home.tap();
+    await expect(page).toHaveURL(origin + '/reminders');
+    for (const width of [320, 850]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      const folder = process.env.DS031_PREVIEW_DIR;
+      if (folder) {
+        mkdirSync(folder, { recursive: true });
+        await page.screenshot({ path: join(folder, 'home-' + width + '.png'), fullPage: true });
+      }
+    }
+    await page.setViewportSize({ width: 340, height: 720 });
     await page.getByRole('link', { name: '리마인더 추가' }).click();
     await page.getByLabel('제목').fill('테스트 업무');
     await page.getByLabel('설명').fill('  원문을 보존합니다  ');

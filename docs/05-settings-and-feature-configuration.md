@@ -184,3 +184,13 @@ scope의 정책을 모두 검사한다. Household가 기능을 꺼두면 USER나
 중심 좌표는 설정 데이터로 유지하고, 장소 event metadata는 서버에서 30일 뒤 삭제한다(`D-043`). 새
 조건마다 한 번 알리고 감지 직후 로컬 알림을 표시하는 동작은 `D-041`~`D-042`에서 확정했으며,
 장소 반경 설정과 별도로 관리한다.
+
+## 8. 로그인 유지 정책 상수의 소유
+
+`D-109` 개인 기기30일·`F-ACC-002` 세션 관리의 일반 발급 기간은 [서버 auth](../src/server/auth.ts)가 소유한다. 달력 월 대신30×24시간이며 기존 저장 만료를 재작성하거나 복원으로 갱신하지 않는다. challenge5분·후보10분·proof replay 보존은 일반 세션과 별개다.
+
+Firebase LOCAL 선택·초기 준비는 [SDK adapter](../src/web/persistent-auth-client.ts), 복원15초 예산과 세대는 [조정자](../src/web/auth-coordinator.ts), 비밀 없는 종료 의사와 인증 변경 기록은 [브라우저 adapter](../src/web/browser-auth-state.ts)가 소유하는 내부 제어다. 사용자/가구 설정 카탈로그나 로그인 유지 checkbox를 추가하지 않는다. Android 종료 metadata는 [ProtectedState](../android/app/src/main/java/app/notifyme/client/ProtectedState.kt)의 앱 내부 저장이며 사용자 설정으로 복제하지 않는다.
+
+SDK token의 저장·자동 삭제와 queue 소유권은 [SDK 저장 경계](../src/web/sdk-auth-storage.ts), 고정 버전 내부 계약/업그레이드 검증은 [ADR-041](./decisions/ADR-041-persistent-login-coordination.md)이 소유한다. 자동 token polling이나 사용자 설정을 추가하지 않는다.
+
+Android의 epoch/generation/revision은 [native lifecycle](../android/app/src/main/java/app/notifyme/client/NativeAuthLifecycle.kt)과 [공유 UI mirror](../src/web/native-auth-state.ts)가 소유하는 비밀 없는 내부 제어다. generation은 신원 작업, revision은 명령·응답의 정확한 참조를 구분한다. lifecycle active는 SDK 사용자+cookie의 signedIn이나 자동 복원 허용을 뜻하지 않는다. 사용자 설정이나 로그인 수명을 추가·변경하지 않는다.

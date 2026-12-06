@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router';
 import { afterEach, expect, it, vi } from 'vitest';
 import { App } from '../../src/web/App.js';
 import type { Session } from '../../src/web/App.js';
-import { WorkOptions, workFormFields, type TriggerMode } from '../../src/web/work-form.js';
+import { WorkBadge, WorkOptions, workFormFields, type TriggerMode } from '../../src/web/work-form.js';
 import { WorkDetail, WorkHistory } from '../../src/web/work-pages.js';
 import { Route, Routes } from 'react-router';
 import { useState } from 'react';
@@ -24,7 +24,8 @@ it('shows only approved installation capacity details in the selected language',
 it('opens prior pending verification and offers only the server-provided withdrawal', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout'] });
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
-  vi.stubGlobal('navigator', { language: 'en-US' });
+  localStorage.clear();
+  vi.stubGlobal('navigator', { language: 'en-US', locks: { request: async (_: string, action: () => Promise<unknown>) => action() } });
   const trigger = { kind: 'TIME', scheduledAt: '2032-01-02T00:00:00Z', timeZone: 'Asia/Seoul' };
   const work = { title: 'Original', reminderId: 'work', revision: 1, trigger, lifecycle: 'ACTIVE', pendingVerificationCount: 1,
     currentOccurrence: null };
@@ -186,4 +187,25 @@ it('shows localized history and pages through it without changing its view', asy
     expect(calls[0]).toContain('view=MINE');
     expect(calls[1]).toContain('view=MINE&cursor=next');
   });
+});
+
+
+it('NFR-UX-002/003: keeps readable state labels and decorative status symbols outside the tab order', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  const host = document.createElement('div');
+  document.body.append(host);
+  const root = createRoot(host);
+  try {
+    await act(async () => root.render(<>
+      <WorkBadge locale="ko-KR" state="ACTIVE" />
+      <WorkBadge locale="ko-KR" state="PENDING" />
+      <WorkBadge locale="en-US" state="VERIFICATION_PENDING" />
+      <WorkBadge locale="en-US" state="COMPLETED" />
+      <button type="button">Complete</button>
+    </>));
+    expect(host.textContent).toBe('활성미완료Pending verificationCompletedComplete');
+    expect(host.querySelectorAll('svg[aria-hidden="true"][focusable="false"]')).toHaveLength(4);
+    expect(host.querySelectorAll('button, a, [tabindex], [role="button"]')).toHaveLength(1);
+    expect(host.querySelector('[role="status"]')).toBeNull();
+  } finally { await act(async () => root.unmount()); host.remove(); }
 });

@@ -7,7 +7,7 @@ import { App, errorText, localeFor } from '../../src/web/App.js';
 describe('U1 shared UI', () => {
   it('renders an accessible primary heading and login entry', () => {
     const markup = renderToStaticMarkup(createElement(MemoryRouter, {}, createElement(App)));
-    expect(markup).toMatch(/<h1[^>]*>Notify Me<\/h1>/);
+    expect(markup).toMatch(/<h1[^>]*><a[^>]*href="\/reminders"[^>]*>Notify Me<\/a><\/h1>/);
     expect(markup).toMatch(/로그인|Sign in/);
   });
 

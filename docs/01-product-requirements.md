@@ -273,6 +273,16 @@ Reminder의 보관은 복원 가능한 동작이고, 삭제는 앱에서 복원�
 - `PR-AC-069` Reminder에서 완료 검증을 선택적으로 켜고, 그 Reminder의 담당자가 아닌 활성 가구 구성원을 검증자로 지정할 수 있다. 검증이 켜진 회차는 담당자가 완료를 표시하면 검증 대기로 전환한다. 지정 검증자가 승인하면 완료로 확정하고, 거절하거나 제출자가 응답 전에 철회하면 미완료로 되돌린다. 지정 검증자의 가구 소속이 회수돼도 미완료로 돌아가며, 이력을 보존하고 새 검증자를 지정한 뒤 다시 요청할 수 있다. 응답·철회·접근 회수가 없으면 검증 대기를 유지한다. 만료·재알림·알림 전달과 화면·데이터의 나머지 세부사항은 후속 상세 설계에서 정한다(`Q-063`, `Q-066`~`Q-068`, `D-091`, `D-094`~`D-096`, `F-REM-009`).
 - `PR-AC-070` MVP는 선택적으로 활성화할 수 있는 주간 운영 보고와 즉시 장애 알림을 지원한다. 보고는 매주 제공하고 장애 알림은 장애가 감지되면 즉시 제공한다. 운영자 자격, 보고 내용·기준 시간대, 장애 판정·중복 억제, 수신자·전달 채널·재시도 정책은 후속 상세 설계에서 정한다. 별도 승인 전에는 유료 서비스나 추가 외부 사업자 계정을 요구하지 않는다(`Q-064`, `D-092`, `F-OPS-007`~`F-OPS-008`).
 
+### 6.1 개인 기기 로그인 유지와 복원
+
+아래 기준은 `F-ACC-002` 세션 관리와 `D-109`의 승인된 정책을 구체화한다. `DS-032`에서 구현·검증하며 이 정의 자체가 출시 또는 테스트 통과를 뜻하지 않는다. 현재 요구사항 원본은 [로그인 유지 요구사항](../aidlc/spaces/default/intents/261203-persistent-login/inception/requirements-analysis/requirements.md)에 연결한다.
+
+- `PR-AC-071` 같은 출처의 일반 개인 브라우저에서 SDK 신원과 서버 세션이 유효하면 새로고침·탭/브라우저 종료 후 재방문 때 사용자 클릭이나 새 Google 로그인 없이 보호 API 검증 후 업무로 복원한다. 저장이 없거나 제한·삭제됐으면 수동 로그인을 제공하며 인증을 우회하거나 장기 복원을 보장했다고 표시하지 않는다(`D-109`, `F-ACC-001`, `F-ACC-002`).
+- `PR-AC-072` Android 앱 재실행 시 유효한 Firebase 사용자·보호 저장 세션·서버 검증으로 업무를 복원한다. 없는/손상된/만료된 자격은 우회하지 않고 로그인·재시도 상태로 구분한다. native 자격은 공유 UI에 원문으로 노출하지 않는다(`D-052`, `D-109`, `F-CLI-002`, `F-CLI-003`).
+- `PR-AC-073` 정상적인 새 명시적 로그인의 일반 세션은 `expiresAt = issuedAt + 30×24시간`으로 발급하고 두 시각의 차이가 정확히30일인지 검증한다. 정확한 만료 시각부터 거부하며 SDK token 갱신·자동 복원·화면 재진입으로 늘리지 않는다. 명시적 로그아웃·권한 회수·저장 삭제·외부 신원 무효화에 따른 조기 종료, 기존 세션의 저장된 만료와 후보/챌린지의 별도 수명은 보존한다(`D-109`, `NFR-SEC-002`, `NFR-TIME-001`).
+- `PR-AC-074` 명시적 로그아웃 뒤 현재 기기에서 자동 복귀하지 않고 보호 화면·계정별 대기 상태와 기존 native 자료를 정리한다. 서버 종료 수락 뒤 이전 자격은 거부한다. 통신 실패 시 로컬 종료와 미확인 서버 종료를 구분한다. 기기의 모든 지속 저장·삭제와 서버 종료까지 전부 실패하면 현재 화면은 차단하되 완료로 표시하지 않고 복구·수동 정리를 안내하며, 그 전에 재시작한 경우 자동 복귀 차단을 보장하지 않는다(Q-085, D-111의 위임에 따른 진행자 선택). 사용자/가구 접근 회수는 다음 보호 API에서 적용하고 클라이언트가 확인하면 이전 자료를 정리한다. 다른 독립 기기의 세션과 원격 정리의 기존 best-effort 한계는 유지한다(`D-109`, `NFR-SEC-001`, 보안§2.2).
+- `PR-AC-075` 복원 중 진행·일시 실패·로그인 필요를 구분하고 재시도할 수 있다. 일시 네트워크/공급자 오류만으로 자격을 지우거나 보호 API를 허용하지 않는다. 로그아웃·계정 전환 뒤 늦은 응답이 이전 신원·가구 자료·대기 쓰기를 되살리지 않는다. 최초 관리자 확인·초대의 명시적 처리와 기존 한국어/영어·키보드/터치 동작을 보존한다(`D-024`, `D-099`, `D-109`, `PR-AC-028`, `PR-AC-058`).
+
 ## 7. 구현·기기 검증 사항
 
 현재 열린 질문의 상태는 [사용자 결정 및 질문 등록부](./decision-register.md)에서 관리한다. 질문 원문과 인터뷰 맥락은 해당 인터뷰 기록에 두며, 이 요구사항 문서에는 질문 정의를 복제하지 않는다.
@@ -284,3 +294,15 @@ Reminder의 보관은 복원 가능한 동작이고, 삭제는 앱에서 복원�
 - Phase 1: RPi 인터넷 HTTPS, Capacitor Android 앱, Kotlin 로컬 알림·지오펜싱, FCM 변경 동기화 신호, 완료 이력
 - Phase 2: 사용자에게 보이는 원격 알림 채널과 전달 진단 검토(`D-046`)
 - Phase 3: iOS 셸·APNs/지역 모니터링 어댑터와 상용 다중 가구 운영(`D-003`)
+
+### DS-032 구현 연결
+
+`PR-AC-071` 브라우저 복원은 [인증 조정자](../src/web/auth-coordinator.ts), [SDK adapter](../src/web/persistent-auth-client.ts), [클라이언트](../src/web/client.ts)와 [공유 UI](../src/web/App.tsx)에 연결한다. `PR-AC-073` 정확30일·기존 만료 보존은 [서버 세션](../src/server/auth.ts)과 [임시 SQLite 회귀](../tests/u1/auth-session.test.ts)에서 검증한다.
+
+`PR-AC-074` 종료 우선·지속 종료 실패와 `PR-AC-075` 세대/실패/초기 설정 보존은 [공유 UI 회귀](../tests/u1/persistent-login-web.test.tsx), [다중 탭 상태 회귀](../tests/u1/browser-auth-state.test.ts), [실제 cookie E2E](../tests/e2e/u1/persistent-login.spec.ts)에 연결한다. E2E의 제공자 저장은 fixture fake이고 cookie·HTTP·Web Locks는 실제 브라우저 경계다.
+
+Review-01 보완에서 setup 응답 반영의 현재 신원/시도 확인, SDK token의 지속 쓰기, 수동 발급 뒤 profile만 재시도하는 경계를 추가 검증한다. [설치 browser SDK 계약](../tests/u1/sdk-auth-contract.test.ts)은 실제 SDK LOCAL 저장·queue를 사용하고 HTTP만 합성하며 외부 Firebase 서비스 수용과 구분한다.
+
+`PR-AC-072` Android 후보는 [NativeApi](../android/app/src/main/java/app/notifyme/client/NativeApi.kt), [보호 저장](../android/app/src/main/java/app/notifyme/client/ProtectedState.kt), [순수 lifecycle 회귀](../android/app/src/test/java/app/notifyme/client/NativeAuthLifecycleTest.kt)에 연결한다. 순수 JVM/bridge fake 결과를 SDK 앱 통합·실기기 재실행 성공으로 확대하지 않는다. 실제 운영 전환과 사용자 재방문 수용은 아직 별도다.
+
+Review-02의 Android 보완은 [native→공유 UI 상태](../src/web/native-auth-state.ts)와 [실제 App/client의 bridge envelope 회귀](../tests/u1/native-auth-web.test.tsx)에 연결한다. 발급 후 profile 일시 실패는 같은 자격으로 검증만 재시도하고, 검증된 pending만 이전 종료 key를 정리한다. native 종료/새 로그인 뒤 늦은 성공·401은 새 자격이나 보호 UI에 적용하지 않는다. 이 회귀는 합성 Capacitor envelope이며 실제 Android Plugin/SDK 실행과 구분한다.

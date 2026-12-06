@@ -22,7 +22,9 @@ export interface IdentityProvider {
 }
 
 const challengeLifetimeMs = 5 * 60_000;
-const sessionLifetimeMs = 12 * 60 * 60_000;
+const sessionLifetimeMs = 30 * 24 * 60 * 60_000;
+// Proof replay retention is independent of the general-session policy.
+const proofRetentionMs = 12 * 60 * 60_000;
 export const randomSecret = () => randomBytes(32).toString('base64url');
 export const digest = (secret: string) => createHash('sha256').update(secret).digest('hex');
 export const denied = () => new AppError(401, 'UNAUTHENTICATED');
@@ -117,7 +119,7 @@ export class SessionService {
         data: { consumedAt: now },
       });
       if (consumed.count !== 1) throw denied();
-      const retention = new Date(now.getTime() + sessionLifetimeMs);
+      const retention = new Date(now.getTime() + proofRetentionMs);
       await tx.loginProof.deleteMany({ where: { expiresAt: { lte: now } } });
       await tx.loginProof.create({
         data: { issuer, subject, authTime, expiresAt: proof.expiresAt > retention ? proof.expiresAt : retention },

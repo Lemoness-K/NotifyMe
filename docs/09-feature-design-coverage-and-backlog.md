@@ -1,10 +1,12 @@
 # 전체 ID 추적성과 기능 설계 커버리지 및 후속 작업
 
-- 상태: 설계 준비 목록
+- 상태: 설계 추적표 및 지속 개선 백로그
 - 작성일: 2026-11-10
-- 최근 갱신일: 2026-11-17
+- 최근 갱신일: 2026-12-03 (Asia/Seoul)
 - 기준 문서: [마스터 설계 §6 기능 트리](./00-master-design.md#6-기능-트리)
 - 목적: 프로젝트의 안정 ID 전체를 상위 요구·결정부터 상세 설계·구현·검증까지 연결하고, 설계 누락과 후속 작업을 추적한다.
+
+> 현재 제품·검증 상태와 지속 개선 제안은 [§8](#8-지속-개선-로드맵과-제품-백로그)을 기준으로 확인한다. §1~§7의 기존 설계 준비 상태와 398개 집계는 당시 스냅샷을 포함하며, 현재 출시 판정이 아니다. 기존 정의·결정·추적 행은 보존하고, 신규 DS·Q 추적 행은 §7.12에 추가한다.
 
 ## 1. 점검 결론
 
@@ -54,7 +56,7 @@ ADR은 기술·정책 선택의 근거를 설명하지만 사용자 화면 설�
 
 아래 로드맵은 완료된 기반 설계부터 MVP 상세 설계, 구현, 운영 준비, 후속 범위까지의 권장 의존 순서다. DS 번호는 추적용 ID이므로 숫자 순서가 실행 순서를 뜻하지 않는다. 상세 작업의 원문·완료 기준은 §4.2 표, 각 기능의 실제 내용은 §7 추적표를 기준으로 한다.
 
-**현재 위치 (2026-11-11):** 기반 제품·기술 설계와 Q-062까지의 MVP 결정은 정리되어 있고, `DS-001` 전체 ID 추적표는 완료됐다. `DS-005` 화면 설계는 초안이지만 마무리되지 않았다. 지금은 상세 설계 단계에 진입하기 위한 실행 순서를 정리한 상태이며, 다음 설계 작업은 `DS-002`다. MVP 제품 코드와 테스트 코드는 아직 없다.
+**과거 설계 계획의 위치 (2026-11-11 스냅샷, 현재 상태는 §8.1):** 기반 제품·기술 설계와 Q-062까지의 MVP 결정은 정리되어 있고, `DS-001` 전체 ID 추적표는 완료됐다. `DS-005` 화면 설계는 초안이지만 마무리되지 않았다. 지금은 상세 설계 단계에 진입하기 위한 실행 순서를 정리한 상태이며, 다음 설계 작업은 `DS-002`다. MVP 제품 코드와 테스트 코드는 아직 없다.
 
 ```mermaid
 flowchart TD
@@ -186,7 +188,7 @@ flowchart TD
 
 ## 7. 전체 ID 추적표 (DS-001)
 
-이 표는 기준 정의에서 상위·하위 요구, 결정, 상세 설계, 구현과 검증까지 각 안정 ID를 개별 추적한다. `정의`는 ID의 유일한 원본 문서 heading에 연결한다. 아직 없는 설계·구현·테스트는 완료된 것처럼 처리하지 않고 상태와 대상 `DS-NNN`을 표시한다. 현재 저장소에는 실행 코드와 테스트 runner가 없으므로 모든 구현·자동 검증 상태는 미착수다. 사용자 결정·질문·가정·ADR 자체는 실행 코드나 테스트 대상이 아니며 연결 기능/수용 기준에서 검증한다.
+이 표는 기준 정의에서 상위·하위 요구, 결정, 상세 설계, 구현과 검증까지 각 안정 ID를 개별 추적한다. `정의`는 ID의 유일한 원본 문서 heading에 연결한다. 아직 없는 설계·구현·테스트는 완료된 것처럼 처리하지 않고 상태와 대상 `DS-NNN`을 표시한다. 이 절을 처음 작성한 설계 시점에는 실행 코드와 테스트 runner가 없어 구현·자동 검증을 미착수로 기록했다. 현재는 코드와 검증 기록이 있으며, 아래 기존 행의 미착수 표기를 최신 제품 상태로 해석하지 않는다. 현재 확인 근거와 잔여 정합화 작업은 §8.1 및 DS-015를 따른다. 사용자 결정·질문·가정·ADR 자체는 실행 코드나 테스트 대상이 아니며 연결 기능/수용 기준에서 검증한다.
 
 표의 링크는 해당 ID의 의미를 실제로 설명하는 heading, 질문 인터뷰, 세부 설계 또는 테스트 계획을 가리킨다. ID만 나열된 참고 문서로 설계 커버리지를 주장하지 않는다.
 
@@ -218,7 +220,7 @@ flowchart TD
 | ID·요약 및 기준 정의 위치 | 상위·하위·영향 ID | 상태·범위 | 상세 설계·구현·검증 위치 |
 |---|---|---|---|
 | `F-ACC-001` — [가입 및 로그인](./00-master-design.md#6-기능-트리) | `PR-AC-001`, `PR-AC-028`, `PR-AC-058`, `D-023`, `D-024`, `D-027`, `D-028`, `D-029`, `D-074`, `DS-003` | MVP | [최초 설정](./01-product-requirements.md#31-최초-설정), [인증·권한](./07-security-and-privacy.md#2-인증과-권한); 상세 상호작용/경계는 `DS-003`에서 보완. 구현 미착수; 검증은 [테스트 계획 §4](./08-test-strategy.md#4-테스트-수준과-핵심-범위) (인증/API), 실행 미착수. |
-| `F-ACC-002` — [로그아웃 및 세션 관리](./00-master-design.md#6-기능-트리) | `DS-003` | MVP | [최초 설정](./01-product-requirements.md#31-최초-설정), [인증·권한](./07-security-and-privacy.md#2-인증과-권한); 상세 상호작용/경계는 `DS-003`에서 보완. 구현 미착수; 검증은 [테스트 계획 §4](./08-test-strategy.md#4-테스트-수준과-핵심-범위) (인증/API), 실행 미착수. |
+| `F-ACC-002` — [로그아웃 및 세션 관리](./00-master-design.md#6-기능-트리) | `DS-003`, `DS-032`, `D-109`, `PR-AC-071`, `PR-AC-072`, `PR-AC-073`, `PR-AC-074`, `PR-AC-075` | 정확30일·검증된 복원·종료 우선 후보 구현; 미배포 | [서버](../src/server/auth.ts), [웹](../src/web/App.tsx), [native](../android/app/src/main/java/app/notifyme/client/NativeApi.kt), [시험 연결](./08-test-strategy.md#9-로그인-유지-자동화-검증-연결), [DS-032](#ds-032). 실제 기기/운영 전환은 별도다. |
 | `F-ACC-003` — [표시 이름·시간대 설정](./00-master-design.md#6-기능-트리) | `PR-AC-051`, `PR-AC-052`, `D-065`, `D-066`, `DS-003` | MVP | [최초 설정](./01-product-requirements.md#31-최초-설정), [인증·권한](./07-security-and-privacy.md#2-인증과-권한); 상세 상호작용/경계는 `DS-003`에서 보완. 구현 미착수; 검증은 [테스트 계획 §4](./08-test-strategy.md#4-테스트-수준과-핵심-범위) (인증/API), 실행 미착수. |
 | `F-ACC-004` — [비밀번호 변경·복구](./00-master-design.md#6-기능-트리) | `DS-013` | 자체 비밀번호 로그인 도입 시 후속 | [최초 설정](./01-product-requirements.md#31-최초-설정), [인증·권한](./07-security-and-privacy.md#2-인증과-권한); 후속 상세는 `DS-013`에서 범위 활성화 시 작성. 구현·검증 미착수. |
 | `F-ACC-005` — [Google 로그인 (Firebase Authentication)](./00-master-design.md#6-기능-트리) | `PR-AC-001`, `PR-AC-028`, `PR-AC-030`, `PR-AC-058`, `D-023`, `D-024`, `D-027`, `D-028`, `D-029`, `D-074`, `DS-003` | MVP | [최초 설정](./01-product-requirements.md#31-최초-설정), [인증·권한](./07-security-and-privacy.md#2-인증과-권한); 상세 상호작용/경계는 `DS-003`에서 보완. 구현 미착수; 검증은 [테스트 계획 §4](./08-test-strategy.md#4-테스트-수준과-핵심-범위) (인증/API), 실행 미착수. |
@@ -397,8 +399,8 @@ flowchart TD
 | `NFR-TIME-003` — [DST 시작 때 존재하지 않는 반복 시각은 DST 간격만큼 앞으로 이동하고, DST 종료 때 중복되는 시각은 먼저 발생한 시각에 한 번 실행한다(D-064).](./00-master-design.md#11-비기능-요구사항-초안) | `F-REC-001`, `F-REC-003`, `D-064`, `PR-AC-050`, `PR-AC-051`, `PR-AC-047`, `DS-014`, `DS-010` | MVP 품질 제약; 결정 `D-064` | [반복 일정 §6](./04-notification-and-scheduling.md#6-반복-일정과-변경); 개별 측정·합격 기준은 `DS-014`, `DS-010`에서 완성. 구현 미착수; 검증 [테스트 §4](./08-test-strategy.md#4-테스트-수준과-핵심-범위) (fake-clock/timezone unit), 실행 미착수. |
 | `NFR-TIME-004` — [새 일정의 기본 시간대는 household 설정을 따르고, 저장된 일정의 시간대는 사용자 시간대 변경으로 바뀌지 않는다(D-065).](./00-master-design.md#11-비기능-요구사항-초안) | `F-REC-001`, `F-SET-003`, `D-065`, `PR-AC-050`, `PR-AC-051`, `PR-AC-022`, `PR-AC-052`, `DS-014`, `DS-010` | MVP 품질 제약; 결정 `D-065` | [반복 일정 §6](./04-notification-and-scheduling.md#6-반복-일정과-변경); 개별 측정·합격 기준은 `DS-014`, `DS-010`에서 완성. 구현 미착수; 검증 [테스트 §4](./08-test-strategy.md#4-테스트-수준과-핵심-범위) (fake-clock/timezone unit), 실행 미착수. |
 | `NFR-UX-001` — [Web UI는 고정 모바일 너비에 종속되지 않고 가용 뷰포트에 맞춰 유동 재배치되며, 최소 지원 화면 크기를 특정하지 않는다.](./00-master-design.md#11-비기능-요구사항-초안) | `F-CLI-001`, `PR-AC-007`, `PR-AC-043`, `D-078`, `Q-050`, `Q-051`, `PR-AC-063`, `DS-014`, `DS-002`, `D-079`, `PR-AC-064`, `Q-053`, `D-080`, `D-081` | MVP 품질 제약; `DS-002`·`DS-014`에서 대표 CSS viewport만 테스트 대상으로 선정 | [UI acceptance](./01-product-requirements.md#6-수용-기준); 주요 진입은 `D-079`, `PR-AC-064`; 가로 overflow·reflow·조작 합격 기준과 대표 viewport는 `DS-014`, `DS-002`에서 완성하며 대표 테스트 값은 제품 지원 경계가 아니다. 구현 미착수; 검증 [테스트 §4](./08-test-strategy.md#4-테스트-수준과-핵심-범위) (viewport/keyboard/touch), 실행 미착수. |
-| `NFR-UX-002` — [등록과 완료 핵심 흐름은 키보드 및 터치로 동작한다.](./00-master-design.md#11-비기능-요구사항-초안) | `F-CLI-001`, `F-REM-001`, `F-REM-005`, `PR-AC-007`, `PR-AC-043`, `PR-AC-002`, `PR-AC-013`, `PR-AC-055`, `PR-AC-003`, `PR-AC-014`, `PR-AC-015`, `PR-AC-032`, `DS-014`, `DS-002` | MVP 품질 제약; 결정 해당 없음 | [UI acceptance](./01-product-requirements.md#6-수용-기준); 개별 측정·합격 기준은 `DS-014`, `DS-002`에서 완성. 구현 미착수; 검증 [테스트 §4](./08-test-strategy.md#4-테스트-수준과-핵심-범위) (viewport/keyboard/touch), 실행 미착수. |
-| `NFR-UX-003` — [상태는 색상만으로 구분하지 않는다.](./00-master-design.md#11-비기능-요구사항-초안) | `F-LIST-005`, `F-REM-007`, `PR-AC-056`, `PR-AC-063`, `PR-AC-035`, `PR-AC-036`, `PR-AC-037`, `D-078`, `Q-050`, `DS-014`, `DS-002`, `D-079`, `PR-AC-064` | MVP 품질 제약; 결정 `D-078`, `D-079` | [UI acceptance](./01-product-requirements.md#6-수용-기준); 개별 측정·합격 기준은 `DS-014`, `DS-002`에서 완성. 구현 미착수; 검증 [테스트 §4](./08-test-strategy.md#4-테스트-수준과-핵심-범위) (viewport/keyboard/touch), 실행 미착수. |
+| `NFR-UX-002` — [등록과 완료 핵심 흐름은 키보드 및 터치로 동작한다.](./00-master-design.md#11-비기능-요구사항-초안) | `F-CLI-001`, `F-REM-001`, `F-REM-005`, `PR-AC-007`, `PR-AC-043`, `PR-AC-002`, `PR-AC-013`, `PR-AC-055`, `PR-AC-003`, `PR-AC-014`, `PR-AC-015`, `PR-AC-032`, `DS-014`, `DS-002` | MVP 품질 제약; 결정 해당 없음 | [UI acceptance](./01-product-requirements.md#6-수용-기준); 개별 측정·합격 기준은 `DS-014`, `DS-002`에서 완성. 구현 미착수; 검증 [테스트 §4](./08-test-strategy.md#4-테스트-수준과-핵심-범위) (viewport/keyboard/touch), 실행 미착수. 상태/버튼 구분의 현재 구현과 검증은 [DS-027](#ds-027) 및 [화면 규칙 §3.1](./designs/task-history-and-archive-screens.md#31-상태-배지와-실행-컨트롤의-시각적-구분)에 연결한다. |
+| `NFR-UX-003` — [상태는 색상만으로 구분하지 않는다.](./00-master-design.md#11-비기능-요구사항-초안) | `F-LIST-005`, `F-REM-007`, `PR-AC-056`, `PR-AC-063`, `PR-AC-035`, `PR-AC-036`, `PR-AC-037`, `D-078`, `Q-050`, `DS-014`, `DS-002`, `D-079`, `PR-AC-064` | MVP 품질 제약; 결정 `D-078`, `D-079` | [UI acceptance](./01-product-requirements.md#6-수용-기준); 개별 측정·합격 기준은 `DS-014`, `DS-002`에서 완성. 구현 미착수; 검증 [테스트 §4](./08-test-strategy.md#4-테스트-수준과-핵심-범위) (viewport/keyboard/touch), 실행 미착수. 상태/버튼 구분의 현재 구현과 검증은 [DS-027](#ds-027) 및 [화면 규칙 §3.1](./designs/task-history-and-archive-screens.md#31-상태-배지와-실행-컨트롤의-시각적-구분)에 연결한다. |
 | `NFR-UX-004` — [알림·위치 권한 거부 시에도 기본 목록 기능은 사용할 수 있다.](./00-master-design.md#11-비기능-요구사항-초안) | `F-NOT-007`, `F-SET-004`, `PR-AC-009`, `PR-AC-042`, `PR-AC-057`, `PR-AC-022`, `DS-014`, `DS-002` | MVP 품질 제약; 결정 해당 없음 | [UI acceptance](./01-product-requirements.md#6-수용-기준); 개별 측정·합격 기준은 `DS-014`, `DS-002`에서 완성. 구현 미착수; 검증 [테스트 §4](./08-test-strategy.md#4-테스트-수준과-핵심-범위) (viewport/keyboard/touch), 실행 미착수. |
 
 ### 7.6 사용자 결정 (`D`)
@@ -497,7 +499,7 @@ flowchart TD
 | `D-090` — [지오펜스 용량 초과 시 신규 Reminder/담당자 변경을 거부하고 기존 지오펜스·LOCATION Reminder 정리 경로를 안내한다.](./decision-register.md#확정된-사용자-결정) | `Q-062`, `F-TRG-003`, `F-NOT-007`, `F-SET-004`, `PR-AC-006`, `PR-AC-008`, `PR-AC-009`, `PR-AC-013`, `PR-AC-016`, `PR-AC-068`, `DS-006`, `DS-010`, `DS-011`, `D-044` | 확정 | [도메인 §4.9](./02-domain-and-data-design.md#49-devicetrigger), [알림 §3](./04-notification-and-scheduling.md#3-위치-기반-흐름); 사용자 선택 `Q-062`, 검증 `PR-AC-068`. 설치별 용량 사전 검사·실패 시 원자성은 `DS-010`, geofence 제외/재활성화·UI는 `DS-006`, `DS-011`에서 구체화. 구현·기기 검증 미착수. |
 | `D-091` — [Reminder별 완료 검증을 MVP에 선택적으로 포함하고 기본 상태 전이를 확정한다.](./decision-register.md#확정된-사용자-결정) | `Q-063`, `F-REM-009`, `PR-AC-069`, `DS-004`, `DS-005`, `DS-009` | 확정; 세부 권한·대기 정책은 상세 설계 미결정 | [제품 수용 기준](./01-product-requirements.md#6-수용-기준); 상태·검증자 권한·화면·API 및 반복 회차 상호작용은 연결 DS에서 구체화한다. 구현·검증 미착수. |
 | `D-092` — [주간 운영 보고와 즉시 장애 알림을 MVP 선택 기능으로 포함한다.](./decision-register.md#확정된-사용자-결정) | `Q-064`, `F-OPS-007`, `F-OPS-008`, `PR-AC-070`, `DS-008`, `DS-014` | 확정; 운영·전달 정책은 상세 설계 미결정 | [제품 수용 기준](./01-product-requirements.md#6-수용-기준); 수신 자격·내용·장애 기준·전달 채널은 `DS-008`, `DS-014`에서 구체화한다. 비용·외부 계정이 필요한 선택은 별도 승인 전제. |
-| `D-093` — [유효한 사용자 locale 우선, 없으면 지원 기기 locale 선택, 미지원 시 `ko-KR` fallback](./decision-register.md#확정된-사용자-결정) | `Q-065`, `AFR-001`, `F-SET-003`, `PR-AC-052`, `NFR-I18N-001`~`NFR-I18N-002`, `ADR-034`, `FR7.2`, `NFR7` | 확정; MVP locale 선택 규칙 | [국제화 요구](./00-master-design.md#116-국제화와-지역화), [제품 수용 기준](./01-product-requirements.md#6-수용-기준), [설정 설계 §2](./05-settings-and-feature-configuration.md#2-개인-설정과-가구-설정); [ADR-034](./decisions/ADR-034-mvp-language-support.md). 요구사항·UI locale fallback 검증 기준은 Requirements Analysis 및 `DS-014`에서 연결한다. |
+| `D-093` — [유효한 사용자 locale 우선, 없으면 지원 기기 locale 선택, 미지원 시 `ko-KR` fallback](./decision-register.md#확정된-사용자-결정) | `Q-065`, `AFR-001`, `F-SET-003`, `PR-AC-052`, `NFR-I18N-001`~`NFR-I18N-002`, `ADR-034`, `FR7.2`, `NFR7` | 확정; MVP locale 선택 규칙 | [국제화 요구](./00-master-design.md#116-국제화와-지역화), [제품 수용 기준](./01-product-requirements.md#6-수용-기준), [설정 설계 §2](./05-settings-and-feature-configuration.md#2-설정-화면-트리); [ADR-034](./decisions/ADR-034-mvp-language-support.md). 요구사항·UI locale fallback 검증 기준은 Requirements Analysis 및 `DS-014`에서 연결한다. |
 | `D-099` — [운영자 전용 Tailscale에서 모바일 최초 관리자 등록](./decision-register.md#확정된-사용자-결정) | `D-074`, `Q-048`, `Q-071`, `DS-003`, `F-HH-001`, `PR-AC-058`, `ADR-039`, `ADR-040` | 확정. 기존 로그인·초대 유지. 공개 범위는 별도 결정 | [설계](./designs/account-and-household-onboarding.md#모바일-최초-관리자-등록), 구현 `src/server/admin-onboarding.ts`, [검증](./08-test-strategy.md#모바일-최초-관리자-등록-검증), [Pi 가이드](./u1-local-run.md#격리-검증과-의도적인-재설정). |
 
 ### 7.7 질문 이력 (`Q`)
@@ -532,12 +534,12 @@ flowchart TD
 | `Q-028` — [초대 링크 유효 기간과 지정 계정 결합](./decision-register.md#질문-id-이력) | `D-028`, `D-029` | 해결·대체·제외 이력: 해결: `D-028`~`D-029` | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 03](./interviews/2026-11-01-session-03.md). 현재 정책은 연결 D를 통해 적용하며 관련 기능 검증에 포함한다. 구현·테스트 미착수. 연결 상세 작업 해당 없음. |
 | `Q-029` — [외부 인증 계정과 내부 User ID의 관계](./decision-register.md#질문-id-이력) | `D-024` | 해결·대체·제외 이력: 해결: `D-024` | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 03](./interviews/2026-11-01-session-03.md). 현재 정책은 연결 D를 통해 적용하며 관련 기능 검증에 포함한다. 구현·테스트 미착수. 연결 상세 작업 해당 없음. |
 | `Q-030` — [상용화 때 Google 외 로그인 provider 범위](./decision-register.md#질문-id-이력) | `D-024`, `DS-013` | 열린 질문: 열림 — 상용화 범위를 정할 때 다룬다(`D-024`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 03](./interviews/2026-11-01-session-03.md). 결정 전에는 구현하지 않으며 답변 후 D·설계·검증을 갱신한다. 연결 상세 작업 `DS-013`. |
-| `Q-031` — [웹 위협 범위, 저장 암호화와 자동 재시작 관계](./decision-register.md#질문-id-이력) | `D-025` | 해결·대체·제외 이력: 해결: `D-025` | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 03](./interviews/2026-11-01-session-03.md#q-031-저장-데이터-보안과-자동-재시작). 현재 정책은 연결 D를 통해 적용하며 관련 기능 검증에 포함한다. 구현·테스트 미착수. 연결 상세 작업 해당 없음. |
+| `Q-031` — [웹 위협 범위, 저장 암호화와 자동 재시작 관계](./decision-register.md#질문-id-이력) | `D-025` | 해결·대체·제외 이력: 해결: `D-025` | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 03](./interviews/2026-11-01-session-03.md#q-031--저장-데이터-보안과-자동-재시작). 현재 정책은 연결 D를 통해 적용하며 관련 기능 검증에 포함한다. 구현·테스트 미착수. 연결 상세 작업 해당 없음. |
 | `Q-033` — [상태 흐름을 고정할지 사용자 정의를 허용할지](./decision-register.md#질문-id-이력) | `D-035` | 해결·대체·제외 이력: 해결: `D-035` | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 03](./interviews/2026-11-01-session-03.md). 현재 정책은 연결 D를 통해 적용하며 관련 기능 검증에 포함한다. 구현·테스트 미착수. 연결 상세 작업 해당 없음. |
 | `Q-034` — [보관 전에 생성된 미완료 회차의 복원 처리](./decision-register.md#질문-id-이력) | `D-034` | 해결·대체·제외 이력: 해결: `D-034` | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 03](./interviews/2026-11-01-session-03.md). 현재 정책은 연결 D를 통해 적용하며 관련 기능 검증에 포함한다. 구현·테스트 미착수. 연결 상세 작업 해당 없음. |
 | `Q-035` — [변경 이력의 항목과 표시 값 범위](./decision-register.md#질문-id-이력) | `D-037` | 해결·대체·제외 이력: 해결: `D-037` | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 03](./interviews/2026-11-01-session-03.md). 현재 정책은 연결 D를 통해 적용하며 관련 기능 검증에 포함한다. 구현·테스트 미착수. 연결 상세 작업 해당 없음. |
 | `Q-036` — [목록의 주 상태 뱃지 기준](./decision-register.md#질문-id-이력) | `D-036` | 해결·대체·제외 이력: 해결: `D-036` | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 03](./interviews/2026-11-01-session-03.md). 현재 정책은 연결 D를 통해 적용하며 관련 기능 검증에 포함한다. 구현·테스트 미착수. 연결 상세 작업 해당 없음. |
-| `Q-037` — [SQLite 접근 ORM·driver 선택](./decision-register.md#질문-id-이력) | `D-056` | 해결·대체·제외 이력: 해결: `D-056` | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 03](./interviews/2026-11-01-session-03.md#q-037-sqlite-ormquery-layer-선택). 현재 정책은 연결 D를 통해 적용하며 관련 기능 검증에 포함한다. 구현·테스트 미착수. 연결 상세 작업 해당 없음. |
+| `Q-037` — [SQLite 접근 ORM·driver 선택](./decision-register.md#질문-id-이력) | `D-056` | 해결·대체·제외 이력: 해결: `D-056` | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 03](./interviews/2026-11-01-session-03.md#q-037--sqlite-ormquery-layer-선택). 현재 정책은 연결 D를 통해 적용하며 관련 기능 검증에 포함한다. 구현·테스트 미착수. 연결 상세 작업 해당 없음. |
 | `Q-038` — [담당자가 없는 반복 Reminder의 처리](./decision-register.md#질문-id-이력) | `D-060` | 해결·대체·제외 이력: 해결: `D-060` | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 03](./interviews/2026-11-01-session-03.md). 현재 정책은 연결 D를 통해 적용하며 관련 기능 검증에 포함한다. 구현·테스트 미착수. 연결 상세 작업 해당 없음. |
 | `Q-039` — [매월 특정 날짜와 말일 반복 규칙](./decision-register.md#질문-id-이력) | `D-061` | 해결·대체·제외 이력: 해결: `D-061` | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 03](./interviews/2026-11-01-session-03.md). 현재 정책은 연결 D를 통해 적용하며 관련 기능 검증에 포함한다. 구현·테스트 미착수. 연결 상세 작업 해당 없음. |
 | `Q-040` — [반복 규칙의 종료 조건](./decision-register.md#질문-id-이력) | `D-062` | 해결·대체·제외 이력: 해결: `D-062` | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 03](./interviews/2026-11-01-session-03.md). 현재 정책은 연결 D를 통해 적용하며 관련 기능 검증에 포함한다. 구현·테스트 미착수. 연결 상세 작업 해당 없음. |
@@ -546,26 +548,26 @@ flowchart TD
 | `Q-043` — [MVP 영어 UI 지원 여부](./decision-register.md#질문-id-이력) | `D-066` | 해결·대체·제외 이력: 해결: `D-066` | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 03](./interviews/2026-11-01-session-03.md). 현재 정책은 연결 D를 통해 적용하며 관련 기능 검증에 포함한다. 구현·테스트 미착수. 연결 상세 작업 해당 없음. |
 | `Q-044` — [앱 진입 기본 업무 목록과 정렬·그룹](./decision-register.md#질문-id-이력) | `D-072` | 해결·대체·제외 이력: 해결: `D-072` | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 03](./interviews/2026-11-01-session-03.md). 현재 정책은 연결 D를 통해 적용하며 관련 기능 검증에 포함한다. 구현·테스트 미착수. 연결 상세 작업 해당 없음. |
 | `Q-045` — [Android 알림 설정을 OS와 앱 중 어디서 관리할지](./decision-register.md#질문-id-이력) | `D-073` | 해결·대체·제외 이력: 해결: `D-073` | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 03](./interviews/2026-11-01-session-03.md). 현재 정책은 연결 D를 통해 적용하며 관련 기능 검증에 포함한다. 구현·테스트 미착수. 연결 상세 작업 해당 없음. |
-| `Q-046` — [RPi process 실행·재시작과 최소 운영 관측 도구](./decision-register.md#질문-id-이력) | `D-025`, `D-077`, `PR-AC-062`, `NFR-REL-007`, `F-OPS-001`, `F-OPS-002`, `F-OPS-004`, `ADR-038`, `DS-008` | 해결: MVP에서 systemd가 프로세스를 직접 관리하고 journald·로컬 헬스체크·명령으로 상태를 확인한다(`D-077`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 04 Q-046](./interviews/2026-11-10-session-04.md#q-046-rpi-process-실행과-최소-운영-관측). 수용 기준 `PR-AC-062`, 기술 결정 `ADR-038`; 구현·RPi smoke 미착수, 구체적인 unit·경로·운영 절차는 `DS-008`.
-| `Q-047` — [`내가 요청한 일` 필터의 MVP 범위와 목록 관계](./decision-register.md#질문-id-이력) | `D-069`, `D-072`, `D-076`, `PR-AC-061`, `DS-005` | 해결: 두 번째 보기로 MVP에 추가하고 요청자가 현재 사용자인 활성 미완료 회차를 담당자와 무관하게 표시한다(`D-076`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 04 Q-047](./interviews/2026-11-10-session-04.md#q-047-내가-요청한-일-목록-보기). 결정은 `D-076`, 동작은 `PR-AC-061`; 화면 전환·빈 상태는 `DS-005`에서 보완. |
+| `Q-046` — [RPi process 실행·재시작과 최소 운영 관측 도구](./decision-register.md#질문-id-이력) | `D-025`, `D-077`, `PR-AC-062`, `NFR-REL-007`, `F-OPS-001`, `F-OPS-002`, `F-OPS-004`, `ADR-038`, `DS-008` | 해결: MVP에서 systemd가 프로세스를 직접 관리하고 journald·로컬 헬스체크·명령으로 상태를 확인한다(`D-077`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 04 Q-046](./interviews/2026-11-10-session-04.md#q-046--rpi-process-실행과-최소-운영-관측). 수용 기준 `PR-AC-062`, 기술 결정 `ADR-038`; 구현·RPi smoke 미착수, 구체적인 unit·경로·운영 절차는 `DS-008`.
+| `Q-047` — [`내가 요청한 일` 필터의 MVP 범위와 목록 관계](./decision-register.md#질문-id-이력) | `D-069`, `D-072`, `D-076`, `PR-AC-061`, `DS-005` | 해결: 두 번째 보기로 MVP에 추가하고 요청자가 현재 사용자인 활성 미완료 회차를 담당자와 무관하게 표시한다(`D-076`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 04 Q-047](./interviews/2026-11-10-session-04.md#q-047--내가-요청한-일-목록-보기). 결정은 `D-076`, 동작은 `PR-AC-061`; 화면 전환·빈 상태는 `DS-005`에서 보완. |
 | `Q-048` — [최초 Household 생성과 첫 Admin 부트스트랩](./decision-register.md#질문-id-이력) | `D-074`, `D-099`, `DS-003` | 해결. 초기 CLI 결정은 이력이며 현재 모바일 설정은 `D-099` 적용 | [세션 04 원문](./interviews/2026-11-10-session-04.md#q-048--최초-household와-admin-부트스트랩), [현재 설계](./designs/account-and-household-onboarding.md#모바일-최초-관리자-등록). 구현 `src/server/admin-onboarding.ts`, [검증](./08-test-strategy.md#모바일-최초-관리자-등록-검증). |
-| `Q-049` — [사용자가 반복 회차를 직접 건너뛸 때의 규칙](./decision-register.md#질문-id-이력) | `D-075`, `D-031`, `PR-AC-060`, `DS-005`, `DS-006`, `DS-011` | 해결: 가구 구성원 누구나 현재 회차 하나만 `SKIPPED` 처리하고 다음 회차는 유지한다(`D-075`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 04 Q-049](./interviews/2026-11-10-session-04.md#q-049-사용자가-반복-회차를-직접-건너뛰는-규칙). 결정은 `D-075`, 동작은 `PR-AC-060`; 상세 UI·이력·기기 정리는 `DS-005`, `DS-006`, `DS-011`에서 구현 전 보완. |
-| `Q-050` — [세 가지 할 일 목록 보기의 화면 전환 방식](./decision-register.md#질문-id-이력) | `F-LIST-005`, `PR-AC-043`, `PR-AC-056`, `PR-AC-063`, `NFR-UX-001`, `NFR-UX-003`, `D-078`, `DS-002`, `DS-005` | 해결: 폭이 넓으면 세 버튼, 좁으면 선택 메뉴로 전환(`D-078`, `PR-AC-063`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 04 Q-050](./interviews/2026-11-10-session-04.md#q-050-목록-보기-전환-방식). 화면 흐름·breakpoint와 반응형 검증은 `DS-002`, `DS-005`에서 보완. |
-| `Q-051` — [완료 이력과 보관함의 앱 내 진입 위치](./decision-register.md#질문-id-이력) | `US-005`, `F-CLI-001`, `F-LIST-004`, `F-LIST-008`, `F-HIS-001`~`F-HIS-004`, `PR-AC-011`, `PR-AC-034`, `PR-AC-035`, `PR-AC-043`, `PR-AC-056`, `NFR-UX-001`, `D-079`, `PR-AC-064`, `DS-002`, `DS-005` | 해결: `할 일`·`이력`·`보관함` 주요 메뉴, 모바일 하단 배치, `할 일` 기본 진입(`D-079`, `PR-AC-064`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 04 Q-051](./interviews/2026-11-10-session-04.md#q-051-완료-이력과-보관함의-진입-위치). 넓은 화면의 구체 배치·반응형 검증은 `DS-002`, `DS-005`에서 보완. |
-| `Q-052` — [완료 이력의 기본 조회 범위](./decision-register.md#질문-id-이력) | `US-005`, `F-LIST-004`, `F-HIS-001`, `F-HIS-002`, `PR-AC-011`, `DS-005`, `D-080` | 해결: 기본은 현재 사용자가 담당자로 지정된 Reminder의 회차 이력, 화면에서 가구 전체로 전환 가능(`D-080`, `PR-AC-011`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 05 Q-052](./interviews/2026-11-10-session-05.md#q-052-완료-이력의-기본-조회-범위). 결정 `D-080`, 동작 `PR-AC-011`; 현재 활성 Assignment 기준 필터는 `D-080`을 따르고, UI 세부는 `DS-005`에서 구체화한다. |
-| `Q-053` — [이력 목록 정렬과 상태 표시](./decision-register.md#질문-id-이력) | `F-LIST-004`, `F-HIS-001`, `F-HIS-002`, `PR-AC-011`, `PR-AC-036`, `NFR-UX-001`, `DS-005`, `D-081` | 해결: 세 상태를 한 목록에서 상태 뱃지로 구분하고 상태 발생 시각 최신순 정렬(`D-081`, `PR-AC-011`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 05 Q-053](./interviews/2026-11-10-session-05.md#q-053-이력-목록-정렬과-상태-표시). 결정 `D-081`, 동작 `PR-AC-011`; 동률 순서와 화면 상세는 `DS-005`에서 구체화한다. |
-| `Q-054` — [장소 조건의 시간 입력](./decision-register.md#질문-id-이력) | `F-TRG-004`, `PR-AC-016`, `PR-AC-018`, `D-082`, `DS-006` | 해결: 5·10·15·30·60분 빠른 선택과 직접 입력, 기본 10분(`D-082`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 05 Q-054](./interviews/2026-11-10-session-05.md#q-054-장소-조건의-시간-입력). 결정 `D-082`, 동작 `PR-AC-016`, `PR-AC-018`; 직접 입력 범위·검증은 `DS-006`에서 구체화한다. |
-| `Q-055` — [주간 반복 간격의 기준](./decision-register.md#질문-id-이력) | `F-REC-002`, `PR-AC-050`, `D-083`, `DS-010` | 해결: 첫 예정 회차가 속한 주를 기준으로 N주 간격 계산(`D-083`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 05 Q-055](./interviews/2026-11-10-session-05.md#q-055-주간-반복-간격의-기준). 결정 `D-083`, 동작 `PR-AC-050`; 주 경계·첫 주 필터·규칙 편집 anchor는 `DS-010`에서 정한다. |
-| `Q-056` — [영구 삭제 확인 방식](./decision-register.md#질문-id-이력) | `F-REM-004`, `PR-AC-035`, `D-032`, `D-058`, `D-084`, `PR-AC-065`, `DS-004` | 해결: 제목·복구 불가 안내와 명시적 `영구 삭제` 최종 확인(`D-084`, `PR-AC-065`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 05 Q-056](./interviews/2026-11-10-session-05.md#q-056-영구-삭제-확인-방식). 결정 `D-084`, 동작 `PR-AC-065`; 삭제 확인 화면은 `DS-004`에서 구체화한다. |
-| `Q-057` — [장소 시간 직접 입력의 허용 범위](./decision-register.md#질문-id-이력) | `D-082`, `D-085`, `F-TRG-004`, `F-SET-006`, `PR-AC-016`, `PR-AC-018`, `PR-AC-066`, `DS-006`, `DS-007` | 해결: 직접 입력 1분~가구 설정 상한, 초기 상한 60분(`D-085`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 06 Q-057](./interviews/2026-11-10-session-06.md#q-057-장소-시간-직접-입력의-허용-범위). 결정 `D-085`, 동작 `PR-AC-066`; 입력 흐름 `DS-006`, 설정 `DS-007`. |
-| `Q-058` — [주간 반복에서 주 경계와 첫 주 회차 계산](./decision-register.md#질문-id-이력) | `D-083`, `D-086`, `F-REC-002`, `F-SET-007`, `PR-AC-050`, `PR-AC-067`, `DS-007`, `DS-010` | 해결: household 설정에서 월요일(기본)·일요일·ISO 8601 convention 선택; 생성 규칙에 설정값 저장(`D-086`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 06 Q-058](./interviews/2026-11-10-session-06.md#q-058-주간-반복에서-주-경계와-첫-주의-회차). 결정 `D-086`, 동작 `PR-AC-067`; 설정·달력 계산은 `DS-007`, `DS-010`에서 구체화한다. |
-| `Q-059` — [주간 반복 규칙 수정 후 anchor 처리](./decision-register.md#질문-id-이력) | `D-063`, `D-083`, `D-087`, `F-REC-002`, `PR-AC-049`, `PR-AC-050`, `DS-010` | 해결: 요일·간격 편집은 최초 예정 회차 주를 유지하고 시작일 변경 때만 재계산(`D-087`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 06 Q-059](./interviews/2026-11-10-session-06.md#q-059-주간-반복-규칙-수정-후-anchor-처리). 결정 `D-087`, recurrence edit 검증은 `DS-010`에서 구체화한다. |
-| `Q-060` — [이력 범위 전환의 다음 방문 기본값](./decision-register.md#질문-id-이력) | `D-080`, `D-088`, `F-LIST-004`, `F-HIS-001`, `F-HIS-002`, `PR-AC-011`, `DS-005` | 해결: 이력 화면 진입 때마다 담당 Reminder 범위로 초기화(`D-088`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 06 Q-060](./interviews/2026-11-10-session-06.md#q-060-이력-범위-전환의-다음-방문-기본값). 결정 `D-088`; 화면 상태와 진입·복귀는 `DS-005`에서 구체화한다. |
-| `Q-061` — [보관함 기본 정렬](./decision-register.md#질문-id-이력) | `D-032`, `D-089`, `F-REM-004`, `F-LIST-008`, `PR-AC-034`, `DS-005` | 해결: 가장 최근에 보관된 Reminder부터 표시(`D-089`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 06 Q-061](./interviews/2026-11-10-session-06.md#q-061-보관함-기본-정렬). 결정 `D-089`; 보조 정렬과 화면 상태는 `DS-005`에서 구체화한다. |
-| `Q-062` — [장소 알림 기기 용량 초과 시 처리](./decision-register.md#질문-id-이력) | `D-005`, `D-044`, `D-050`, `F-TRG-002`, `F-TRG-003`, `F-NOT-005`, `F-NOT-007`, `F-SET-004`, `PR-AC-006`, `PR-AC-008`, `PR-AC-009`, `PR-AC-013`, `PR-AC-016`, `NFR-REL-006`, `DS-006`, `DS-010`, `DS-011`, `D-090`, `PR-AC-068` | 해결: 용량 초과가 예상되면 새 Reminder·담당자 변경을 저장하지 않는다. 영향을 받는 설치를 알리고 기존 지오펜스 또는 다른 LOCATION Reminder를 정리한 뒤 재시도한다(`D-090`, `PR-AC-068`). 위치 권한 거부 시의 저장 허용(`D-044`)은 별개다 | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 07 Q-062](./interviews/2026-11-10-session-07.md#q-062-장소-알림-기기-용량-초과-시-처리). 용량 오류 화면 `DS-006`, 설치별 사전 검사 `DS-010`, geofence 제외·재활성화 `DS-011`에서 구체화한다. |
-| `Q-063` — [선택적 완료 검증의 MVP 포함 여부](./decision-register.md#질문-id-이력) | `D-091`, `F-REM-009`, `PR-AC-069`, `DS-004`, `DS-005`, `DS-009` | 해결: 완료 검증을 MVP에 포함한다. 검증자 권한, 대기 만료·재알림과 상세 상호작용은 후속 설계에서 정한다(`D-091`, `PR-AC-069`). | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 08 Q-063](./interviews/2026-11-16-session-08.md#q-063-선택적-완료-검증의-mvp-범위). Reminder 상태·화면·API는 `DS-004`, `DS-005`, `DS-009`에서 구체화한다. |
-| `Q-064` — [운영자 보고·장애 알림의 MVP 포함 여부](./decision-register.md#질문-id-이력) | `D-092`, `F-OPS-007`, `F-OPS-008`, `PR-AC-070`, `DS-008`, `DS-014` | 해결: 주간 보고와 즉시 장애 알림을 MVP 선택 기능으로 포함한다. 수신자·내용·판정·전달 정책은 후속 설계에서 정한다(`D-092`, `PR-AC-070`). | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 08 Q-064](./interviews/2026-11-16-session-08.md#q-064-운영자-보고와-장애-알림의-mvp-범위). 운영 동작과 검증은 `DS-008`, `DS-014`에서 구체화한다. |
-| `Q-065` — [저장된 사용자 언어가 없는 첫 실행의 locale 선택](./decision-register.md#질문-id-이력) | `AFR-001`, `D-093`, `F-SET-003`, `PR-AC-052`, `NFR-I18N-001`~`NFR-I18N-002`, `ADR-034` | 해결: 지원 기기 locale을 사용하고 미지원 시 `ko-KR` fallback; 유효한 저장 locale은 우선한다(`D-093`, `FR7.2`, `NFR7`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 09 Q-065](./interviews/2026-11-17-session-09.md#q-065-첫-실행의-locale-선택). 정식 요구사항의 수용·검증 기준은 Requirements Analysis 산출물과 `DS-014`에서 연결한다. |
+| `Q-049` — [사용자가 반복 회차를 직접 건너뛸 때의 규칙](./decision-register.md#질문-id-이력) | `D-075`, `D-031`, `PR-AC-060`, `DS-005`, `DS-006`, `DS-011` | 해결: 가구 구성원 누구나 현재 회차 하나만 `SKIPPED` 처리하고 다음 회차는 유지한다(`D-075`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 04 Q-049](./interviews/2026-11-10-session-04.md#q-049--사용자가-반복-회차를-직접-건너뛰는-규칙). 결정은 `D-075`, 동작은 `PR-AC-060`; 상세 UI·이력·기기 정리는 `DS-005`, `DS-006`, `DS-011`에서 구현 전 보완. |
+| `Q-050` — [세 가지 할 일 목록 보기의 화면 전환 방식](./decision-register.md#질문-id-이력) | `F-LIST-005`, `PR-AC-043`, `PR-AC-056`, `PR-AC-063`, `NFR-UX-001`, `NFR-UX-003`, `D-078`, `DS-002`, `DS-005` | 해결: 폭이 넓으면 세 버튼, 좁으면 선택 메뉴로 전환(`D-078`, `PR-AC-063`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 04 Q-050](./interviews/2026-11-10-session-04.md#q-050--목록-보기-전환-방식). 화면 흐름·breakpoint와 반응형 검증은 `DS-002`, `DS-005`에서 보완. |
+| `Q-051` — [완료 이력과 보관함의 앱 내 진입 위치](./decision-register.md#질문-id-이력) | `US-005`, `F-CLI-001`, `F-LIST-004`, `F-LIST-008`, `F-HIS-001`~`F-HIS-004`, `PR-AC-011`, `PR-AC-034`, `PR-AC-035`, `PR-AC-043`, `PR-AC-056`, `NFR-UX-001`, `D-079`, `PR-AC-064`, `DS-002`, `DS-005` | 해결: `할 일`·`이력`·`보관함` 주요 메뉴, 모바일 하단 배치, `할 일` 기본 진입(`D-079`, `PR-AC-064`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 04 Q-051](./interviews/2026-11-10-session-04.md#q-051--완료-이력과-보관함의-진입-위치). 넓은 화면의 구체 배치·반응형 검증은 `DS-002`, `DS-005`에서 보완. |
+| `Q-052` — [완료 이력의 기본 조회 범위](./decision-register.md#질문-id-이력) | `US-005`, `F-LIST-004`, `F-HIS-001`, `F-HIS-002`, `PR-AC-011`, `DS-005`, `D-080` | 해결: 기본은 현재 사용자가 담당자로 지정된 Reminder의 회차 이력, 화면에서 가구 전체로 전환 가능(`D-080`, `PR-AC-011`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 05 Q-052](./interviews/2026-11-10-session-05.md#q-052--완료-이력의-기본-조회-범위). 결정 `D-080`, 동작 `PR-AC-011`; 현재 활성 Assignment 기준 필터는 `D-080`을 따르고, UI 세부는 `DS-005`에서 구체화한다. |
+| `Q-053` — [이력 목록 정렬과 상태 표시](./decision-register.md#질문-id-이력) | `F-LIST-004`, `F-HIS-001`, `F-HIS-002`, `PR-AC-011`, `PR-AC-036`, `NFR-UX-001`, `DS-005`, `D-081` | 해결: 세 상태를 한 목록에서 상태 뱃지로 구분하고 상태 발생 시각 최신순 정렬(`D-081`, `PR-AC-011`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 05 Q-053](./interviews/2026-11-10-session-05.md#q-053--이력-목록-정렬과-상태-표시). 결정 `D-081`, 동작 `PR-AC-011`; 동률 순서와 화면 상세는 `DS-005`에서 구체화한다. |
+| `Q-054` — [장소 조건의 시간 입력](./decision-register.md#질문-id-이력) | `F-TRG-004`, `PR-AC-016`, `PR-AC-018`, `D-082`, `DS-006` | 해결: 5·10·15·30·60분 빠른 선택과 직접 입력, 기본 10분(`D-082`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 05 Q-054](./interviews/2026-11-10-session-05.md#q-054--장소-조건의-시간-입력). 결정 `D-082`, 동작 `PR-AC-016`, `PR-AC-018`; 직접 입력 범위·검증은 `DS-006`에서 구체화한다. |
+| `Q-055` — [주간 반복 간격의 기준](./decision-register.md#질문-id-이력) | `F-REC-002`, `PR-AC-050`, `D-083`, `DS-010` | 해결: 첫 예정 회차가 속한 주를 기준으로 N주 간격 계산(`D-083`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 05 Q-055](./interviews/2026-11-10-session-05.md#q-055--주간-반복-간격의-기준). 결정 `D-083`, 동작 `PR-AC-050`; 주 경계·첫 주 필터·규칙 편집 anchor는 `DS-010`에서 정한다. |
+| `Q-056` — [영구 삭제 확인 방식](./decision-register.md#질문-id-이력) | `F-REM-004`, `PR-AC-035`, `D-032`, `D-058`, `D-084`, `PR-AC-065`, `DS-004` | 해결: 제목·복구 불가 안내와 명시적 `영구 삭제` 최종 확인(`D-084`, `PR-AC-065`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 05 Q-056](./interviews/2026-11-10-session-05.md#q-056--영구-삭제-확인-방식). 결정 `D-084`, 동작 `PR-AC-065`; 삭제 확인 화면은 `DS-004`에서 구체화한다. |
+| `Q-057` — [장소 시간 직접 입력의 허용 범위](./decision-register.md#질문-id-이력) | `D-082`, `D-085`, `F-TRG-004`, `F-SET-006`, `PR-AC-016`, `PR-AC-018`, `PR-AC-066`, `DS-006`, `DS-007` | 해결: 직접 입력 1분~가구 설정 상한, 초기 상한 60분(`D-085`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 06 Q-057](./interviews/2026-11-10-session-06.md#q-057--장소-시간-직접-입력의-허용-범위). 결정 `D-085`, 동작 `PR-AC-066`; 입력 흐름 `DS-006`, 설정 `DS-007`. |
+| `Q-058` — [주간 반복에서 주 경계와 첫 주 회차 계산](./decision-register.md#질문-id-이력) | `D-083`, `D-086`, `F-REC-002`, `F-SET-007`, `PR-AC-050`, `PR-AC-067`, `DS-007`, `DS-010` | 해결: household 설정에서 월요일(기본)·일요일·ISO 8601 convention 선택; 생성 규칙에 설정값 저장(`D-086`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 06 Q-058](./interviews/2026-11-10-session-06.md#q-058--주간-반복에서-주-경계와-첫-주의-회차). 결정 `D-086`, 동작 `PR-AC-067`; 설정·달력 계산은 `DS-007`, `DS-010`에서 구체화한다. |
+| `Q-059` — [주간 반복 규칙 수정 후 anchor 처리](./decision-register.md#질문-id-이력) | `D-063`, `D-083`, `D-087`, `F-REC-002`, `PR-AC-049`, `PR-AC-050`, `DS-010` | 해결: 요일·간격 편집은 최초 예정 회차 주를 유지하고 시작일 변경 때만 재계산(`D-087`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 06 Q-059](./interviews/2026-11-10-session-06.md#q-059--주간-반복-규칙-수정-후-anchor-처리). 결정 `D-087`, recurrence edit 검증은 `DS-010`에서 구체화한다. |
+| `Q-060` — [이력 범위 전환의 다음 방문 기본값](./decision-register.md#질문-id-이력) | `D-080`, `D-088`, `F-LIST-004`, `F-HIS-001`, `F-HIS-002`, `PR-AC-011`, `DS-005` | 해결: 이력 화면 진입 때마다 담당 Reminder 범위로 초기화(`D-088`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 06 Q-060](./interviews/2026-11-10-session-06.md#q-060--이력-범위-전환의-다음-방문-기본값). 결정 `D-088`; 화면 상태와 진입·복귀는 `DS-005`에서 구체화한다. |
+| `Q-061` — [보관함 기본 정렬](./decision-register.md#질문-id-이력) | `D-032`, `D-089`, `F-REM-004`, `F-LIST-008`, `PR-AC-034`, `DS-005` | 해결: 가장 최근에 보관된 Reminder부터 표시(`D-089`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 06 Q-061](./interviews/2026-11-10-session-06.md#q-061--보관함-기본-정렬). 결정 `D-089`; 보조 정렬과 화면 상태는 `DS-005`에서 구체화한다. |
+| `Q-062` — [장소 알림 기기 용량 초과 시 처리](./decision-register.md#질문-id-이력) | `D-005`, `D-044`, `D-050`, `F-TRG-002`, `F-TRG-003`, `F-NOT-005`, `F-NOT-007`, `F-SET-004`, `PR-AC-006`, `PR-AC-008`, `PR-AC-009`, `PR-AC-013`, `PR-AC-016`, `NFR-REL-006`, `DS-006`, `DS-010`, `DS-011`, `D-090`, `PR-AC-068` | 해결: 용량 초과가 예상되면 새 Reminder·담당자 변경을 저장하지 않는다. 영향을 받는 설치를 알리고 기존 지오펜스 또는 다른 LOCATION Reminder를 정리한 뒤 재시도한다(`D-090`, `PR-AC-068`). 위치 권한 거부 시의 저장 허용(`D-044`)은 별개다 | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 07 Q-062](./interviews/2026-11-10-session-07.md#q-062--장소-알림-기기-용량-초과-시-처리). 용량 오류 화면 `DS-006`, 설치별 사전 검사 `DS-010`, geofence 제외·재활성화 `DS-011`에서 구체화한다. |
+| `Q-063` — [선택적 완료 검증의 MVP 포함 여부](./decision-register.md#질문-id-이력) | `D-091`, `F-REM-009`, `PR-AC-069`, `DS-004`, `DS-005`, `DS-009` | 해결: 완료 검증을 MVP에 포함한다. 검증자 권한, 대기 만료·재알림과 상세 상호작용은 후속 설계에서 정한다(`D-091`, `PR-AC-069`). | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 08 Q-063](./interviews/2026-11-16-session-08.md#q-063--선택적-완료-검증의-mvp-범위). Reminder 상태·화면·API는 `DS-004`, `DS-005`, `DS-009`에서 구체화한다. |
+| `Q-064` — [운영자 보고·장애 알림의 MVP 포함 여부](./decision-register.md#질문-id-이력) | `D-092`, `F-OPS-007`, `F-OPS-008`, `PR-AC-070`, `DS-008`, `DS-014` | 해결: 주간 보고와 즉시 장애 알림을 MVP 선택 기능으로 포함한다. 수신자·내용·판정·전달 정책은 후속 설계에서 정한다(`D-092`, `PR-AC-070`). | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 08 Q-064](./interviews/2026-11-16-session-08.md#q-064--운영자-보고와-장애-알림의-mvp-범위). 운영 동작과 검증은 `DS-008`, `DS-014`에서 구체화한다. |
+| `Q-065` — [저장된 사용자 언어가 없는 첫 실행의 locale 선택](./decision-register.md#질문-id-이력) | `AFR-001`, `D-093`, `F-SET-003`, `PR-AC-052`, `NFR-I18N-001`~`NFR-I18N-002`, `ADR-034` | 해결: 지원 기기 locale을 사용하고 미지원 시 `ko-KR` fallback; 유효한 저장 locale은 우선한다(`D-093`, `FR7.2`, `NFR7`) | [질문 색인](./decision-register.md#질문-id-이력); 인터뷰 원문 [세션 09 Q-065](./interviews/2026-11-17-session-09.md#q-065--첫-실행의-locale-선택). 정식 요구사항의 수용·검증 기준은 Requirements Analysis 산출물과 `DS-014`에서 연결한다. |
 | `Q-071` — [모바일 최초 설정 중 Tailscale 접근 범위](./decision-register.md#질문-id-이력) | `F-HH-001`, `PR-AC-058`, `DS-003`, `D-099`, `ADR-040` | 해결. 운영자만 접속하는 기존 Tailscale 범위를 사용 | [보안 설계](./07-security-and-privacy.md#최초-관리자-등록), [운영·실기기 검증](./u1-local-run.md#격리-검증과-의도적인-재설정). |
 | `Q-072` — [공개 배포 전 최초 관리자 보호 방식](./decision-register.md#질문-id-이력) | `D-099`, `ADR-040`, `F-HH-001`, `PR-AC-058` | 열림. 공개 인터넷 배포 전에 결정 | [현재 보안 경계](./07-security-and-privacy.md#최초-관리자-등록). 공개 후보 인가 구현·검증은 미착수. |
 
@@ -582,20 +584,20 @@ flowchart TD
 
 | ID·요약 및 기준 정의 위치 | 상위·하위·영향 ID | 상태·범위 | 상세 설계·구현·검증 위치 |
 |---|---|---|---|
-| `DS-001` — [전체 ID 추적표 작성](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업) | 대상: `G`, `US`, `F`, `PR-AC`, `NFR`, `D`, `Q`, `A`, `DS`, `ADR` | 완료 | 산출물: [§7 전체 ID 추적표](#7-전체-id-추적표-ds-001). 기준 ID 집계·행 수·중복·로컬 링크를 검증한다. 이 추적표의 구현·기능 테스트는 해당 없음; 기능 구현과 테스트는 각 연결 ID 및 후속 `DS`에서 미착수 상태로 추적한다. |
-| `DS-002` — [앱 정보 구조와 화면 흐름 설계](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업) | `PR-AC-043`, `PR-AC-063`, `NFR-UX-001`, `NFR-UX-004`, `F-CLI-002`, `F-CLI-004`, `F-CLI-001`, `F-CLI-003`, `F-CLI-005`, `Q-050`, `Q-051`, `D-078`, `D-079`, `PR-AC-064` | 대기; 대상 `F-CLI, 전체 MVP 흐름, PR-AC-043, PR-AC-063, NFR-UX-001~NFR-UX-004, Q-050~Q-051, D-078, D-079, PR-AC-064` | [작업 정의](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업); 설계 산출물은 아직 미작성. 관련 기능 코드·테스트 미착수; 검증 기준은 [테스트 전략](./08-test-strategy.md#4-테스트-수준과-핵심-범위)에 연결. |
-| `DS-003` — [계정·가구 온보딩과 구성원 관리 상세 설계](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업) | `F-ACC-001`, `F-ACC-003`, `F-ACC-005`, `F-ACC-006`, `F-HH-001`, `F-HH-003`, `F-HH-005`, `F-CLI-002`, `D-074`, `D-093`, `D-099`, `Q-071`, `PR-AC-058`, `Q-065`, `PR-AC-052`, `AFR-001` | 모바일 최초 설정 설계·검증과 기존 인증·초대·locale 연결 | [설계](./designs/account-and-household-onboarding.md#모바일-최초-관리자-등록), [인가](./07-security-and-privacy.md#최초-관리자-등록), [검증](./08-test-strategy.md#모바일-최초-관리자-등록-검증). 구현 `src/server/admin-onboarding.ts`, `src/web/client.ts`. |
-| `DS-004` — [리마인더 핵심 화면 설계](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업) | `F-REM-001`, `F-REM-005`, `F-REM-007`~`F-REM-009`, `Q-056`, `Q-063`, `D-084`, `D-091`, `PR-AC-065`, `PR-AC-069` | 대기; 대상 `F-REM-001~F-REM-005, F-REM-007~F-REM-009` | [작업 정의](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업); 설계 산출물은 아직 미작성. 완료 검증 설정·상태·거절·대기 UI를 `D-091`, `PR-AC-069`와 미결정 `Q-063` 세부 정책에 맞춰 포함한다. 관련 기능 코드·테스트 미착수; 검증 기준은 [테스트 전략](./08-test-strategy.md#4-테스트-수준과-핵심-범위)에 연결. |
-| `DS-005` — [할 일·이력·보관함 화면 설계](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업) | `F-LIST-001`, `F-LIST-005`, `F-LIST-008`, `F-REM-004`, `F-REM-009`, `F-HIS-001`~`F-HIS-004`, `F-LIST-004`, `PR-AC-056`, `PR-AC-060`~`PR-AC-061`, `PR-AC-063`, `PR-AC-069`, `D-072`, `D-075`~`D-076`, `D-078`~`D-081`, `D-091`, `D-031`, `D-084`, `Q-050`~`Q-053`, `Q-056`, `Q-063`, `PR-AC-035`, `PR-AC-065`, `Q-051`, `PR-AC-064`, `Q-052`~`Q-053`, `PR-AC-011`, `D-088`~`D-089`, `Q-060`~`Q-061` | 초안 작성; 대상 `F-LIST-001~F-LIST-005, F-LIST-008, F-REM-004, F-REM-009, F-HIS-001~F-HIS-004, Q-050~Q-053, Q-056, Q-060~Q-061, Q-063, D-078~D-081, D-084, D-088~D-089, D-091, PR-AC-011, PR-AC-034~PR-AC-035, PR-AC-056, PR-AC-060~PR-AC-061, PR-AC-063~PR-AC-065, PR-AC-069` | [작업 정의](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업); [할 일·이력·보관함 화면 설계 초안](./designs/task-history-and-archive-screens.md)을 작성했다. 시각 설계·정밀 breakpoint·완료 검증의 미결정 상태별 표현·구현 검증은 남아 있다. 관련 기능 코드·테스트 미착수; 검증 기준은 [테스트 전략](./08-test-strategy.md#4-테스트-수준과-핵심-범위)에 연결. |
+| `DS-001` — [전체 ID 추적표 작성](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업) | 대상: `G`, `US`, `F`, `PR-AC`, `NFR`, `D`, `Q`, `A`, `DS`, `ADR` | 완료 | 산출물: [§7 전체 ID 추적표](#7-전체-id-추적표-ds-001). 기준 ID 집계·행 수·중복·로컬 링크를 검증한다. 이 추적표의 구현·기능 테스트는 해당 없음; 기능 구현과 테스트는 각 연결 ID 및 후속 `DS`에서 미착수 상태로 추적한다. 후속 정합화 후보: [DS-015](#ds-015). |
+| `DS-002` — [앱 정보 구조와 화면 흐름 설계](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업) | `PR-AC-043`, `PR-AC-063`, `NFR-UX-001`, `NFR-UX-004`, `F-CLI-002`, `F-CLI-004`, `F-CLI-001`, `F-CLI-003`, `F-CLI-005`, `Q-050`, `Q-051`, `D-078`, `D-079`, `PR-AC-064` | 대기; 대상 `F-CLI, 전체 MVP 흐름, PR-AC-043, PR-AC-063, NFR-UX-001~NFR-UX-004, Q-050~Q-051, D-078, D-079, PR-AC-064` | [작업 정의](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업); 설계 산출물은 아직 미작성. 관련 기능 코드·테스트 미착수; 검증 기준은 [테스트 전략](./08-test-strategy.md#4-테스트-수준과-핵심-범위)에 연결. 지속 개선 후보: [DS-017](#ds-017). 추가 제보 후보: [DS-031](#ds-031). |
+| `DS-003` — [계정·가구 온보딩과 구성원 관리 상세 설계](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업) | `F-ACC-001`, `F-ACC-003`, `F-ACC-005`, `F-ACC-006`, `F-HH-001`, `F-HH-003`, `F-HH-005`, `F-CLI-002`, `D-074`, `D-093`, `D-099`, `Q-071`, `PR-AC-058`, `Q-065`, `PR-AC-052`, `AFR-001` | 모바일 최초 설정 설계·검증과 기존 인증·초대·locale 연결 | [설계](./designs/account-and-household-onboarding.md#모바일-최초-관리자-등록), [인가](./07-security-and-privacy.md#최초-관리자-등록), [검증](./08-test-strategy.md#모바일-최초-관리자-등록-검증). 구현 `src/server/admin-onboarding.ts`, `src/web/client.ts`. 운영 적용 확인 후보: [DS-015](#ds-015). 로그인 복원 후속: [DS-032](#ds-032). |
+| `DS-004` — [리마인더 핵심 화면 설계](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업) | `F-REM-001`, `F-REM-005`, `F-REM-007`~`F-REM-009`, `Q-056`, `Q-063`, `D-084`, `D-091`, `PR-AC-065`, `PR-AC-069` | 대기; 대상 `F-REM-001~F-REM-005, F-REM-007~F-REM-009` | [작업 정의](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업); 설계 산출물은 아직 미작성. 완료 검증 설정·상태·거절·대기 UI를 `D-091`, `PR-AC-069`와 미결정 `Q-063` 세부 정책에 맞춰 포함한다. 관련 기능 코드·테스트 미착수; 검증 기준은 [테스트 전략](./08-test-strategy.md#4-테스트-수준과-핵심-범위)에 연결. 카드 처리 검토 후보: [DS-018](#ds-018). 구체 사용성 후보: [DS-027](#ds-027), [DS-028](#ds-028). 제외·정정 이력: [DS-029](#ds-029). |
+| `DS-005` — [할 일·이력·보관함 화면 설계](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업) | `F-LIST-001`, `F-LIST-005`, `F-LIST-008`, `F-REM-004`, `F-REM-009`, `F-HIS-001`~`F-HIS-004`, `F-LIST-004`, `PR-AC-056`, `PR-AC-060`~`PR-AC-061`, `PR-AC-063`, `PR-AC-069`, `D-072`, `D-075`~`D-076`, `D-078`~`D-081`, `D-091`, `D-031`, `D-084`, `Q-050`~`Q-053`, `Q-056`, `Q-063`, `PR-AC-035`, `PR-AC-065`, `Q-051`, `PR-AC-064`, `Q-052`~`Q-053`, `PR-AC-011`, `D-088`~`D-089`, `Q-060`~`Q-061` | 초안 작성; 대상 `F-LIST-001~F-LIST-005, F-LIST-008, F-REM-004, F-REM-009, F-HIS-001~F-HIS-004, Q-050~Q-053, Q-056, Q-060~Q-061, Q-063, D-078~D-081, D-084, D-088~D-089, D-091, PR-AC-011, PR-AC-034~PR-AC-035, PR-AC-056, PR-AC-060~PR-AC-061, PR-AC-063~PR-AC-065, PR-AC-069` | [작업 정의](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업); [할 일·이력·보관함 화면 설계 초안](./designs/task-history-and-archive-screens.md)을 작성했다. 시각 설계·정밀 breakpoint·완료 검증의 미결정 상태별 표현·구현 검증은 남아 있다. 관련 기능 코드·테스트 미착수; 검증 기준은 [테스트 전략](./08-test-strategy.md#4-테스트-수준과-핵심-범위)에 연결. 지속 개선 후보: [DS-016](#ds-016), [DS-017](#ds-017), [DS-018](#ds-018), [DS-019](#ds-019), [DS-022](#ds-022), [DS-023](#ds-023). 추가 제보 후보: [DS-031](#ds-031). |
 | `DS-006` — [반복·조건 편집 및 알림 상호작용 설계](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업) | `F-REC-001`, `F-REC-006`, `F-REC-008`, `F-TRG-001`, `F-TRG-005`, `F-NOT-001`, `F-NOT-005`, `F-NOT-009`, `D-075`, `PR-AC-060`, `Q-049` , `Q-054`, `D-082`, `PR-AC-016`, `PR-AC-018`, `D-085`, `PR-AC-066`, `Q-057`, `Q-062`, `F-TRG-002`, `F-TRG-003`, `F-NOT-007`, `F-SET-004`, `NFR-REL-006`, `PR-AC-006`, `PR-AC-008`, `PR-AC-009`, `PR-AC-013`, `D-090`, `PR-AC-068` | 대기; 대상 `F-REC-001~F-REC-006, F-REC-008, F-TRG-001~F-TRG-005, F-NOT-001~F-NOT-005, F-NOT-009` | [작업 정의](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업); 설계 산출물은 아직 미작성. 관련 기능 코드·테스트 미착수; 검증 기준은 [테스트 전략](./08-test-strategy.md#4-테스트-수준과-핵심-범위)에 연결. |
-| `DS-007` — [설정 화면과 현재 설정 카탈로그 대조](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업) | `F-SET-001`, `F-SET-003`, `F-SET-005`~`F-SET-007`, `F-NOT-006`, `F-NOT-007`, `D-085`, `D-086`, `D-093`, `Q-065`, `PR-AC-052`, `AFR-001`, `PR-AC-066`, `PR-AC-067` | 대기; 대상 `F-SET-001~F-SET-007, F-NOT-006~F-NOT-007` | [작업 정의](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업); 개인 언어 선택기와 동기화는 승인된 첫 실행 locale 규칙을 따른다. 설계 산출물은 아직 미작성. 관련 기능 코드·테스트 미착수; 검증 기준은 [테스트 전략](./08-test-strategy.md#4-테스트-수준과-핵심-범위)에 연결. |
-| `DS-008` — [배포 구현 설계와 운영 절차 확정](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업) | `F-OPS-001`~`F-OPS-005`, `F-OPS-007`~`F-OPS-008`, `NFR-REL-003`, `NFR-REL-007`, `NFR-SEC-006`, `D-043`, `D-077`, `D-092`, `PR-AC-062`, `PR-AC-070`, `Q-064`, `ADR-038` | 대기; 대상 `F-OPS-001~F-OPS-005, F-OPS-007~F-OPS-008, 관련 NFR·PR-AC` | [작업 정의](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업); 기존 RPi 절차와 함께 주간 보고·장애 알림의 운영자·내용·기준·채널·재시도를 정하고, 실제 설치 없이 검증 절차를 설계한다. 관련 기능 코드·테스트 미착수; 검증 기준은 [테스트 전략](./08-test-strategy.md#4-테스트-수준과-핵심-범위)에 연결. |
+| `DS-007` — [설정 화면과 현재 설정 카탈로그 대조](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업) | `F-SET-001`, `F-SET-003`, `F-SET-005`~`F-SET-007`, `F-NOT-006`, `F-NOT-007`, `D-085`, `D-086`, `D-093`, `Q-065`, `PR-AC-052`, `AFR-001`, `PR-AC-066`, `PR-AC-067` | 대기; 대상 `F-SET-001~F-SET-007, F-NOT-006~F-NOT-007` | [작업 정의](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업); 개인 언어 선택기와 동기화는 승인된 첫 실행 locale 규칙을 따른다. 설계 산출물은 아직 미작성. 관련 기능 코드·테스트 미착수; 검증 기준은 [테스트 전략](./08-test-strategy.md#4-테스트-수준과-핵심-범위)에 연결. 테마 검토 후보: [DS-020](#ds-020), [DS-021](#ds-021). |
+| `DS-008` — [배포 구현 설계와 운영 절차 확정](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업) | `F-OPS-001`~`F-OPS-005`, `F-OPS-007`~`F-OPS-008`, `NFR-REL-003`, `NFR-REL-007`, `NFR-SEC-006`, `D-043`, `D-077`, `D-092`, `PR-AC-062`, `PR-AC-070`, `Q-064`, `ADR-038` | 대기; 대상 `F-OPS-001~F-OPS-005, F-OPS-007~F-OPS-008, 관련 NFR·PR-AC` | [작업 정의](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업); 기존 RPi 절차와 함께 주간 보고·장애 알림의 운영자·내용·기준·채널·재시도를 정하고, 실제 설치 없이 검증 절차를 설계한다. 관련 기능 코드·테스트 미착수; 검증 기준은 [테스트 전략](./08-test-strategy.md#4-테스트-수준과-핵심-범위)에 연결. 운영 기준선 확인 후보: [DS-015](#ds-015). 실제 build 경로 공유의 구체 후속: [DS-030](#ds-030). |
 | `DS-009` — [MVP API 계약과 입력 검증 기준 확정](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업) | `F-ACC-001`, `F-ACC-005`~`F-ACC-006`, `F-ACC-004`, `F-ACC-007`, `F-ACC-002`~`F-ACC-003`, `F-HH-001`~`F-HH-006`, `F-REM-001`~`F-REM-009`, `F-LIST-001`~`F-LIST-008`, `F-REC-001`~`F-REC-008`, `F-TRG-001`~`F-TRG-005`, `F-SET-001`~`F-SET-007`, `F-HIS-001`~`F-HIS-005`, `Q-063`, `D-091`, `PR-AC-069`, 관련 `PR-AC`·`NFR` | 대기; 대상 `F-ACC, F-HH, F-REM, F-LIST, F-REC, F-TRG, F-SET, F-HIS, 관련 PR-AC·NFR` | [작업 정의](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업); 설계 산출물은 아직 미작성. 완료 검증의 설정·권한·상태 계약을 `D-091`, `PR-AC-069`, `Q-063`에 맞춰 확정한다. 관련 기능 코드·테스트 미착수; 검증 기준은 [테스트 전략](./08-test-strategy.md#4-테스트-수준과-핵심-범위)에 연결. |
 | `DS-010` — [반복 회차 생성 horizon과 recurrence anchor·기기 지오펜스 용량 정책 상세화](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업) | `F-REC-001`, `F-REC-006`, `F-TRG-002`, `F-TRG-005`, `F-NOT-003`, `NFR-TIME-001`, `NFR-TIME-004` , `Q-055`, `D-083`, `D-086`, `D-087`, `PR-AC-050`, `PR-AC-067`, `Q-058`, `Q-059`, `Q-062`, `F-TRG-003`, `F-NOT-005`, `NFR-REL-006`, `PR-AC-006`, `PR-AC-008`, `PR-AC-009`, `PR-AC-013`, `PR-AC-016`, `D-090`, `PR-AC-068` | 대기; 대상 `F-REC-001~F-REC-006, F-TRG-002~F-TRG-005, F-NOT-003, NFR-TIME-001~NFR-TIME-004` | [작업 정의](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업); 설계 산출물은 아직 미작성. 관련 기능 코드·테스트 미착수; 검증 기준은 [테스트 전략](./08-test-strategy.md#4-테스트-수준과-핵심-범위)에 연결. |
 | `DS-011` — [Android 위치 event 수명주기·복구 상세화](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업) | `F-TRG-002`, `F-TRG-004`, `F-NOT-005`, `NFR-REL-006`, `PR-AC-016`, `PR-AC-019`, `D-075`, `PR-AC-060`, `Q-062`, `F-TRG-003`, `F-NOT-007`, `F-SET-004`, `PR-AC-006`, `PR-AC-008`, `PR-AC-009`, `PR-AC-013`, `D-090`, `PR-AC-068` | 대기; 대상 `F-TRG-002~F-TRG-004, F-NOT-005, NFR-REL-006, PR-AC-016~PR-AC-019` | [작업 정의](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업); 설계 산출물은 아직 미작성. 관련 기능 코드·테스트 미착수; 검증 기준은 [테스트 전략](./08-test-strategy.md#4-테스트-수준과-핵심-범위)에 연결. |
 | `DS-012` — [계정 삭제 시 공유 이력 비식별화와 참조 무결성 설계](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업) | `F-ACC-007`, `F-HH-006`, `PR-AC-053`, `PR-AC-054`, `D-068` | 대기; 대상 `F-ACC-007, F-HH-006, PR-AC-053~PR-AC-054, D-068` | [작업 정의](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업); 설계 산출물은 아직 미작성. 관련 기능 코드·테스트 미착수; 검증 기준은 [테스트 전략](./08-test-strategy.md#4-테스트-수준과-핵심-범위)에 연결. |
 | `DS-013` — [MVP 후속 기능의 범위 활성화 및 상세 설계](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업) | `F-CLI-005`, `F-ACC-004`, `F-ACC-007`, `F-HH-004`, `F-HH-006`, `F-REM-006`, `F-LIST-006`, `F-LIST-007`, `F-REC-007`, `F-NOT-008`, `F-HIS-005`, `F-OPS-006`, `Q-019`, `Q-030` | 대기; 대상 `F-CLI-005, F-ACC-004, F-ACC-007, F-HH-004, F-HH-006, F-REM-006, F-LIST-006~F-LIST-007, F-REC-007, F-NOT-008, F-HIS-005, F-OPS-006, Q-019, Q-030` | [작업 정의](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업); 설계 산출물은 아직 미작성. 관련 기능 코드·테스트 미착수; 검증 기준은 [테스트 전략](./08-test-strategy.md#4-테스트-수준과-핵심-범위)에 연결. |
-| `DS-014` — [비기능 요구사항의 측정 기준과 검증 방법 확정](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업) | 모든 `NFR-*`, `PR-AC-069`~`PR-AC-070`, `D-091`~`D-093`, `Q-063`~`Q-065`, `AFR-001` | 대기; 대상 모든 NFR, 선택 기능 및 locale fallback의 측정·검증 기준 | [작업 정의](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업); locale 선택 precedence·fallback을 포함해 NFR별 합격 기준과 검증 지표를 구체화하고 테스트 전략에 연결한다. 테스트 전략의 커버리지 표현도 승인된 팀 실천과 정합화한다. 관련 기능 코드·테스트 미착수. |
+| `DS-014` — [비기능 요구사항의 측정 기준과 검증 방법 확정](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업) | 모든 `NFR-*`, `PR-AC-069`~`PR-AC-070`, `D-091`~`D-093`, `Q-063`~`Q-065`, `AFR-001` | 대기; 대상 모든 NFR, 선택 기능 및 locale fallback의 측정·검증 기준 | [작업 정의](./09-feature-design-coverage-and-backlog.md#4-구현-전에-진행할-상세-설계-작업); locale 선택 precedence·fallback을 포함해 NFR별 합격 기준과 검증 지표를 구체화하고 테스트 전략에 연결한다. 테스트 전략의 커버리지 표현도 승인된 팀 실천과 정합화한다. 관련 기능 코드·테스트 미착수. 잔여 검증 정합화 후보: [DS-015](#ds-015); UI 기준 검토 [DS-017](#ds-017). |
 
 ### 7.10 기술 결정 기록 (`ADR`)
 
@@ -647,3 +649,544 @@ flowchart TD
 | ID·요약 및 기준 정의 위치 | 상위·하위·영향 ID | 상태·범위 | 상세 설계·구현·검증 위치 |
 |---|---|---|---|
 | `AFR-001` — [첫 실행에서 기기 언어 자동 선택 제안](./requirement-proposals.md#afr-001) | `F-SET-003`, `PR-AC-052`, `D-093`, `Q-065`, `ADR-034`, `FR7.2`, `NFR7` | Approved; AI-originated 제안으로 시작해 사용자 승인 후 `FR7.2`·`NFR7`에 승격 | 배경·근거·provenance는 [제안 원문](./requirement-proposals.md#afr-001)에 기록한다. 정식 수용·검증 기준은 Requirements Analysis 산출물에 두고, 이후 locale 동작 검증을 `DS-014`와 연결한다. |
+
+
+### 7.12 지속 개선 신규 ID 추적
+
+아래 DS는 사용자 아이디어를 검토·분할하는 후속 작업이며 정식 기능 요구사항이 아니다. 기존 DS의 상세 설계 원본을 대체하지 않는다. 구현·검증 위치는 착수 시 확정하며, 현재 후보 위치는 §8.2에 기록한다.
+
+| ID·기준 정의 | 관련 상위·하위 ID | 상태·범위 | 상세 설계·구현·검증 연결 |
+|---|---|---|---|
+| `DS-015` — [운영 기준선 대조](#ds-015) | `DS-001`, `DS-003`, `DS-008`, `DS-014`, `D-099`, `Q-072` | 제안; 문서·출시 상태 확인 | §8.1의 두 intent 기록 및 운영 가이드. 실제 배포 버전 대조·기존 추적 행 갱신은 미착수. 완료 기준은 §8.2. 실제 build 경로 공유의 구체 후속: [DS-030](#ds-030). |
+| `DS-016` — [카드 관계 정보](#ds-016) | `DS-004`, `DS-005`, `F-LIST-005`, `D-069`, `D-072`, `D-076`, `Q-073`, `Q-074`, `D-100`, `D-101`, `DS-026` | 제안; 첫 작업 추천, 미승인 | 기존 화면 설계 §4.3과 §8.5의 검증 후보. 신규 구현·검증 미착수. |
+| `DS-017` — [UI 기준](#ds-017) | `DS-002`, `DS-005`, `DS-014`, `F-CLI-001`, `NFR-UX-001`, `NFR-UX-003`, `Q-073` | 제안; 미승인 | §8.2의 작은 출시안. 시각 기준의 상세 정의·구현·검증 미착수. 구체 사용성 후보: [DS-027](#ds-027), [DS-028](#ds-028). 제외·정정 이력: [DS-029](#ds-029). |
+| `DS-018` — [카드에서 처리](#ds-018) | `DS-004`, `DS-005`, `F-REM-005`, `F-REM-009`, `D-013`, `D-091`, `D-094`, `D-095`, `D-096` | 제안; 미승인 | 기존 상세 action 흐름 및 §8.2. 목록 action 구현·검증 미착수. |
+| `DS-019` — [가족 업무 파악](#ds-019) | `DS-005`, `F-LIST-005`, `D-072`, `D-076`, `D-078`, `Q-073`, `Q-074`, `D-100`, `D-101`, `DS-026` | 제안; 미승인 | 기존 가구 전체 보기와 §8.2. 추가 화면·정렬 변경 결정·구현·검증 미착수. |
+| `DS-020` — [테마 변경](#ds-020) | `DS-007`, `DS-017`, `F-SET-003`, `F-SET-005`, `D-019`, `Q-079` | 제안; 미승인 | 설정 전문 설계와 §8.2. 테마 요구사항·설정 항목·구현·검증 미착수. |
+| `DS-021` — [개인 테마 DIY](#ds-021) | `DS-020`, `F-SET-003`, `D-019`, `NFR-UX-003`, `Q-079` | 제안; 미승인 | §8.2. 편집 가능 범위·저장·복구의 상세 설계·구현·검증 미착수. |
+| `DS-022` — [용어 검토](#ds-022) | `DS-005`, `DS-023`, `F-REM-001`, `D-035`, `D-036`, `Q-075` | 제안; 용어 변경 미승인 | 마스터 §8~§9와 §8.2. 비교 검토·결정 전이며 rename·migration 미착수. |
+| `DS-023` — [가족 칸반](#ds-023) | `DS-005`, `DS-022`, `F-LIST-005`, `F-REM-009`, `D-035`, `D-036`, `D-091`, `Q-076` | 제안; 미승인 | §8.2. 열·상태 매핑과 반복 정책의 상세 설계·구현·검증 미착수. |
+| `DS-024` — [AI 참여자](#ds-024) | `F-HH-003`, `D-010`, `D-020`, `D-024`, `D-037`, `NFR-SEC-001`, `NFR-SEC-004`, `Q-077` | 제안; 미승인 | §8.2. 신원·권한·승인·데이터 제공 경계의 상세 설계·구현·검증 미착수. |
+| `DS-025` — [게임모드](#ds-025) | `F-HIS-001`, `F-REM-009`, `D-013`, `D-031`, `D-091`, `D-094`, `D-095`, `D-096`, `Q-078` | 제안; 미승인 | §8.2. 배점·귀속·취소·삭제의 상세 설계·구현·검증 미착수. |
+| `Q-073` — [첫 개선 가치](./decision-register.md#질문-id-이력) | `D-100`, `DS-016`, `DS-017`, `DS-018`, `DS-019` | 해결; 우선 가치 확인, 개발 범위 미승인 | [세션 10 질문 원문](./interviews/2026-11-27-session-10.md#q-073). 직접 구현 대상이 아니며 선택한 DS에서 수용 기준·검증을 확정한다. |
+| `Q-074` — [주 사용 클라이언트](./decision-register.md#질문-id-이력) | `D-101`, `DS-016`, `DS-019`, `DS-026`, `F-CLI-001`, `F-CLI-002`, `F-CLI-004` | 해결; Android 앱 우선·웹 조회 유지 | [세션 10 질문 원문](./interviews/2026-11-27-session-10.md#q-074). 선택한 DS에서 브라우저·WebView 검증을 구체화한다. |
+| `Q-075` — [액션아이템 용어](./decision-register.md#질문-id-이력) | `DS-022`, `DS-023`, `D-035`, `D-036` | 열림; 해당 작업 전 재검토 | [세션 10 검토 의제](./interviews/2026-11-27-session-10.md#q-075). 결정 전 구현·rename 없음. |
+| `Q-076` — [칸반 상태](./decision-register.md#질문-id-이력) | `DS-023`, `D-035`, `D-036`, `D-091` | 열림; 해당 작업 전 재검토 | [세션 10 검토 의제](./interviews/2026-11-27-session-10.md#q-076). 결정 후 전이·회차·검증 회귀를 설계한다. |
+| `Q-077` — [AI 권한과 승인](./decision-register.md#질문-id-이력) | `DS-024`, `D-010`, `D-020`, `D-024`, `D-037` | 열림; 해당 작업 전 재검토 | [세션 10 검토 의제](./interviews/2026-11-27-session-10.md#q-077). 결정 후 권한 거부·승인·감사 검증을 설계한다. |
+| `Q-078` — [포인트 규칙](./decision-register.md#질문-id-이력) | `DS-025`, `D-013`, `D-031`, `D-091` | 열림; 해당 작업 전 재검토 | [세션 10 검토 의제](./interviews/2026-11-27-session-10.md#q-078). 결정 후 중복 지급·완료 취소·검증 거절 검증을 설계한다. |
+| `Q-079` — [테마 소유와 변경 범위](./decision-register.md#질문-id-이력) | `DS-020`, `DS-021`, `D-019`, `F-SET-003` | 열림; 해당 작업 전 재검토 | [세션 10 검토 의제](./interviews/2026-11-27-session-10.md#q-079). 결정 후 저장·동기화·초기화·접근성 검증을 설계한다. |
+
+| `D-100` — [업무 파악 우선 가치](./decision-register.md#확정된-사용자-결정) | `Q-073`, `DS-016`, `DS-019`, `F-LIST-005` | 확정; 사용자 가치 선택, 구현 범위 미승인 | [답변 원문](./interviews/2026-11-27-session-10.md#사용자-후속-답변). 관련 구현 후보는 DS-016·DS-019, 수용·기기 검증은 선택 시 구체화. 결정 자체는 직접 코드 대상이 아님. |
+| `D-101` — [Android 주 사용·웹 조회](./decision-register.md#확정된-사용자-결정) | `Q-074`, `D-008`, `D-052`, `DS-016`, `DS-019`, `DS-026`, `F-CLI-001`, `F-CLI-002`, `F-CLI-004` | 확정; 사용·검증 방향, 상시 표시 미승인 | [답변 원문](./interviews/2026-11-27-session-10.md#사용자-후속-답변). 기존 공유 UI를 기준으로 Android 우선·웹 회귀 계획에 적용. 상시 운영 상세·구현·검증은 DS-026에서 미착수. |
+| `DS-026` — [RPi4 보조 모니터 상시 보기](#ds-026) | `D-101`, `DS-016`, `DS-019`, `Q-080`, `F-LIST-005`, `F-CLI-001`, `F-CLI-004`, `NFR-SEC-001`, `NFR-UX-001` | 제안; 사용자 아이디어, 미승인 | §8.2의 단계·운영 부담·수용 후보. 기존 목록 재사용 후보이며 전용 화면·인증 유지·갱신 상세 설계·구현·기기 검증은 미착수. |
+| `Q-080` — [공유 모니터 표시·운영 정책](./decision-register.md#질문-id-이력) | `DS-026`, `D-101`, `D-020`, `D-052`, `F-LIST-005`, `NFR-SEC-001` | 열림; 해당 작업 선택 시 검토 | [세션 10 의제](./interviews/2026-11-27-session-10.md#q-080). 결정 후 표시·접근 통제·만료·끊김·동기화 검증을 DS-026에서 구체화. |
+
+| `DS-027` — [상태 표시와 실행 버튼 구분](#ds-027) | `D-104`, `DS-030`, `D-102`, `D-103`, `DS-004`, `DS-005`, `DS-017`, `D-035`, `D-036`, `D-100`, `D-101`, `F-REM-007`, `F-REM-008`, `NFR-UX-002`, `NFR-UX-003` | 선택 승인; 구현·실기기 수용 완료, 공유 웹 build 반영 확인 | [화면 제보 원문](./interviews/2026-11-27-session-10.md#상세-화면-사용성-제보). WorkDetail·WorkBadge·CSS 확인, §8.2 수용 후보. 선택 근거 D-102·실행 방식 D-103; 현재 진행·검증 근거는 DS-027 원문에서 관리. |
+| `DS-028` — [상세 동작의 우선순위와 관리 영역](#ds-028) | `DS-004`, `DS-017`, `DS-027`, `D-010`, `D-032`, `D-084`, `D-091`, `F-REM-004`, `F-REM-005`, `F-REM-009`, `NFR-UX-002` | 제안; 배치·우선순위 미승인 | [제보 원문](./interviews/2026-11-27-session-10.md#상세-화면-사용성-제보). WorkDetail의 controls·form-actions 및 기존 삭제 확인 흐름. 수정·동작/권한 회귀·기기 검증 미착수. |
+| `DS-029` — [문구 제안의 제외·정정 이력](#ds-029) | `DS-027`, `DS-004`, `DS-017` | 제외; 사용자 의도 오해로 제안 철회, DS-027로 정정 | [사용자 정정 원문](./interviews/2026-11-27-session-10.md#상태와-버튼의-디자인-구분으로-정정). ID 보존·재사용 금지. 문구 구현·검증 대상 없음; 시각적 구분의 후속 설계·검증은 DS-027. |
+
+| `D-102` — [DS-027 첫 작업 선택](./decision-register.md#확정된-사용자-결정) | `DS-027`, `D-103`, `D-100`, `D-101` | 확정; 작은 UI 개선 선택 | [원문](./interviews/2026-11-27-session-10.md#첫-작업-선택과-실행-방식). 실제 변경·검증·출시는 DS-027에서 추적. |
+| `D-103` — [규모별 실행 방식](./decision-register.md#확정된-사용자-결정) | `D-102`, `DS-027`, `DS-020`, `DS-021`, `DS-023`, `DS-024`, `DS-025`, `DS-026` | 확정; 작은 선택 작업은 서브에이전트, 큰 작업은 별도 AI-DLC | [분류와 전달](#87-규모별-실행-분류), [사용자 원문](./interviews/2026-11-27-session-10.md#첫-작업-선택과-실행-방식). 기능 자체가 아닌 작업 방식 결정. |
+
+| `D-104` — [DS-027 실기기 수용 승인](./decision-register.md#확정된-사용자-결정) | `DS-027`, `DS-030`, `D-102` | 확정; 사용자 화면 확인에 따른 수용 | [원문](./interviews/2026-11-27-session-10.md#실기기-수용-승인과-실행-환경-점검). 다른 Android OS 기능 검증으로 확대하지 않음. 사용 경로 증거는 운영 점검 §7. |
+| `DS-030` — [사용 릴리스와 개발·테스트 build 경로 분리](#ds-030) | `D-105`, `D-103`, `DS-015`, `DS-008`, `DS-027`, `D-070`, `D-077`, `F-OPS-005`, `NFR-REL-007`, `Q-081` | 구현·검증·승인 전환·사용 확인 완료; 잔여 운영 시험 별도 | [최종 인계](../aidlc/spaces/default/intents/261127-release-build-isolation/operation/observability-setup/roadmap-handoff.md), [사용자 수용](../aidlc/spaces/default/intents/261127-release-build-isolation/operation/observability-setup/user-acceptance.md), [운영 §7.3](./06-deployment-and-operations.md#73-ds-030-실제-전환-결과). 실제 경로·manifest·웹 해시 재대조. 재부팅·실제 실패 복구·부하는 미수행. |
+
+| `D-105` — [DS-030 다음 작업 선택](./decision-register.md#확정된-사용자-결정) | `DS-030`, `D-103`, `D-104` | 확정; 별도 AI-DLC의 승인 전환·인계 완료 | [선택 원문](./interviews/2026-11-27-session-10.md#ds-030-후속-작업-선택). 전달 프롬프트는 §8.9의 DS-030, 진행·검증·전환 결과는 DS-030의 최종 인계로 연결. |
+
+| `Q-081` — [전환·실패 복구를 포함한 허용 중단 시간](./decision-register.md#질문-id-이력) | `D-106`, `DS-030`, `DS-008`, `D-077`, `F-OPS-005`, `NFR-REL-007` | 해결; D-106의 자동 복구·시간 목표 선택 | [질문 원문·영향 범위](./interviews/2026-11-29-session-11.md#q-081)와 [선택 원문](./interviews/2026-11-29-session-11.md#자동-복구와-시간-목표-선택). 이 intent의 NFR4·NFR6 상세 기준과 전환·복구 리허설의 시간 판정에 연결한다. 격리 리허설·승인 전환은 DS-030 최종 인계로 확인했다. 실제 운영 실패 유도·재부팅 시험은 미수행이다. |
+
+| `D-106` — [DS-030 자동 복구와 시간 목표](./decision-register.md#확정된-사용자-결정) | `Q-081`, `DS-030`, `DS-008`, `D-077`, `F-OPS-005`, `NFR-REL-007` | 확정; 격리 리허설·승인 전환 완료 | [선택 원문](./interviews/2026-11-29-session-11.md#자동-복구와-시간-목표-선택), [운영 설계 연결](./06-deployment-and-operations.md#72-ds-030의-전환복구-운영-기준), [운영 기준 답변](../aidlc/spaces/default/intents/261127-release-build-isolation/construction/nfr-requirements/nfr-requirements-questions.md#q2-운영자-q-081-후속--자동-복구-범위와-5분의-시작점). 이 intent의 [복구 기준](../aidlc/spaces/default/intents/261127-release-build-isolation/construction/nfr-requirements/reliability-requirements.md#상세-기준) NFR4.2~NFR4.4와 [관측 기준](../aidlc/spaces/default/intents/261127-release-build-isolation/construction/nfr-requirements/observability-requirements.md#상세-기준) NFR6.1~NFR6.3에 연결했다. 현재 격리 자동 복구·시간 검증과 실제 성공 전환 근거는 DS-030의 최종 인계에 연결하며, 실제 운영 실패 복구·재부팅은 미수행이다. |
+
+| `Q-082` — [검토·진행 판단의 위임 범위](./decision-register.md#질문-id-이력) | `D-108`, `D-103`, `DS-016`, `DS-019` | 해결; 기술 판단·구현/검증 자율 수행, 승인 설정 미변경 | [세션 12 질문 원문](./interviews/2026-12-02-session-12.md#q-082). 제품 기능이 아닌 작업 방식 질문이며 해당 결정 전 사용자 승인 대리 기록·설정 변경 없음. |
+
+| `DS-031` — [서비스 제목의 홈 이동](#ds-031) | `DS-002`, `DS-005`, `D-079`, `F-CLI-001`, `PR-AC-064`, `NFR-UX-002`, `D-107` | 구현·홈 E2E 통과, 온보딩 E2E 준비 실패·미배포 | [세션 13 원문](./interviews/2026-12-03-session-13.md#사용자-제보). 구현 `src/web/App.tsx`·`src/web/styles.css`, 검증 `tests/u1/web-interactions.test.tsx`·`tests/u1/web.test.ts`·`tests/e2e/u1/core-flow.spec.ts`. 실패/재검증·한계는 §8.2 원본 상태 참조. |
+| `DS-032` — [브라우저·앱 로그인 유지와 복원](#ds-032) | `DS-003`, `F-ACC-001`, `F-ACC-002`, `D-024`, `D-052`, `NFR-SEC-002`, `Q-083`, `DS-026`, `DS-033`, `D-107`, `D-109`, `PR-AC-071`, `PR-AC-072`, `PR-AC-073`, `PR-AC-074`, `PR-AC-075` | 코드 구현·격리 검증 진행; 미배포 | [현행 상태](#ds-032), [서버](../src/server/auth.ts), [웹](../src/web/App.tsx), [native](../android/app/src/main/java/app/notifyme/client/NativeApi.kt), [시험 연결](./08-test-strategy.md#9-로그인-유지-자동화-검증-연결). 기존 schema를 유지하며 실제 Firebase·앱 SDK·실기기·운영 적용은 구분한다. |
+| `DS-033` — [Android 홈 화면 위젯](#ds-033) | `F-CLI-002`, `F-CLI-003`, `F-LIST-005`, `D-052`, `D-101`, `DS-032`, `Q-084`, `NFR-SEC-001`, `NFR-UX-003`, `D-107`, `D-110` | 선택 승인; 로그인 다음, 읽기·앱 이동 범위 확정 | [제보](./interviews/2026-12-03-session-13.md#사용자-제보). 현재 native widget 구현 없음. 표시·갱신·권한·로그아웃·실기기 수용은 §8.2 후보이며 설계·구현 미착수. |
+| `Q-083` — [로그인 유지 범위·기간·재인증](./decision-register.md#질문-id-이력) | `DS-032`, `DS-026`, `DS-033`, `F-ACC-002`, `D-024`, `NFR-SEC-002`, `D-109` | 해결; D-109 최대 30일 유지 | [세션 13 의제](./interviews/2026-12-03-session-13.md#q-083). 기존 유효 세션 복원과 더 긴 유지 정책을 분리해 수용·만료·회수 검증을 정함. |
+| `Q-084` — [위젯 표시 대상·조작·갱신](./decision-register.md#질문-id-이력) | `DS-033`, `DS-032`, `F-LIST-005`, `F-CLI-003`, `D-101`, `D-110` | 해결; D-110 내 미완료 조회·앱 이동 | [세션 13 의제](./interviews/2026-12-03-session-13.md#q-084). 내/가구 범위·읽기/쓰기·화면 노출·최신성·인증 실패 처리 기준 선정 전. |
+| `Q-085` — [전체 종료 수단 동시 실패의 보장 범위](./decision-register.md#질문-id-이력) | `DS-032`, `D-109`, `D-111`, `F-ACC-002`, `PR-AC-074`, `NFR-SEC-002` | 해결; D-111 위임에 따라 진행자가 A 선택 | [세션14 위임](./interviews/2026-12-04-session-14.md#추천안과-일반-진행의-판단-위임), [구체 설계](../aidlc/spaces/default/intents/261203-persistent-login/construction/nfr-design/security-design.md). 지속 종료 확인 때만 완료를 표시하며 전부 실패면 화면 차단·미완료·복구 안내. [UI 회귀](../tests/u1/persistent-login-web.test.tsx)와 [순수 native 회귀](../android/app/src/test/java/app/notifyme/client/NativeAuthLifecycleTest.kt)를 구현했다. 실제 SDK/기기 검증은 별도다. |
+| `D-111` — [추천안과 일반 단계 자율 판단 위임](./decision-register.md#확정된-사용자-결정) | `D-108`, `Q-085`, `DS-032`, `PR-AC-074` | 확정; 진행자 판단과 사용자 직접 승인을 구분 | [원문](./interviews/2026-12-04-session-14.md#추천안과-일반-진행의-판단-위임). Construction autonomous 설정과 Q-085 A 선택의 근거. 새 제품 범위·실제 운영 전환은 별도 판단. |
+| `ADR-041` — [개인 기기 로그인 복원과 인증 변경 조정](./decisions/ADR-041-persistent-login-coordination.md) | `D-109`, `D-111`, `DS-032`, `F-ACC-002`, `PR-AC-071`, `PR-AC-072`, `PR-AC-073`, `PR-AC-074`, `PR-AC-075` | Accepted; 구현 후보와 검증 연결 | [설계](../aidlc/spaces/default/intents/261203-persistent-login/construction/nfr-design/security-design.md), [웹 조정](../src/web/browser-auth-state.ts), [unit](../tests/u1/browser-auth-state.test.ts), [실 cookie E2E](../tests/e2e/u1/persistent-login.spec.ts). SETTLED 근거 회수와 UNSETTLED 차단을 구분한다. |
+
+| `D-107` — [홈·로그인·위젯 순차 진행](./decision-register.md#확정된-사용자-결정) | `DS-031`, `DS-032`, `DS-033`, `D-103`, `Q-083`, `Q-084` | 확정; 순서·착수 선택, 세부 정책 질문 유지 | [사용자 원문](./interviews/2026-12-03-session-13.md#세-작업의-순차-진행-선택). 각 DS의 구현·검증·출시를 따로 추적. |
+| `D-108` — [승인 범위의 기술 판단·진행 위임](./decision-register.md#확정된-사용자-결정) | `Q-082`, `D-103`, `D-107` | 확정; 자율 기술 수행, 미결정 정책은 사용자에게 확인 | [원문](./interviews/2026-12-03-session-13.md#세-작업의-순차-진행-선택). AI-DLC 설정 해제·실제 사용자 승인 대리 기록은 포함하지 않음. |
+
+| `D-109` — [개인 기기 로그인 최대 30일](./decision-register.md#확정된-사용자-결정) | `Q-083`, `DS-032`, `D-024`, `NFR-SEC-002` | 확정; 만료 전에도 로그아웃·회수 효력 유지 | [선택 원문](./interviews/2026-12-03-session-13.md#로그인-유지와-위젯-추천안-선택). 세션/복원 구현·단계별 검증은 DS-032에서 추적. |
+| `D-110` — [내 미완료 조회·앱 이동 위젯](./decision-register.md#확정된-사용자-결정) | `Q-084`, `DS-033`, `F-LIST-005`, `D-101` | 확정; 첫 위젯은 읽기·앱 진입, 직접 쓰기 제외 | [선택 원문](./interviews/2026-12-03-session-13.md#로그인-유지와-위젯-추천안-선택). native 구현·갱신/회수·실기기 검증은 DS-033에서 추적. |
+| `PR-AC-071` — [개인 브라우저 재진입 복원](./01-product-requirements.md#61-개인-기기-로그인-유지와-복원) | `F-ACC-001`, `F-ACC-002`, `F-CLI-004`, `D-109`, `DS-032` | 브라우저 후보 구현·자동화 검증 | [client](../src/web/client.ts), [SDK 준비](../src/web/persistent-auth-client.ts), [실 cookie/SDK fake E2E](../tests/e2e/u1/persistent-login.spec.ts). 실제 Firebase 저장 및 브라우저별 복구 절차는 별도다. |
+| `PR-AC-072` — [Android 재실행 복원](./01-product-requirements.md#61-개인-기기-로그인-유지와-복원) | `F-ACC-002`, `F-CLI-002`, `F-CLI-003`, `D-052`, `D-109`, `DS-032` | native 구현·순수 JVM/bridge fake 검증; SDK 앱/실기기 미확인 | [NativeApi](../android/app/src/main/java/app/notifyme/client/NativeApi.kt), [보호 저장](../android/app/src/main/java/app/notifyme/client/ProtectedState.kt), [JVM](../android/app/src/test/java/app/notifyme/client/NativeAuthLifecycleTest.kt), [bridge fake](../tests/u1/persistent-auth-client.test.ts). 로컬 SDK 부재를 보존한다. |
+| `PR-AC-073` — [일반 세션 절대 만료·기존 호환](./01-product-requirements.md#61-개인-기기-로그인-유지와-복원) | `F-ACC-002`, `D-109`, `NFR-SEC-002`, `NFR-TIME-001`, `DS-032` | 정확30일·기존12시간·절대 만료 회귀 통과 | [auth](../src/server/auth.ts), [임시 SQLite 경계](../tests/u1/auth-session.test.ts), [HTTP](../tests/u1/http.test.ts). 실제 발급 차이·만료±1ms·endedAt·신원 대조·자동 조회 비갱신을 검증한다. |
+| `PR-AC-074` — [로그아웃·회수 우선](./01-product-requirements.md#61-개인-기기-로그인-유지와-복원) | `F-ACC-002`, `D-109`, `NFR-SEC-001`, `DS-032`, `DS-003` | 종료 우선/실패 조합 구현·회귀; 기기 실측 별도 | [UI](../src/web/App.tsx), [종료/변경 조정](../src/web/browser-auth-state.ts), [UI 시험](../tests/u1/persistent-login-web.test.tsx), [native lifecycle](../android/app/src/main/java/app/notifyme/client/NativeAuthLifecycle.kt), [JVM](../android/app/src/test/java/app/notifyme/client/NativeAuthLifecycleTest.kt). 지속 종료·서버 미확인·전체 실패를 구분한다. |
+| `PR-AC-075` — [복원 실패·응답 경합·기존 흐름 보존](./01-product-requirements.md#61-개인-기기-로그인-유지와-복원) | `F-ACC-002`, `D-024`, `D-099`, `D-109`, `PR-AC-028`, `PR-AC-058`, `DS-032` | 복원 오류·세대·가입 UI 회귀 구현 | [조정자](../src/web/auth-coordinator.ts), [15초/세대 시험](../tests/u1/auth-coordinator.test.ts), [기존 UI](../tests/u1/web-interactions.test.tsx), [최초 설정](../tests/u1/mobile-admin-onboarding-web.test.tsx), [두 탭](../tests/e2e/u1/persistent-login.spec.ts). 초기화 경합·늦은 응답·입력 대기 폐기도 확인한다. |
+
+## 8. 지속 개선 로드맵과 제품 백로그
+
+- 기준일: 2026-11-27, Asia/Seoul. 이 절이 지속 개선 아이디어·분할·추천 순서·진행 상태의 유일한 원본이다. 별도 roadmap 파일이나 새 AI-DLC intent는 만들지 않았다.
+- 출처: [세션 10](./interviews/2026-11-27-session-10.md). 사용자 아이디어와 진행자 제안을 구분한다. 등록은 기록 승인일 뿐 기능 정책·범위·우선순위 승인이나 구현 지시가 아니다.
+- 기존 요구·결정과 질문은 원래 ID를 유지한다. 신규 항목은 기존 `DS` 형식의 검토·후속 작업으로 등록하며 `F`·`PR-AC`나 AI-originated 요구사항 `AFR`로 자동 승격하지 않는다.
+
+### 8.1 확인한 제품과 최근 완료 작업
+
+아래는 로드맵 작성 시점의 기록 대조다. 이후 실제 사용 서비스와 build 공유가 확인됐으므로 현재 배치·반영 상태는 [운영 점검 §7](./06-deployment-and-operations.md#7-사용-서비스와-테스트의-실제-분리-상태)과 DS-027·DS-030의 후속 기록을 우선한다.
+
+| 영역 | 저장소·기록에서 확인한 상태 | 근거와 한계 |
+|---|---|---|
+| 제품 기반 | React 공유 모바일 웹, Capacitor Android/Kotlin, NestJS·Prisma·SQLite, Pi 운영 구성이 있다. Google/Firebase 로그인·초대·가구 권한·설정, Reminder·회차·반복·완료 검증·이력·보관, Android 알림 adapter, 백업·복구 구현이 있다. | `src/web/`, `src/server/`, `android/`, `prisma/`, `deploy/u5/`. 구현 존재가 실기기·운영 검증 완료를 뜻하지 않는다. 브라우저 백그라운드 알림·geofence는 지원 범위 밖(`D-052`). |
+| 기존 MVP 작업 | `261115-notify-me-implementation`은 11월 23일 workflow 완료. 웹 자동화와 Android JVM·SDK 빌드 근거가 있다. | [빌드·테스트 결과](../aidlc/spaces/default/intents/261115-notify-me-implementation/construction/build-and-test/test-results.md). 당시 웹 214개·Chromium 4개, JVM 재실행 16개 통과. 단계 승인과 별개로 실제 OS 알림·FCM, 일부 U2/U4/U5 후속, 백업 장기 보존·중단 검증은 남아 있다. |
+| 성능 | Pi 5 ARM64의 합성 읽기 시험 2,160건 성공, 관측 최고 p95 86.28ms. | [시험 결과](../aidlc/spaces/default/intents/261115-notify-me-implementation/operation/performance-validation/test-results.md), [NFR 표](../aidlc/spaces/default/intents/261115-notify-me-implementation/operation/performance-validation/nfr-validation-matrix.md). 공식 부하·RSS·쓰기량 목표는 Unverified. 운영 전체 성능 합격으로 해석하지 않는다(`DS-014`). |
+| 최신 온보딩 | `261125-mobile-admin-onboarding`은 11월 27일 KST 기준 workflow 완료. 첫 인증 계정 후보·확인·취소·10분 만료·원자적 가구/Admin 생성, 장애·복원 시 재등록 차단 구현. `D-074` 이력과 `Q-048`을 보존하고 `D-099`, `ADR-039`, `ADR-040`에 연결됐다. | `src/server/admin-onboarding.ts`, `src/server/operations/setup-authority.ts`, `src/web/App.tsx`, [온보딩 설계](./designs/account-and-household-onboarding.md#모바일-최초-관리자-등록). |
+| 최신 자동 검증 | 온보딩 변경 후보에서 Vitest 244개·Chromium 5개, typecheck·build 통과 기록. | [검증 결과](../aidlc/spaces/default/intents/261125-mobile-admin-onboarding/construction/build-and-test/test-results.md). 이전 214개와 합산하지 않는다. 이번 로드맵 작업에서 재실행한 결과가 아니다. |
+| 사용자 수용 검증 | Android Chrome에서 Google 로그인 → 최초 설정 확인 → 저장 → 목록 재조회 통과. 기록상 Wi-Fi 끔·모바일 데이터·Tailscale 조건은 운영자 확인에 따른다. | [실기기 결과](../aidlc/spaces/default/intents/261125-mobile-admin-onboarding/operation/deployment-execution/smoke-test-results.md). 격리 테스트 SQLite에서 가구·Admin·Reminder 각 1건, 후보 0, SEALED 대조. |
+| 출시 상태 | 가족용 Pi·Firebase·Tailscale 사용은 사용자 설명과 부합한다. 최신 온보딩은 격리 설치 수용 검증 완료이며 기존 운영 서비스 전환은 기록상 미수행이다. | [배포 기록](../aidlc/spaces/default/intents/261125-mobile-admin-onboarding/operation/deployment-execution/deployment-log.md), [상태 확인](../aidlc/spaces/default/intents/261125-mobile-admin-onboarding/operation/deployment-execution/health-check-report.md). 현재 운영 프로세스의 버전은 이 세션에서 원격 확인하지 않았다. 공개 최초 관리자 보호는 `Q-072` 열림. |
+| 카드·테마 현황 | 목록은 이미 `.panel` 카드형이다. 제목·일정/장소·상태·설명은 보이지만 요청자·담당자 표시와 카드 내 처리 버튼은 현재 목록 코드에 없다. 색·폰트는 CSS에 고정되어 있고 설정 catalog에 테마 항목은 없다. | `src/web/App.tsx`의 `ReminderList`, `src/web/styles.css`, `src/server/settings.ts`. 기존 [화면 설계 §4.3](./designs/task-history-and-archive-screens.md#43-섹션카드-정보)와 구현의 차이를 개선 후보로 연결했다. |
+
+작업 트리에는 이번 세션 전부터 온보딩 코드·문서 및 AI-DLC 기록의 수정·미추적 파일이 다수 있었다. 이를 보존한다. 변경 후보 PR #46·커밋 `1200710` 표기는 배포 기록의 provenance이며 현재 로컬 HEAD나 운영 버전과 같다고 가정하지 않는다. 과거 intent의 백로그는 당시 범위 기록으로 유지하고 지속 개선 항목을 복제하지 않는다.
+
+### 8.2 초기 개선 백로그
+
+규모는 상대 추정 `작음 / 중간 / 큼`이며 일정 약속이 아니다. 별도 승인·진행·제외·대체 상태를 표시한 항목을 제외하면 아래 항목은 **제안·사용자 승인 대기 / 구현 미착수 / 검증 미착수 / 출시 미정**이다. 완료 조건은 검토·개발을 선택할 때 확정할 후보 기준이다.
+
+#### DS-015
+
+**기존 운영 기준선과 출시·검증 잔여 대조 — 진행자 제안, 작음~중간.** 배경은 §8.1의 격리 검증과 운영 전환 차이, 오래된 추적 상태다. 사용자 가치는 실제 사용 버전을 알고 회귀·출시 판단을 신뢰하는 것이다. 기존 `DS-001`, `DS-003`, `DS-008`, `DS-014`의 정합화 후속이며 별도 운영 정책을 만들지 않는다. 다음 행동은 개발 세션 시작 시 HEAD·미커밋 변경·배포 버전·기존 테스트 기록을 대조하는 것. 산출물은 이 문서의 기존 추적 행과 운영 가이드에 근거 링크를 보완하는 것이다. 이번 링크 검사에서 확인한 기존 로컬 링크·anchor 문제도 범위를 나눠 정리한다. 완료 기준은 기능별 구현/합성 검증/기기 검증/출시를 구분하고 잔여 검증을 기존 DS로 연결하는 것. 운영 전환이나 DB 초기화는 이 항목 등록으로 승인되지 않는다. 운영 부담은 문서 대조 위주이며 실제 배포를 선택하면 별도 복구 절차가 필요하다.
+
+2026-12-02 개발 준비 중 임시 산출물의 [읽기 전용 정리 사전 점검](./06-deployment-and-operations.md#74-임시-산출물-정리-사전-점검)을 수행했다. 1차 후보는 종료된 검증 작업의 의존물·전용 npm 캐시·브라우저 설치 약 1.23GiB이며, source·검증 근거·사용/복구 릴리스는 보존한다. 이후 사용자가 2순위까지 승인해 작업 전용 산출물과 npm 다운로드 캐시를 정리했고 약 4.24GiB를 확보했다. [실측·보존 확인](./06-deployment-and-operations.md#75-승인된-캐시-정리-결과)에 따라 현재 여유는 약 6.00GiB이며 다음 build 예산은 실제 입력으로 다시 계산한다.
+
+#### DS-016
+
+**카드에서 요청자·담당자 파악 — 사용자 카드화·가족 화면 방향을 작은 변경으로 구체화한 진행자 제안, 작음.** 기존 카드형 외형을 기반으로 누가 부탁했고 누가 할 일인지 표시해 상세 진입을 줄인다. 범위 후보는 기존 세 활성 보기의 카드 관계 정보와 긴 이름·복수 담당·무담당·로딩/실패 표시다. 디자인·수용 기준의 상세 원본은 기존 화면 설계 §4.3을 보완한다. 후보 구현은 `src/web/App.tsx`, `src/web/styles.css`, locale resource, 기존 members 조회와 `src/web/client.ts`의 requesterId·assigneeIds 재사용이다. 목록마다 개별 요청을 추가하지 않는 조회 구조를 검토한다. 우선 가치와 검증 대상은 `D-100`·`D-101`로 확인했다. Android 앱에서 업무 관계를 빠르게 파악하고 웹에서도 같은 정보를 조회하는 방향이며, 상세 범위·착수 승인은 아직 없다. 다음 행동·검증 후보는 §8.5. 새 데이터 모델·이름 공개 범위·권한 변경은 포함하지 않는다. 새 외부 서비스·상시 운영 작업 없이 가능할 것으로 추정한다.
+
+#### DS-017
+
+**메인 컬러·아이콘·타이포그래피·UI 기준 — 사용자 방향, 중간.** 화면마다 표현이 흔들리지 않게 한다. 첫 작은 출시 후보는 기존 색·간격·글자·focus를 의미별 CSS token으로 묶고 대표 카드·버튼에 적용하는 것. 후속으로 메인 컬러·상태 아이콘·타입 크기 기준을 대표 화면에서 비교해 선택하고 다른 화면으로 확장한다. 색·글꼴·아이콘 라이브러리는 미결정이며 외부 폰트나 유료 라이브러리를 전제하지 않는다. 기존 `DS-002`, `DS-005`, `DS-014`와 접근성 요구에 연결한다. 다음 행동은 `styles.css`, `work-form.tsx`의 WorkBadge, App·Settings의 표현 중복을 조사하고 작은 시각 초안을 제시하는 것이다. 후보 완료 기준은 ko/en 긴 문구, 터치·키보드 focus, 색상 외 상태 구분, 좁은 화면 넘침 확인이다. 운영 부담은 정적 자산과 회귀 검증이며 DIY·테마 엔진은 후속이다.
+
+이번 상세 화면 제보의 핵심인 상태와 버튼의 시각적 구분은 [DS-027](#ds-027)에서 추적한다. 배치 개선 [DS-028](#ds-028)은 진행자의 별도 제안으로 유지하며, 문구 문제로 해석했던 [DS-029](#ds-029)는 제외·정정 이력이다. 전반적 스타일 기준을 먼저 확정하지 않아도 선택 가능한 작은 후속이다.
+
+#### DS-018
+
+**카드에서 안전하게 처리 — 사용자 가족 업무 처리 방향, 중간.** 상세를 거치지 않고 기존 허용 동작을 실행하도록 검토한다. 첫 출시 후보는 단일 완료/완료 요청 진입, 후속은 검증자 처리·건너뛰기 등 별도 사용성 검증을 거친 확장이다. `allowedActions`와 기존 action API, revision·멱등성·재조회 흐름을 재사용한다(`src/web/work-pages.tsx`, `src/server/occurrence-actions.ts`, `tests/u3/`). `D-013`, `D-091`, `D-094`~`D-096`을 유지하고 검증 대기를 완료로 표시하지 않는다. 다음 행동은 서버 허용 동작과 카드 노출 조건을 대조하는 것. 후보 완료 기준은 일반/검증 필요/권한 없음, 중복 탭·오프라인 실패·다른 가족의 동시 변경 후 올바른 상태 복구다. API 정책 변경이 필요하면 범위를 다시 결정한다. 새 인프라는 없지만 쓰기 action 회귀 부담은 DS-016보다 크다.
+
+#### DS-019
+
+**모바일에서 가족 업무 전체 파악 — 사용자 방향, 중간.** 기존 가구 전체 보기에서 누구의 어떤 일이 남았는지 쉽게 읽게 한다. 첫 변경 후보는 DS-016 적용 후 보기 전환과 정보 밀도를 Android 앱의 사용자 관찰로 개선하는 것. 업무 파악이 우선이므로 카드 내 처리(DS-018)를 선행조건으로 삼지 않는다. 후속 후보는 담당자별 요약/필터이며 기존 `D-072`, `D-076`, `D-078`의 기본 보기·섹션·정렬을 바꾸려면 별도 결정한다. 칸반 새 상태와는 분리한다. 후보 위치는 `ReminderList`, `src/server/work-queries.ts`, 기존 화면 설계. 다음 행동은 `D-100`·`D-101`을 기준으로 가족 사용 사례와 Android 화면의 정보 우선순위를 구체화하는 것. 큰 화면 웹 활용은 DS-026으로 연결한다. 후보 완료 기준은 두 가족 계정의 배정·무담당·완료 반영 확인과 기존 세 보기 회귀다. 집계·조회 확장이 생기면 Pi 부하와 페이지 정합성을 검토한다.
+
+#### DS-020
+
+**테마 변경 — 사용자 방향, 중간.** 읽기 편하고 선호에 맞는 화면을 선택하게 한다. DS-017 뒤에 제한된 프리셋 전환을 첫 출시 후보로 둔다. 밝게/어둡게/시스템 따르기 여부, 가구 기본값과 개인 우선순위, 저장·동기화 범위는 `Q-079`에서 결정한다. 현재 `F-SET-003`이 테마 요구사항까지 승인한 것은 아니다. D-019 설정 소유 원칙에 맞춰 기존 설정 전문 설계와 catalog·Settings·UserSettings 저장 모델을 검토한다. 다음 행동은 프리셋 및 scope 비교. 후보 완료 기준은 화면 간 적용·재로그인 복원·필요 시 기기 간 동기화·잘못된 값 fallback·접근성 확인이다. 저장 모델 추가 시 migration과 복구 검토가 필요하다.
+
+#### DS-021
+
+**사용자별 테마 DIY — 사용자 방향, 큼.** 가족 개개인의 표현과 읽기 선호를 지원한다. DS-020 뒤에 강조색 등 제한된 token 하나의 편집·미리보기·초기화를 첫 후보로 두고, 글자·배경 등의 확대와 공유/가져오기는 각각 후속 검토한다. 자유 CSS·외부 자산·테마 공유는 승인되지 않았다. `Q-079`에서 편집 경계·USER 소유·동기화·기본 복원·대비 보정을 결정한다. 다음 행동은 안전한 입력 범위와 접근성 충돌 검토다. 후보 완료 기준은 잘못된 값 거부·초기화·다른 사용자의 화면 비영향·읽을 수 없는 조합 처리다. 조합별 회귀와 저장 형식 유지 부담이 프리셋보다 크다.
+
+#### DS-022
+
+**‘액션아이템’과 Reminder의 관계 검토 — 사용자 표현에서 도출한 검토 작업, 작음(검토), 구현 규모 미정.** 현재 도메인은 Reminder·Occurrence·Trigger·Completion을 구분한다. 화면 용어만 바꿀지, 알림 없는 업무를 포괄하는 상위 개념이 필요한지, 현재 용어를 유지할지는 `Q-075` 열림이다. `D-035`·`D-036`, 마스터 §8~§9와 칸반 의존성을 확인한다. 다음 행동·완료 산출물은 같은 사용자 사례를 기존 모델과 새 표현으로 비교해 유지/표시 문구 변경/도메인 확장 대안을 결정 가능하게 만드는 것. 현재 rename·API·DB 변경은 없다. 결론이 단순 UI 보강을 막는 선행조건은 아니다. 용어 변경을 고르면 ko/en 문구·문서·기존 데이터 호환을 검증한다.
+
+#### DS-023
+
+**가족 칸반 업무 흐름 — 사용자 방향, 큼.** 가족 업무의 흐름을 한눈에 보고 협업할 수 있게 한다. 첫 후보는 기존 상태를 읽기 전용 보드로 표현하는 검토·실험이고, 독립적으로 유용하다고 판단하면 작은 출시로 선택할 수 있다. 상태 이동은 후속, 사용자 정의 열/상태는 다시 후속이며 `D-035`의 기존 상태 고정 결정 재검토가 필요하다. `Q-076`에서 카드 단위(Reminder/Occurrence), 열과 현재 상태의 매핑, 검증 대기·반복 회차·기한 초과·보관의 관계를 결정한다. 다음 행동은 DS-022와 현재 상태 모델을 비교하고 모바일 세로 대안·스크롤·터치 조작을 검토하는 것이다. 완료 후보는 목록과 보드의 같은 회차·완료 이력 일치, 권한·반복 회귀, 드래그 외 대체 조작이다. 상태 변경은 migration·동기화·기기 알림까지 영향이 있어 운영 부담이 크다.
+
+#### DS-024
+
+**AI Agent가 참여자로 동작 — 사용자 방향, 큼.** 가족의 기록·정리·상기를 도울 수 있으나 첫 사용 사례는 미결정이다. 첫 작은 후보는 승인된 데이터 범위의 읽기 요약 또는 제안 초안이며, 사람 확인 후 제한된 쓰기와 자율 실행은 각각 후속 검토다. 이 단계화 역시 미승인이다. AI를 일반 MEMBER로 등록하면 D-010의 광범위한 변경 권한을 상속할 수 있으므로 기존 사람 역할을 그대로 적용하지 않는다. `Q-077`에서 신원·최소 권한·건별/일괄 승인·감사 행위자·취소·차단·외부 모델 데이터 제공·보존·비용을 결정한다. 다음 행동은 단일 가족 사용 사례와 권한표 초안이다. 구현 위치는 인증·가구 권한·업무 application 경계에서 선정하며 아직 없다. 후보 완료 기준은 무승인 변경·가구 밖 접근 거부, 제안 데이터의 명령 오인 방지, 중복 실행·장애·비용 한도 확인이다. 별도 provider·유료 서비스·실데이터 외부 전송은 승인되지 않았다. Pi 자원·외부 API 운영 부담을 비교한다.
+
+#### DS-025
+
+**해결 시 포인트를 받는 게임모드 — 사용자 방향, 큼.** 가족의 참여 동기를 높일 수 있으나 경쟁/공동 목표 중 무엇이 유용한지 미결정이다. 첫 후보는 opt-in·현금성 보상 없는 단순 점수 표시이며 이 역시 정책 제안이다. 규칙 편집·목표·배지·랭킹은 후속 검토한다. `Q-078`에서 완료 확정 시점, 복수 담당 공동 완료(D-013)의 귀속, 검증 거절·완료 취소·반복·중복 요청·삭제·탈퇴 시 점수 처리와 공개 범위를 결정한다. 다음 행동은 정상/취소/재완료/중복 검증 사례를 표로 비교하고 점수 이력 필요성을 검토하는 것. 후보 완료 기준은 합의한 규칙의 재현, 중복 지급 방지와 수정 이력, 비활성화 시 기존 업무 비영향이다. 포인트 원장·복구·정합성 관리가 필요할 수 있어 단순 화면 기능으로 추정하지 않는다.
+
+#### DS-026
+
+**RPi4 연결 보조 모니터의 가족 업무 상시 보기 — 사용자 추가 아이디어, 규모 미정(기존 웹 확인은 작음, 전용 화면·상시 운영은 중간 이상).** 배경은 Android 앱을 주로 쓰면서 집 안 보조 모니터에서도 누가 무엇을 해야 하는지 함께 보고 싶다는 것이다. 가치는 앱을 열지 않고 가족 업무를 눈에 띄게 확인하는 데 있다. `D-101`과 기존 반응형 웹·가구 전체 보기(`D-052`, `F-CLI-001`, `F-CLI-004`, `F-LIST-005`)에 연결한다. DS-016·DS-019의 관계 정보·가독성을 재사용하고, DS-023 칸반은 필수 의존성이 아니다.
+
+작은 단계 후보는 기존 웹 가구 전체 보기의 큰 화면 가독성 확인 → 필요할 때 별도 큰 화면 조회 표현 → 상시 갱신·재로그인·연결 복구·기기 시작 절차의 순서다. 각 단계는 독립적으로 선택·검증한다. 현재 서버 배치 변경·새 하드웨어 구매·키오스크 운영·자동 로그인·공개/무인증 접근은 승인되지 않았다. 모니터 해상도·설치 장소·입력 장치·사용 브라우저도 미확인이다.
+
+열린 질문은 `Q-080`에서 관리한다. 다음 행동은 이 후보를 선택할 때 기존 웹으로 실제 모니터에서 읽을 수 있는지 확인하고 표시 범위·열람 대상·인증 주체·조회/조작 여부를 정하는 것이다. 후보 수용·검증 기준은 Android에서 바꾼 업무가 합의한 갱신 방식에 따라 웹에 일치하게 표시되고, 오래된 정보·연결 끊김·인증 만료를 구별하며, 긴 제목·복수 담당·빈 목록을 큰 화면에서도 읽을 수 있는 것이다. 공유 공간 표시 정보와 업무 권한을 별도로 검토한다. 후보 구현은 기존 `ReminderList`·공유 CSS·조회 API이며 전용 화면·자동 갱신 구현과 검증은 미착수다. 운영 가이드는 연결·로그인·화면 복구·업데이트 절차를 실제 선택 범위에 맞춰 추가한다. 상시 디스플레이의 세션 관리·연결 복구·화면 전원과 Pi 자원 부담은 아직 평가 전이다.
+
+#### DS-027
+
+**상태 표시와 실행 버튼을 구분 — 사용자 화면 제보를 개발 후보로 정제, 작음.** 배경·가치는 상태를 읽는 요소와 누르면 변경되는 요소를 구별해 가족이 업무를 이해하고 조작할 수 있게 하는 것이다. [세션 10 제보](./interviews/2026-11-27-session-10.md#상세-화면-사용성-제보)의 모바일 브라우저 캡처에서 `활성`·`미완료` 상태와 `완료` 버튼이 테두리·배경·모양 면에서 유사하다. 코드는 WorkBadge가 span, controls가 button이어서 원인은 역할의 시각 표현에 있다. 스크린샷만으로 탭·보조기술 동작이나 Android 앱의 동일 증상을 관찰했다고 판정하지 않는다.
+
+사용자가 확인한 핵심 문제는 상태와 버튼이 거의 같은 색상·모양으로 보인다는 것이다. 첫 작은 범위 후보는 상태를 비조작 정보용 아이콘·배지로, 실행 동작은 누를 수 있는 버튼으로 명확히 구분하는 시각 디자인 개선이다. 모양·크기·여백·테두리·배경·배치를 함께 비교하고 색상 차이에만 의존하지 않는다. 상태에는 의미를 읽을 수 있는 텍스트를 유지하고, 버튼에는 터치 영역과 조작 피드백을 제공한다. 모든 버튼을 채운 색으로 통일하거나 특정 아이콘·색상·모서리 모양을 고정한 것은 아니다. `활성`은 Reminder 수명주기, `미완료`는 Occurrence 진행 상태라는 두 축을 유지한다(`D-035`, `D-036`). `활성`을 알림 정상 작동 보장으로 설명하지 않는다. 기존 ‘활성’·‘미완료’ 문구를 유지해도 시각적으로 역할을 구별할 수 있어야 한다. 설명·문구 추가는 필요할 때 보조로 검토하며, 문구 변경 자체가 이 제보의 목표는 아니다. 공유 WorkBadge를 바꾸면 목록·이력·보관함·회차 목록에 미치는 영향도 확인하되, 첫 범위를 상세 전용 스타일로 제한하는 대안도 비교한다.
+
+후보 수용 기준: (1) 상태에는 실행 버튼 역할·클릭 핸들러·불필요한 Tab 정지점을 부여하지 않고 글자와 형태로 상태임을 알린다. 동적으로 바뀐다는 이유만으로 모든 badge에 live status role을 부여하지 않는다. (2) 가능한 실행은 버튼/링크로 조작 가능하고 focus·눌림·처리 중·사용 불가를 구분한다. (3) 흑백 또는 색상 구분 없이도 상태·버튼을 구별하고, 긴 한국어/영어와 좁은 화면에서 겹치거나 넘치지 않는다. (4) 기존 ACTIVE/ARCHIVED와 회차 PENDING/VERIFICATION_PENDING/COMPLETED의 의미·서버 허용 동작은 유지한다. (5) 사용자가 누르기 전에 어떤 요소가 현재 상태이고 어떤 요소가 실행인지 설명할 수 있는지 실제 기기에서 확인한다. 숫자 성공률 기준은 아직 정하지 않는다.
+
+후보 위치: `src/web/work-form.tsx`의 WorkBadge, `src/web/work-pages.tsx`의 WorkDetail, `src/web/styles.css`, 관련 locale resource와 `tests/u3/web-interactions.test.tsx`. 다음 행동은 같은 상세 화면·같은 문구로 상태 아이콘/배지와 버튼의 디자인을 구분한 시각 초안을 만들고 적용 범위를 선택하는 것이다. 기존 `DS-017`의 전반적 UI 기준 중 구체 제보에 해당하는 작은 작업이며 전체 테마 정립을 기다릴 필요가 없다. API·스키마·새 라이브러리 없이 가능할 것으로 추정하며 운영 부담은 낮다.
+
+현재 상태: 사용자 선택 승인(`D-102`), 서브에이전트 `status_button_design` 구현 완료(`D-103`), 관련 자동 검증 통과·전체 실행의 대기 실패는 아래에 별도 기록. 승인 근거는 [선택 원문](./interviews/2026-11-27-session-10.md#첫-작업-선택과-실행-방식)이다. 이후 사용자가 자신의 실기기 화면에서 변경을 확인하고 수용 승인했다(`D-104`). 사용 웹 경로의 DS-027 반영도 실제 응답 해시로 확인했다. 정식 릴리스 전환은 실행하지 않았으며, 아래 후속 운영 점검의 공유 build 영향과 구분한다. 이번 변경은 미커밋 작업 트리에 있으며 기존 타 세션 변경을 보존했다. 현재 환경의 분리 경계와 보고 정정은 [운영 점검 §7](./06-deployment-and-operations.md#7-사용-서비스와-테스트의-실제-분리-상태), 후속은 [DS-030](#ds-030)에 연결한다.
+
+구현 결과: 공유 WorkBadge는 장식 SVG 아이콘과 기존 상태 텍스트를 가진 작은 평면 pill로 변경했다. 상세 화면의 실제 버튼과 수정 링크는 테두리·하단 그림자·눌림/hover·focus 표현으로 구별한다. 상태에는 클릭/Tab/버튼 role을 추가하지 않았다. 문구·버튼 순서·allowedActions·API·데이터 모델·권한은 유지했다. 기존 온보딩 `.setup-account` CSS 등 선행 변경도 유지했다. 구체 화면 규칙의 원본은 [화면 설계 §3.1](./designs/task-history-and-archive-screens.md#31-상태-배지와-실행-컨트롤의-시각적-구분)에 두었다.
+
+변경·검증 위치: [WorkBadge](../src/web/work-form.tsx), [WorkDetail](../src/web/work-pages.tsx), [공유 CSS](../src/web/styles.css), [UI 접근성 테스트](../tests/u3/web-interactions.test.tsx), [한국어·영어 Chromium 회귀](../tests/e2e/u3/reminder-workflows.spec.ts). 진행자가 실제 diff와 한국어/영어 320 CSS px 스크린샷을 확인했다. 브라우저 검증에는 320/850px 상세 표시, 목록·이력·보관함의 공통 badge·가로 넘침, 비조작 상태·키보드 focus·44px 이상 버튼·수정/완료/보관/삭제 흐름이 포함된다. 이는 Android 앱의 실제 WebView/OS 검증을 대체하지 않는다.
+
+| 실행 근거 | 결과·한계 |
+|---|---|
+| TypeScript 검사·앱 빌드 | 통과. 빌드에 기존 React Router의 use client 관련 경고가 있었으나 종료 코드 0. |
+| 관련 UI·SQLite API 회귀 | 4개 파일 31개 통과. 전체 집계와 중복 합산하지 않는다. |
+| 전체 Vitest coverage | 35개 파일 중 34개 파일 통과, 245개 중 244개 통과·1개 실패. 라인 86.89%(3,136/3,609). 변경하지 않은 U5 실제 Caddy 시작 후 health 응답에서 2초 대기 중 기대 404 대신 응답 없음. 전체 suite 통과로 표기하지 않는다. |
+| U5 실패 사례 단독 확인 | 같은 health 사례 1개 통과(1.23초). 최초 실패를 기존 실패나 확정된 부하 원인으로 단정하지 않는다. |
+| 최종 U3 Chromium 단독 실행 | 한국어·영어 2개 통과(49.8초). 앞선 병행 실행에서는 영문 삭제 뒤 제목 미표시 대기 1회 시간 초과가 있었고 당시 화면에는 빈 보관함이 관찰됐다. 단독 재확인 결과와 구분해 기록한다. |
+| 테스트 데이터·환경 | 합성 인증·임시 SQLite·로컬 테스트 서버를 사용. 테스트는 별도 프로세스·DB·합성 계정을 사용했으나, 그 전에 실행한 build는 사용 서비스와 공유한 dist를 교체했다. 사용 화면 영향이 없었다고 해석하지 않는다. |
+| 실기기 화면 수용·사용 웹 반영 | 사용자 화면 확인 및 수용 승인 D-104. 사용 웹 응답과 dist 파일의 해시 일치·DS-027 포함을 확인. 별도 릴리스 전환 대신 공유 build가 반영된 상태다. 앱/브라우저·포트·빌드 ID는 사용자 답변에 미기록. |
+
+재현 명령(당시 실행 이력이며 현재 checkout에서 그대로 재실행하지 않는다. 사용 dist와 분리된 작업 복사본에서만 build/E2E를 재현한다):
+
+```bash
+npm run typecheck
+npm run build
+VITEST_MAX_WORKERS=2 npm exec -- vitest run tests/u3/web-interactions.test.tsx tests/u3/http.test.ts tests/u1/web.test.ts tests/u1/web-interactions.test.tsx
+VITEST_MAX_WORKERS=2 npm run test:coverage
+VITEST_MAX_WORKERS=1 npm exec -- vitest run tests/u5/runtime.test.ts -t 'keeps the real Caddy'
+DS027_PREVIEW_DIR=/tmp/ds027-preview FONTCONFIG_FILE="$PWD/.local/fontconfig-u1.conf" LD_LIBRARY_PATH="$PWD/.local/chromium-deps/usr/lib/aarch64-linux-gnu" PLAYWRIGHT_BROWSERS_PATH="$PWD/.local/playwright" npm exec -- playwright test tests/e2e/u3/reminder-workflows.spec.ts
+```
+
+스크린샷은 선택 환경 변수 `DS027_PREVIEW_DIR`를 지정한 E2E에서만 생성한다. 이번 임시 결과는 `/tmp/ds027-preview/`의 ko-KR/en-US 상세 320/850 및 list/history/archive 이미지이며, 영구 보관/출시 증거로 취급하지 않는다.
+
+배포 후 사용자 확인 절차: 적용 버전을 기록한 뒤 Android 앱에서 상세를 열어 `활성`·`미완료`가 상태 배지이고 `완료`·`전체 회차`·`수정`·`보관`이 실행 버튼임을 누르기 전에 구별한다. 완료·검증 대기·보관 상태의 의미를 확인하고 목록·이력·보관함을 순회한다. 웹에서도 같은 구별과 긴 문구·줄바꿈을 확인한다. 자동 테스트와 별개로 사용자에게 역할 구분이 개선됐는지 확인한다. 오류가 있으면 이전 UI 번들/배포 버전으로 되돌리는 기존 업데이트 절차를 따른다. 이 UI 변경 자체에는 DB migration·초기화가 필요하지 않다.
+
+#### DS-028
+
+**상세 화면의 주요 동작과 조회·관리 동작 분리 — 사용자 제보에서 도출한 진행자 제안, 작음~중간.** 사진에서는 완료, 전체 회차, 수정, 보관, 영구 삭제, 이력이 비슷한 무게로 배치되고 이력이 다음 줄로 밀린다. 사용자가 가장 자주 하는 행동을 찾기 어렵고 영구 삭제도 일상 동작과 비슷하게 보이는 점이 개선 가설이다. 실제 오삭제 발생이나 버튼 미동작을 확인한 것은 아니다.
+
+작은 범위 후보는 현재 회차에서 할 수 있는 완료/완료 요청/검증 동작을 우선 영역에, 회차·이력 조회와 수정·보관·삭제를 목적별 보조 영역에 두는 것이다. 영구 삭제의 시각적 구획이나 추가 메뉴는 비교할 대안이며 배치·메뉴 사용은 아직 확정하지 않았다. 기존 기능을 제거하거나 숨겨 접근 불가능하게 만들지 않는다. DS-027 뒤 또는 독립적으로 선택할 수 있으며 카드에 action을 추가하는 DS-018과 별개다.
+
+후보 수용 기준: 서버 `allowedActions`에 있는 동작만 노출하고, 검증이 필요한 회차에서 즉시 완료되는 것처럼 안내하지 않는다(`D-091`, `D-094`~`D-096`). 완료/완료 요청/승인/거절/철회와 보관/복원은 기존 의미를 유지한다. 버튼 중복 탭·요청 실패·동시 변경 뒤 재조회, 키보드 순서·터치 target·좁은 화면 줄바꿈을 확인한다. 영구 삭제는 기존 제목·복구 불가 안내·명시적 최종 확인(`D-084`)을 그대로 검증한다. 접거나 메뉴로 옮길 경우에도 수정·전체 회차·이력·관리 동작을 발견하고 실행할 수 있어야 한다.
+
+후보 위치: WorkDetail의 controls·form-actions·삭제 확인, CSS와 기존 U3 UI/HTTP/E2E 검증. 상세 화면 구조의 원본은 `DS-004` 관련 설계에 반영하고 목록·이력과 공유 규칙은 기존 화면 설계로 연결한다. 다음 행동은 ‘현재 할 수 있는 일 / 기록 보기 / 항목 관리’ 등 배치 대안을 비교하는 것이다. 새 권한·상태·삭제 정책은 범위 밖이다. API를 재사용하더라도 쓰기 action·삭제 회귀 확인 부담이 있어 DS-027보다 클 수 있다.
+
+#### DS-029
+
+**문구 명확화 제안 — 사용자 의도와 다른 해석으로 제외, DS-027로 정정.** 최초에는 진행자가 ‘완료’·‘전체 회차’ 등의 문구 문제로 범위를 넓혀 제안했으나, 사용자는 [후속 정정](./interviews/2026-11-27-session-10.md#상태와-버튼의-디자인-구분으로-정정)에서 비슷한 색상과 모양 때문에 상태와 버튼을 구별하기 어렵다는 디자인 문제를 설명했다. 따라서 이 제보에 따른 독립적인 문구·회차 의미 개선 작업은 추진하지 않는다. ID는 이력으로 보존하며 재사용하지 않는다. 해결할 문제와 후속 수용·검증 후보는 [DS-027](#ds-027)을 따른다. 별도의 문구 문제 제보가 생기면 그 근거로 다시 검토하며, 구현·검증·출시 이력은 없다.
+
+#### DS-030
+
+**사용 릴리스와 개발·테스트 build 경로 분리 — 실제 운영 점검에서 도출한 진행자 제안, 중간~큼.** [운영 점검 §7](./06-deployment-and-operations.md#7-사용-서비스와-테스트의-실제-분리-상태)에서 데이터·프로세스 격리와 달리 dist 산출물이 공유되어 검증용 build가 사용 웹을 바꾸는 것을 확인했다. 사용자 가치는 개발·검증 중 가족이 쓰는 화면을 의도치 않게 바꾸지 않고, 확인된 버전만 명시적으로 전환하는 것이다. DS-015의 현황 정합화에서 발견한 구체 후속이며 DS-008·D-070·D-077·F-OPS-005에 연결한다.
+
+첫 범위는 고정된 사용 릴리스 경로와 개발/테스트 작업 복사본·build·webRoot·API 실행 경로를 분리하고, 웹/API가 같은 버전으로 전환·복구되도록 하는 설계·변경 후보이다. 현재 DB·권위 볼륨·백업·키·HTTPS 주소·사용자 데이터는 보존한다. 별도 릴리스 디렉터리·현재 버전 포인터·검증 산출물과 실제 systemd/Caddy 설정의 변경·복구를 검토한다. 기존 서비스를 즉시 이동하거나 재시작하는 것은 이번 조사로 승인되지 않았다.
+
+후보 수용 기준: 분리된 검증 작업 복사본에서 build·API/E2E 테스트를 실행해도 사용 웹 asset hash·사용 서비스 경로·DB 대상이 바뀌지 않는다. 배포를 선택한 경우에는 검증된 버전을 명시적으로 전환하고 웹/API 버전이 일치하며, 이전 릴리스로 되돌려 기존 데이터 접근을 확인할 수 있다. 산출물에 비밀·실사용 데이터가 섞이지 않아야 한다. 점검 근거는 서비스 설정·경로·해시·버전 식별자 위주로 남긴다.
+
+현재 상태(2026-12-02): 별도 intent `261127-release-build-isolation`의 분리 구현·검증·승인된 실제 전환·운영 인계가 완료됐다. [최종 로드맵 인계](../aidlc/spaces/default/intents/261127-release-build-isolation/operation/observability-setup/roadmap-handoff.md)와 [사용자 수용 원문](../aidlc/spaces/default/intents/261127-release-build-isolation/operation/observability-setup/user-acceptance.md)을 근거로 갱신한다. 현재 사용 릴리스는 `isolated-b-20261201`이며 앱의 Git 커밋으로 도구/검증 커밋을 대신 표기하지 않는다. 기존 DB·계정·키·주소·권위 저장소·백업과 DS-027 파일을 보존했다. 실제 로그인·이전 리마인더 2개 보존·삭제·새 생성의 사용자 확인도 완료다.
+
+이번 로드맵 세션에서 실제 systemd API의 WorkingDirectory·ExecStart와 /proc cwd/exe, 프록시의 실제 ExecStart/Caddyfile, selected 대상과 manifest 해시를 읽기 전용으로 대조했다. 실제 B manifest는 최종 인계 값과 일치하고, loopback 웹 응답 HTML·JS·CSS도 선택 릴리스와 일치했다. 사용자 홈의 옛 Caddyfile은 남아 있으나 현재 프록시가 읽는 설정은 고정 릴리스의 ops/Caddyfile이다. 서비스 재시작·build·DB 내용 조작은 이번 확인에서 실행하지 않았다. 실제 전환의 원본은 [운영 §7.3](./06-deployment-and-operations.md#73-ds-030-실제-전환-결과)와 인계 기록이다.
+
+검증은 도구 51/51·제품 244/244·Chromium 5/5·라인 86.89%의 원격 x64 결과와 앞선 분리 ARM64 검증, 실제 전환 후 경로·health·해시·설정·영속 참조 확인을 구분한다. D-106/Q-081의 자동 복구·5분 목표는 합성 보호 A→B→A 리허설과 승인 전환 결과에 연결한다. 실제 후보의 전환은 성공했으므로 실제 운영 실패를 유도해 복구했다는 뜻은 아니다. 호스트 재부팅·실제 운영 실패 복구·운영 부하/p95는 미수행으로 유지한다. 기존 DS-027 수용은 D-104를 유지하며 이번 사용자 보고를 새 시각적 구별·알림 전달 검증으로 확대하지 않는다.
+
+후속 제약: 현재 분리 구조에서도 사용 릴리스를 개발 build로 덮지 않으며, 검증은 별도 작업 복사본에서 수행한다. 여유 공간은 인계와 이번 `df -B1`에서 약 1.76GiB다. 격리 build 도구는 최대 동시 증가량(최소 1GiB)+추가 1GiB를 요구하므로 현재 공간으로 새 격리 build를 시작하지 않는다. 다른 세션 자료·보호 A/B·root staging을 자동 삭제하지 않는다. 정리/외부 작업 공간 확보는 DS-015의 다음 개발 준비 확인으로 연결하며, 구체 대상·보존/복구 근거 없이 관리자 정리를 실행하지 않는다.
+
+#### DS-031
+
+현재 상태(2026-12-03 재개 확인): D-107에 따른 홈 링크 구현과 해당 홈 E2E는 통과했고, 기존 온보딩 E2E는 준비 단계 시간 초과로 미검증·미배포다. 제목을 `/reminders` 내부 링크로 만들고 기존 색상 상속·밑줄·44px 최소 높이·focus 접근성을 유지했다. 상세 화면 규칙은 [화면 설계 §2.1](./designs/task-history-and-archive-screens.md#21-서비스-제목의-홈-이동)에 연결한다.
+
+검증 근거는 독립 작업 복사본 `ds030-work/h2/evidence/`의 `resume-20261203-1`·`resume-20261203-2`·`resume-20261203-3`에 보존한다. 같은 제품 입력의 build(resume1)와 typecheck(resume2)는 통과했다. 최초 홈 테스트 4개는 synthetic 로그인 timer를 기다리지 않아 실패했으며 테스트에서만 이를 기다리도록 수정했다. 그 뒤 UI/정적/온보딩 27개는 통과했다. 함께 실행한 HTTP는 beforeEach 90초 시간 초과로 4/5였고, 제품·테스트·timeout을 바꾸지 않은 단독 재검증(resume3)에서는 5/5 통과했다. Chromium U1 2개는 각각 page fixture 준비 시간과 전체 실행 시간 초과로 실패했다. 브라우저 사용자 흐름·반응형 screenshot·실기기 수용은 통과로 기록하지 않으며 원인 확인을 계속한다.
+
+설치 재현성은 별도 한계다. h1의 새 npm ci는 15분 상한으로 실패했고 최초 h2 실행의 최종 결과는 연결 종료로 Unknown이다. 기존 lockfile과 설치 메타데이터 불일치 0·직접 의존물 누락 0·외부 symlink 0을 확인한 물리 독립 사본을 사용해 제한 검증했다. 각 재개 실행에서 입력 117개·의존물·browser·필수 도구 해시와 독립성을 확인했지만 새 npm ci 재현성은 Unverified로 유지한다. CPU/메모리/공간 예산을 제한했고 실제 선택 릴리스·manifest·실제 Caddy 설정·HTTP asset·API/프록시 PID·재시작 수를 전후 대조해 불변을 확인했다. 공유 checkout build·서비스 재시작·운영 DB 조작·배포는 수행하지 않았다.
+
+브라우저 후속 확인: `resume-20261203-4`는 실행 계획의 이력 SHA 전사 오류를 preflight에서 거부한 실패로 보존했다. 기준 입력과 직접 대조한 계획으로 `resume-20261203-5`에서 소스·assertion·시간 제한·리소스 예산을 바꾸지 않고 trace만 켰다. 홈 이동 포함 첫 시나리오는 50.4초로 통과했다. 키보드 Enter·터치로 `/reminders` 이동, 320/850px overflow 없음, 업무 생성·서버 재시작 뒤 보존·로그아웃을 확인했고 진행자가 두 screenshot도 확인했다. 두 번째 온보딩 시나리오는 동기 준비 명령(`openssl`, `prepare-new-installation`) 구간 약102초 후 첫 readiness poll에서 전체90초 제한을 넘겼다. 로그인·홈 assertion 전 실패이며 두 준비 명령 중 지연 위치는 미분리다. 따라서 browser 전체 명령은 **1/2 통과·실패 상태**로 남긴다. 실행 후 I/O 압력이 높았다는 관찰만으로 원인을 확정하지 않는다. 최종 근거는 `ds030-work/h2/evidence/resume-20261203-5/`의 결과·로그·trace·preview다. 실제 운영 전후 불변과 테스트 프로세스 정리도 확인했다. 위의 ‘브라우저 미완료’는 resume3 당시 상태이며 현재 홈 자체 E2E와 남은 온보딩 회귀를 구분한다.
+
+**좌상단 Notify Me를 눌러 홈으로 이동 — 사용자 사용성 제보, 작음.** 화면 안에서 이전 위치나 기본 목록으로 돌아갈 경로를 쉽게 찾고 싶다는 요청이다. 사용자는 뒤로 가기가 없다고 표현하고 구체적으로 서비스 제목을 누르면 홈으로 이동하는 방식을 제안했다. 제보 당시 `src/web/App.tsx` header는 링크 없는 h1이었다. `D-079`의 기본 목적지인 할 일(`/reminders`)로 이동하는 제목 링크를 첫 작은 범위로 검토한다. 브라우저 history의 이전 페이지로 이동하는 ‘뒤로’ 버튼은 다른 동작이며 자동 포함하지 않는다.
+
+첫 범위 후보는 서비스 제목을 키보드·터치로 사용할 수 있는 내부 홈 링크로 만드는 것이다. 기존 로그인·최초 설정·초대 흐름과 권한을 우회하지 않고, 미로그인 상태의 도착 화면은 기존 라우팅을 따른다. 새 전역 미저장 입력 확인 정책·탐색 메뉴 개편·브라우저 history 제어는 후속 검토다. 후보 수용 기준은 상세·이력·보관함·설정에서 제목을 눌러 기본 할 일로 이동하고, 현재 미저장 입력/초대/설정 흐름의 영향과 Android 뒤로 동작·웹 새 탭/뒤로 동작을 확인하는 것이다. 제목/링크의 접근 가능한 이름과 focus가 분명하며 스타일 때문에 눌러볼 수 없는 글자로 오인되지 않게 한다.
+
+다음 행동은 DS-032 로그인 유지의 승인된 맞춤 계획을 진행하면서 온보딩 준비 단계 지연과 새 설치 재현성의 검증 한계를 인계하는 것이다. 기존 `DS-002`·화면 설계를 보완했고 새 데이터·API·운영 자원은 추가하지 않았다. 검증은 격리된 작업 복사본과 예산을 사용하며 배포는 검증 근거와 고정 릴리스 전환 절차를 준비한 뒤 수행한다. 실제 기기·배포 후 수용은 별도 미수행으로 유지한다.
+
+#### DS-032
+
+현행 상태(2026-12-05 KST): 정확30일 일반 세션·서버 검증 복원·세대/탭 간 인증 변경 조정·지속 종료와 미확인 결과·Android 보호 경계의 구현 후보를 격리 검증 중이다. [시험 연결](./08-test-strategy.md#9-로그인-유지-자동화-검증-연결), [전환·복구 준비](./06-deployment-and-operations.md#76-ds-032-후보-전환과-복구-준비), [도움말](./u1-local-run.md#로그인-유지와-종료-도움말)을 갱신했다. 실제 Firebase·SDK 앱 통합·실기기·브라우저별 완전 종료/정리 및 운영 전환은 별도 미확인이다. 이하2026-12-03/04 분석·추천·설계 문단은 당시 이력이며 현행 코드를 메모리 인증/12시간으로 설명하는 근거로 사용하지 않는다.
+
+2026-12-06 Review-01 보완: setup의 늦은 요청/화면 갱신, 서버 검증 중 SDK 신원 변경, token의 SDK 지속 쓰기·background queue, native 응답 generation 소비, 수동 발급 뒤 profile만 재시도하는 경계를 보완했다. [실제 설치 SDK 계약 시험](../tests/u1/sdk-auth-contract.test.ts)과 실제 cookie 두 탭 시험은 별도 증거이며 외부 Firebase/앱 SDK 통합/전체 coverage gate의 미완료를 대신하지 않는다. 후속 독립 검토와 exact reviewed commit의 기존 CI 결과를 확인한 뒤 단계 완료를 판단한다.
+
+2026-12-06 Review-02 보완 후보는 Android의 발급/profile 분리와 pending 검증, Plugin import 수정, native→공유 UI의 generation/revision 소비를 추가했다. [native mirror 회귀](../tests/u1/native-auth-state.test.ts), [공유 UI bridge 회귀](../tests/u1/native-auth-web.test.tsx), [ADR-041](./decisions/ADR-041-persistent-login-coordination.md)에 연결한다. 앱 Kotlin 컴파일은 도구 준비에서 미완료이며 별도 독립 검토와 기존 Android CI의 exact source 검증을 기다린다. 이전 Fixed 웹 경계와 제품 정책은 보존한다.
+
+현재 확인 사항(2026-12-04 KST): 사용자4e3bb2bb가 비기능 요구사항을 승인했고 승인 산출물은 커밋 `db22329ba2da7b1e05c1fd6d16172e703412a65f`에 반영했다. 후속 D-111 위임에 따라 진행자가 Q-085의 추천 A를 선택하고 전체 종료 수단 실패의 적용 경계를 제품·보안·검증 기준에 명시했다. Construction은 autonomous이며 [구체 보안 설계](../aidlc/spaces/default/intents/261203-persistent-login/construction/nfr-design/security-design.md)와 ADR-041을 독립 검토 중이다. 사용자8287a957는 기능 완성까지 자율 진행을 재확인했다. 구현·실행 검증·운영 전환은 아직 완료되지 않았다.
+
+최신 상태(2026-12-04 KST): 사용자5196c942가 R-01 상태 전이 보완을 포함한 기능 설계를 승인했다. Issue61을 닫고 승인 산출물만 커밋 `e3b459d11e635973143f5fbadb0b98f61bf90a34`로 반영했다. 현재 비기능 기준14개와 상위 NFR1~5의 연결을 검토한다. 복원15초·기존 서버 p95 500ms는 후속 검증 목표이고 측정 결과가 아니다. 저장·탭 간 인증 변경·지속 종료의 구체 기술 설계와 구현·검증·출시는 아직 완료되지 않았다. 아래 2026-12-03 기록은 당시 진행 이력이다.
+
+현재 상태(2026-12-03): D-107 순서와 D-109 정책에 따른 맞춤 계획 및 현재 구현 분석을 사용자가 승인했다. 작업 기록은 `aidlc/spaces/default/intents/261203-persistent-login/`이며 분석 승인 Issue59와 커밋 `bb2759511be9cc7a4b6b63362990119d35b832d2`에 연결한다. 웹 메모리 인증·자동 복원 부재, 서버12시간 세션, 기존 Android 복원과 별도 후보10분은 [공유 분석](../aidlc/spaces/default/codekb/toyproj_notify_me/architecture.md)을 따른다. [요구사항](../aidlc/spaces/default/intents/261203-persistent-login/inception/requirements-analysis/requirements.md)과 PR-AC-071~075는 정상 새 세션 수명을 정확히30일로 보완하면서 사용자 승인됐으며 Issue60과 커밋 `f48ee645859ed26bec33abfda4cb4bf0b4d09902`에 연결한다. 기존 12시간 세션과 조기 종료 예외는 유지한다. 현재 [기능 설계](../aidlc/spaces/default/intents/261203-persistent-login/construction/functional-design/functional-spec.md)를 검토 중이다. 보안 설계·구현·검증·배포는 미착수이며 DS-033 구현을 섞지 않는다. DS-031의 온보딩 E2E 준비 시간 초과와 fresh npm 설치 재현성 미확인은 후속 검증 제약으로 인계한다.
+
+**브라우저·앱 로그인 유지와 재실행 복원 — 사용자 불편 제보, 중간~큼.** 사용자는 브라우저에서 매번 로그인하는 불편을 보고했고 앱도 같은 방식이면 불편할 것이라고 말했다. 브라우저 증상과 앱의 우려를 구분한다. 사용자 가치는 일상적인 재방문에 인증을 반복하지 않으면서 명시적 로그아웃·접근 회수를 유지하는 것이다.
+
+현재 코드 근거: `src/web/client.ts` openSession이 Firebase `inMemoryPersistence`를 사용하고, App의 loadConfig는 브라우저 설정을 읽은 뒤 자동 활성화를 시도하지 않는다. 서버 `src/server/auth.ts`의 세션 수명은 코드상 12시간이며, principal은 Firebase identity와 세션 cookie·authTime의 일치를 함께 확인한다. 브라우저 cookie가 남아 있다는 것만으로 인증이 복원되지는 않는다. 반면 Android는 App loadConfig에서 signedIn을 확인해 복원을 시도하고, `NativeApi.kt`가 Firebase currentUser와 보호 저장소의 cookie를 사용한다. 따라서 앱에서도 매번 재로그인이 필요하다는 결론은 아직 내리지 않는다. 실제 재현 조건·접속 원본·재시작/만료·기기 종류는 추가 조사 대상이다.
+
+작은 단계 후보는 (1) 재방문·새로고침·탭/브라우저 닫기·앱 재실행·서버 만료를 구분한 재현과 인증 흐름 대조, (2) 합의한 저장 범위 안에서 유효한 기존 세션 복원, (3) 필요 시 유지 기간·갱신·신뢰 기기 정책 확장이다. 첫 두 단계가 유효 세션 복원만 다루도록 좁혀질 수 있는지 조사하고, 기간 연장까지 자동 포함하지 않는다. `Q-083`에서 기간·범위·재인증 경계를 정한다. 단순히 ‘로그인 유지’ checkbox나 토큰 localStorage 저장을 추가하는 것으로 해결안을 확정하지 않는다. Firebase 인증 상태와 서버 세션, 네이티브 저장·회수 경계를 함께 설계한다.
+
+후보 수용 기준: 유효 세션이면 합의한 웹/앱 재진입에서 정상 업무로 복원되고 다른 계정으로 잘못 복원되지 않는다. 만료·명시적 로그아웃·계정/가구 접근 회수·재시도/오프라인 실패를 구분하고, 끊긴 네트워크만으로 인증 자료를 불필요하게 지우지 않는다. 토큰/비밀을 로그·URL로 노출하지 않는다. 초대·최초 관리자 설정·로그아웃 후 기기 자료/알림 정리의 기존 동작을 보존한다. 웹 정상/시크릿/사이트 데이터 제한 및 Android 앱 재실행을 실제 환경 조건별로 확인하며, 현재 12시간을 승인된 장기 정책으로 간주하지 않는다.
+
+다음 행동은 재현·유효 세션 복원 범위 분석이다. 인증·보안·수명주기에 영향이 있어 별도 AI-DLC 계획으로 검토할 후보이며, 사용자 답 없이 장기 유지 정책·새 저장 방식을 확정하지 않는다. 기존 `DS-003` 온보딩, docs/07과 docs/08, 관련 U1 세션·웹 및 Android 검증을 갱신한다. 운영 부담은 기기/세션 회수·새 저장 형식 호환에 따라 달라진다. 구현·검증·출시는 미착수다.
+
+#### DS-033
+
+현재 상태: 사용자 선택 D-107, DS-032 다음 순서. Q-084는 D-110의 내 미완료 조회·앱 이동으로 해결했고 직접 완료는 첫 범위에서 제외한다. 세부 기술 설계·구현·검증·출시는 미착수다.
+
+**Android 홈 화면에 추가할 수 있는 업무 위젯 — 사용자 기능 아이디어, 큼.** 앱을 열지 않고 할 일을 확인하거나 진입할 수 있게 하는 방향이다. 현재 저장소에서 AppWidget provider/등록·홈 위젯 데이터/화면 구현은 찾지 못했다. 웹 홈 화면 바로가기와 RPi 보조 모니터 상시 표시(DS-026)는 별개이며 이번 후보는 Android 앱의 홈 화면 위젯으로 해석한다.
+
+독립적인 첫 후보는 ‘내 미완료 할 일의 요약·목록을 보고 누르면 앱의 해당 화면으로 이동’하는 읽기 중심 위젯이다. 이는 진행자의 분할 제안으로 미승인이다. 가족 전체 표시·담당자별 보기·위젯에서 완료 처리·크기/테마/복수 위젯 구성은 각각 후속 선택이다. `Q-084`에서 표시 대상·노출 정보·진입/직접 조작·크기·갱신 및 오래된 정보 안내를 결정한다. `DS-032`의 인증 복원·만료를 확인해야 하지만 장기 세션 정책 전체 구현을 무조건 선행조건으로 삼지는 않는다.
+
+후보 수용 기준: 사용자가 Android 홈 화면에서 위젯을 추가·제거하고, 합의한 업무 범위를 읽고 앱의 올바른 계정·업무 화면으로 진입한다. 완료·담당 변경의 반영, 통신 끊김·세션 만료·로그아웃·구성원 제거 때 오래된 가족 업무가 정상 데이터처럼 남지 않도록 한다. 반복 회차 식별·가구 권한·잠금/공유 공간의 표시 범위를 검토하며, 직접 쓰기를 선택하면 중복 탭·revision·검증 대기·멱등성 회귀를 추가한다. Android 실제 launcher·크기·갱신·기기 재시작의 시험 계획을 만들고 실제 수행 범위만 통과로 기록한다. 지속 폴링이나 정해지지 않은 갱신 속도·전력 소모를 전제하지 않는다.
+
+후보 위치는 `android/app/src/main/`의 새 widget 경계와 기존 NativeApi·ProtectedState·DeviceSchedule·업무 조회이며, 네이티브 타입을 공유 도메인에 노출하지 않는 `D-052`를 유지한다. 추가 API·라이브러리·공개 데이터 범위는 아직 선택되지 않았다. 다음 행동은 단일 사용 사례와 읽기 위젯의 최소 UI·데이터 흐름 초안, 별도 AI-DLC 계획이다. 상세 설계·Android 설정·사용자 위젯 추가/제거·로그아웃/갱신 도움말과 검증 문서를 갱신한다. OS 갱신 제약·캐시/노출·배터리/통신 관리 때문에 큰 작업으로 분류한다. 구현·검증·출시는 미착수다.
+
+### 8.3 추천 업그레이드 순서
+
+`D-100`·`D-101` 답변을 반영해 업무 파악과 Android 앱 확인을 우선하는 추천안으로 조정했다. 전체 순서·기한·구체 구현 범위는 아직 승인되지 않았다.
+
+| 추천 단계 | 독립적으로 사용할 작은 결과 | 가치·규모·의존성과 운영 부담 |
+|---|---|---|
+| 완료 | DS-030 build 경로·고정 릴리스 분리 | 승인된 고정 릴리스 전환과 사용자 기본 사용 확인 완료. 다음 build 전 작업 공간 예산은 별도 확인한다. |
+| 현재 선택 | DS-027 상태 배지와 버튼의 시각적 구분 | 사용자 선택 D-102에 따라 이 세션의 서브에이전트 구현과 관련 자동 검증을 완료했다. 실기기 수용은 D-104로 승인됐다. 사용 웹은 공유 build로 이미 반영됐으며 경로 분리는 DS-030을 따른다. 아래는 이후 후보의 추천 순서이며 자동 착수 순서가 아니다. |
+| 착수 전 확인 | DS-015 중 선택 작업에 필요한 코드·운영 기준선 확인 | 검증된 후보와 실제 사용 버전을 혼동하지 않게 한다. 전체 과거 추적표 재정리를 모든 UI 작업의 선행조건으로 삼지는 않는다. |
+| 1 | DS-016 카드 요청자·담당자 표시 | 가족 업무를 더 빨리 파악. 작고 기존 데이터 재사용 가능. 새 상태·인프라 부담이 낮다. |
+| 2 | DS-019 기존 가족 전체 보기 가독성·전환 개선 | Android에서 누가 무엇을 해야 하는지 읽는 가치를 먼저 확인한다. DS-018의 쓰기 action 없이도 독립적으로 검증 가능하며 새 정렬·그룹은 별도 결정한다. |
+| 3 | DS-017 최소 UI 기준과 DS-018 카드 내 기존 허용 처리 중 다음 작업 선택 | 업무 정보 개선의 관찰 뒤 표현 기준 또는 처리 동선을 개선한다. 각각 독립 출시이며 쓰기 action에는 검증·동시성 회귀가 필요하다. |
+| 4 | DS-020 프리셋 테마 → 선택 시 DS-021 제한된 DIY | token 기준을 재사용. 프리셋의 가치부터 확인해 개인화 조합·저장·접근성 부담을 통제한다. |
+| 5 | DS-022 용어 검토 후 DS-023 기존 상태 보드 실험 | 기존 Reminder/Occurrence 의미 보존을 확인한다. 보드 사용 가치 검증 뒤에만 새 전이/상태를 논의한다. 용어 검토는 앞 단계와 독립적으로 가능하다. |
+| 별도 활용 분기 | DS-026 큰 화면 웹 확인 → 선택 시 상시 표시 | DS-016·DS-019의 공통 조회를 활용한다. 칸반·테마·AI를 기다릴 필요는 없다. 인증·표시 범위·갱신·연결 복구 합의 후 상시 운영 여부를 정한다. |
+| 이후 선택 분기 | DS-024 단일 AI 보조 사례 또는 DS-025 최소 게임 규칙 | AI가 포인트에, 포인트가 칸반에 의존한다고 가정하지 않는다. 사용자 가치 확인 후 하나씩 선택한다. AI 권한·데이터·비용, 점수의 완료·취소 정합성 부담을 각각 비교한다. |
+
+Android OS 알림·FCM, 백업·복구, 공식 성능 목표의 잔여 검증은 기존 기록·DS-008·DS-011·DS-014를 계속 추적한다. 실제 가족 사용에서 알림 누락·데이터 복구 문제가 관찰되면 이 추천 순서보다 먼저 다룬다. 새 아이디어가 기존 후속 기능(검색·내보내기·계정 삭제 등)을 자동 취소하거나 대체하지 않는다.
+
+### 8.4 상태와 갱신 방식
+
+각 항목은 승인·진행·검증·출시를 별도로 관리한다. 검토 제안의 기록 완료와 제품 변경 완료도 구분한다. 현재 공통 상태는 §8.2에 한 번 정의했으며, 진행할 때 해당 DS 원문에 다음 필드를 붙인다.
+
+- 사용자 승인: 미승인 / 승인(선택 범위·원문·날짜) / 보류 / 제외. 순위 동의와 정책·구현 범위 승인을 구분한다.
+- 구현: 미착수 / 진행 중 / 구현 완료. 담당 개발 세션·intent·branch/PR·커밋 또는 변경 파일 기준을 연결한다.
+- 검증: 미착수 / 진행 중 / 통과 / 일부 미충족. 명령·대상 버전·결과·미수행·사용자 기기 확인을 구분한다.
+- 출시: 미정 / 준비 / 격리·시험 적용 / 운영 적용 / 사용 확인 / 되돌림. 환경·버전·시각·복구 근거를 연결한다. workflow 완료나 PR 병합만으로 운영 출시로 바꾸지 않는다.
+
+화면 제보도 같은 백로그에서 받는다. 사용자는 사진과 “무엇이 헷갈렸는지/무엇을 하려 했는지”를 편하게 남기면 된다. 진행자는 관찰 사실과 원인 가설을 구분하고 현재 코드를 대조한 뒤, 사용자 문제 → 관련 기존 DS·요구·결정 → 독립적인 수정 후보 → 수용 기준·검증 → 다음 행동으로 정제한다. 맥락이 없으면 기기·페이지·상태를 추정으로 명시하고 선택 범위를 막는 정보만 질문한다. 화면만으로 동작 실패·기기별 재현을 단정하지 않는다. 새 제보는 원문·식별정보를 그대로 복제하지 않고 필요한 관찰만 기록하며 첨부 이미지를 공개 문서나 사이트에 자동 게시하지 않는다. 원인·증상이 같은 항목은 기존 DS에 합치고, 독립 출시·검증 가능한 차이가 있을 때만 새 DS를 만든다. 기록·분석 요청을 수정안 승인이나 기능 개발 착수로 확대하지 않는다.
+
+아이디어를 받으면 기존 항목에 연결할지 먼저 확인하고, 배경·가치·범위·의존성·열린 질문·다음 행동을 해당 DS에 보완한다. 새 DS/Q를 만들면 이 문서 §7 추적표와 결정 등록부·인터뷰 원문을 함께 연결한다. 사용자 답이 없으면 열림을 유지하며 기능 요구사항으로 승격하지 않는다.
+
+개발 결과를 받으면 실제 diff와 승인 범위, 테스트의 대상 커밋·명령·결과, 기기/배포 근거를 대조한다. 불일치·잔여 검증은 완료로 숨기지 않고 기존 DS 또는 별도 후속 DS에 연결한다. 기존 작업 트리의 타 세션 변경을 확인하고 관련 없는 코드·문서·완료된 intent 상태를 덮어쓰지 않는다.
+
+이번 상세 화면 제보에 대한 DS-027은 기존 목록 개선 DS-016과 별개로 바로 검토할 수 있는 작은 후보이다. 직접 관찰된 혼동을 줄이고 이후 UI 기준에도 재사용할 수 있어 높은 우선순위를 추천한다. 이후 사용자가 첫 추천 작업을 선택해 DS-027을 시작했다(`D-102`). 다른 후보의 추천 순서·범위는 계속 미확정이다. DS-028은 별도 배치 제안으로 선택 가능하다. DS-029 문구 제안은 사용자 정정으로 제외했으며 DS-027에 실제 문제를 반영했다.
+
+### 8.5 초기 작은 작업 추천과 후속 후보
+
+처음 추천한 목록 개선안은 아래 DS-016이다. 이후 상세 화면 제보와 사용자 선택으로 현재 첫 실행 작업은 [DS-027](#ds-027)이며, 이 절은 다음 후보로 보존한다.
+
+**DS-016: 기존 리마인더 카드에 요청자·담당자 표시.** 아래는 선택 시 다듬을 수용 기준 후보이며, 이번 세션에서 기능 개발을 시작하지 않는다.
+
+1. 세 활성 보기에서 제목·요청자·모든 활성 담당자를 식별한다. 담당자가 없으면 기존 무담당 정책을 따른다. 요청자와 작성자를 혼동하지 않는다(`D-069`, `D-076`).
+2. 긴 이름·복수 담당·긴 제목·ko/en에서 카드 가로 넘침이 없고, 정보는 색상에만 의존하지 않는다. 터치·키보드의 상세 진입을 유지한다.
+3. 이름을 읽는 중이거나 읽기 실패해도 업무가 사라지거나 다른 사람 이름으로 보이지 않고, 내부 식별자를 사용자 이름처럼 표시하지 않는 fallback을 설계한다. 구체 문구는 설계 시 확정한다.
+4. 기존 내 할 일/요청한 일/가구 전체의 필터·기한 섹션·정렬·권한·상태·반복은 유지한다. 카드 내 완료 버튼은 DS-018로 분리한다.
+5. 관련 UI 테스트에서 요청자≠작성자·복수 담당·무담당·이름 조회 실패를 확인하고, typecheck·관련 unit/API integration을 기존 개발 gate로 실행한다. Android 앱의 실제 WebView를 우선 확인하고 모바일 웹·넓은 웹 화면에서도 조회 표시 회귀를 확인한다. RPi4 보조 모니터의 상시 운영 검증은 DS-026 선택 시 별도로 수행한다. 목록의 카드 수만큼 members 요청을 반복하지 않는다.
+
+선택 시 제안 방식은 기존 코드의 작은 UI 보강에 맞춘 AI-DLC 변경 계획이다. 사용자가 더 가벼운 개발 방식을 선택하면 동일한 범위·검증·기록을 유지한다. 새 메인 컬러, ‘액션아이템’ rename, 칸반 상태, AI·점수·테마 저장은 이 작은 작업의 범위가 아니다.
+
+배포 후 확인 후보: 평소 사용하는 접속 경로로 두 가족 계정에서 로그인 → 내 할 일/내가 요청한 일/가구 전체 전환 → 요청자와 담당자가 다른 항목·여러 담당자·긴 이름을 확인 → 제목으로 상세 진입 → 기존 상태와 목록 표시가 일치하는지 확인. 실제 배포 버전 및 사용 조건을 기록하며 운영 데이터 초기화 없이 수행한다.
+
+### 8.6 개발 세션 전달 규격
+
+사용자가 작업을 선택하면 아래 구조의 프롬프트를 선택 DS와 최신 저장소 상태로 채워 전달한다. 이 절은 템플릿이며 개발 착수 프롬프트가 아니다.
+
+```text
+선택 작업: [DS와 사용자 선택 원문·날짜]
+해결할 사용자 문제와 목표: [관찰한 문제, 이번 작은 결과]
+시작 전: AGENTS.md·AGENT.md·결정 등록부·마스터·해당 DS와 관련 상세 설계,
+         최신 AI-DLC 상태·git diff를 읽고 타 세션 변경을 보존한다.
+기존 기준: [D/F/PR-AC/NFR/Q, 정확한 원본 heading, 현재 구현·테스트 위치]
+이번 범위: [포함 동작·화면·데이터와 제외/후속 DS]
+결정과 열린 질문: [사용자 승인 근거, 적용할 기존 정책, 미결정 Q와 질문 시점]
+개발 방식: [선택한 AI-DLC 계획 또는 적합한 작은 변경 방식]
+수용 기준·검증: [구체 사용자 결과, 경계/권한/동시성, 테스트 명령,
+                 격리 데이터, 기기·환경과 미수행 보고 기준]
+문서·운영: [관련 설계 원본, ID 추적표, 설정 catalog, 사용자/배포 가이드,
+             migration·복구 영향이 있으면 그 절차]
+배포 후 사용자 확인: [접속 환경, 순서, 기대 결과, 실패 시 복구/보고]
+반환할 근거: [변경 파일·diff/PR·커밋, 실행한 검증·실행하지 못한 검증,
+               적용 환경·버전, 잔여 질문·후속 작업]
+```
+
+첫 개선 가치(`Q-073`)와 우선 검증 클라이언트(`Q-074`)는 `D-100`·`D-101`로 해결했다. 이후 첫 추천 DS-027은 `D-102`로 선택해 진행했다. 우선 가치·클라이언트 답변 자체가 다른 DS의 착수나 전체 순서를 승인한 것은 아니다. 상세 정책 질문 `Q-075`~`Q-080`와 기존 `Q-019`, `Q-030`, `Q-072`는 각 기능의 검토 시점까지 열린 상태로 유지한다.
+
+
+### 8.7 규모별 실행 분류
+
+기준은 코드 줄 수보다 제품 정책의 미결정, 데이터·권한 영향, 검증·운영 부담이다(`D-103`). 작은 것으로 분류해도 실제 조사에서 경계가 커지면 범위를 분리해 큰 작업으로 전환한다. DS-027은 이 세션에서 실행했고, 후속 선택 DS-030은 별도 AI-DLC 전달 대상으로 확정했다. 다른 아이디어는 별도 승인 전까지 제안 상태를 유지한다.
+
+| 대상 | 분류·실행 방식 | 판단 근거 |
+|---|---|---|
+| DS-027 | 작음 — 이 세션의 서브에이전트 구현 완료 | 기존 문구·동작·API를 유지하는 화면 표현 수정. 부모는 범위·diff·검증 결과를 확인한다. |
+| DS-015 | 작은 문서 대조부터 직접/서브에이전트 후보 | 운영 버전 확인·전환 등 실제 운영 경계를 포함하면 별도 작업으로 분리. |
+| DS-016 | 작음 — 다음 선택 시 서브에이전트 후보 | 기존 관계 데이터의 표시. 목록 응답 계약·개인정보 범위 변경이 필요하면 재분류. |
+| DS-017 | 최소 token 정리는 작음, 전면 UI 기준은 중간 | 구체 선택 없이 전체 브랜드·테마 정책을 정하지 않음. DS-027에서 유용한 표현 기준을 먼저 관찰. |
+| DS-018·DS-019·DS-028 | 중간 — 읽기 표현·기존 동작 재사용 단위로 분할 후 판단 | 완료 검증·동시 변경·보기 정책·위험 동작 발견성에 영향. 기존 정책 내 작은 단위를 고르면 서브에이전트 가능. |
+| DS-022 | 작은 비교 검토는 직접 가능, 도메인 확장은 큼 | 용어 분석과 실제 모델·API 변경을 구분. |
+| DS-020 | 중간~큼 — 별도 AI-DLC 프롬프트 준비 | 테마 설정 scope·저장·동기화·fallback 미결정. |
+| DS-021·DS-023·DS-024·DS-025 | 큼 — 별도 AI-DLC 프롬프트 준비 | DIY 조합·칸반 상태·AI 권한·점수 정합성 등 정책·데이터 경계 필요. |
+| DS-026 | 기존 웹 가독성 확인은 작음, 상시 운영은 중간~큼 | 상시 표시의 인증·갱신·끊김 복구는 별도 AI-DLC에서 검토. |
+| DS-030 | 별도 AI-DLC 작업 완료 | 고정 릴리스 분리·전환·인계 완료. 검증 build의 독립 작업 복사본·공간 기준은 이후에도 유지. |
+| DS-031 | 작음 — 선택 시 서브에이전트 후보 | 기존 제목을 홈 링크로 연결. 라우팅·접근성·초대/편집 영향 확인. |
+| DS-032 | 중간~큼 — AI-DLC 계획 후보 | Firebase·서버 세션·native 복원과 만료/회수 영향. 유효 세션 복원과 장기 정책 분리. |
+| DS-033 | 큼 — AI-DLC 프롬프트 준비 | 새 widget·계정/업무 데이터·갱신·노출·실제 launcher 검증 필요. |
+| DS-029 | 제외 | 사용자 의도 오해로 제안 철회; 구현하지 않음. |
+
+### 8.8 별도 AI-DLC 세션의 공통 전달 조건
+
+§8.9의 각 프롬프트는 이 절과 대상 DS를 읽도록 지시한다. 이 절이 공통 인수·검증·문서·운영 반환 조건의 원본이다.
+
+- AGENTS.md·AGENT.md, 결정 등록부·마스터, 대상 DS·연결된 상세 설계·현재 AI-DLC 상태와 실제 코드를 먼저 확인한다. 완료된 온보딩 intent를 임의로 재개하지 말고 별도 작업에 맞는 AI-DLC 계획을 제안한다. 현재 미커밋·다른 세션 변경과 DS-027 진행 변경을 보존한다.
+- 프롬프트 준비는 대상 기능 승인이나 착수 지시가 아니다. 사용자가 별도 세션에서 해당 프롬프트를 선택해 시작하면 AI-DLC 계획·결정 절차를 따른다. 미결정 Q를 닫거나 제안을 정식 F/PR-AC로 자동 승격하지 않는다. 범위는 독립 검증 가능한 첫 작은 결과만 잡고 큰 전체안을 한 번에 구현하지 않는다.
+- `D-100`·`D-101`: 가족 업무 파악의 가치, Android 앱 우선 검증과 웹 조회 유지. 관련 D/F/PR-AC/NFR을 추적하며 신규 요구가 확정되면 원본·추적표·관련 상세 설계·검증을 함께 갱신한다.
+- `D-070`·`D-071`: 행동 변경은 관련 검증을 먼저 설계·검토하고 typecheck·unit/UI·임시 SQLite API integration을 실행한다. 현재 사용 경로는 AGENT.md·운영 점검 §7에 따라 먼저 확인한다. 아래 명령 중 dist를 쓰는 build/verify는 사용 서비스가 참조하지 않는 작업 복사본에서만 실행한다. `npm run typecheck`, `npm run test:unit -- <관련 파일>`가 현재 명령이며 범위에 따라 `npm run build`, `npm run test:coverage`, `npm run test:e2e -- <관련 spec>`을 적용한다. 전체 커버리지 기준과 기기/운영 검증 시점은 docs/08을 따른다. CSS·WebView의 시각적 구별을 DOM 검사만으로 통과 판정하지 않는다. Kotlin 변경 때만 해당 JVM 테스트를 추가한다.
+- 운영 데이터·자격 증명으로 자동 테스트하지 않는다. UI 전용 변경에 migration을 억지로 만들지 않으며, 저장 모델 변경 시 migration·기존 데이터 호환·복구를 준비한다. 실제 DB 초기화·네트워크 공개·유료 서비스·실사용 개인정보의 새 외부 전송은 별도 승인 범위다.
+- 문서 원본은 대상 DS와 기존 상세 설계다. 설정 추가 시 docs/05·catalog, 데이터는 docs/02, 권한/외부 데이터는 docs/07, 운영은 docs/06·관련 로컬 가이드에 실제 영향만 갱신한다. 새 화면·동작의 사용 안내와 배포/복구 절차를 연결한다.
+- 결과는 파일·diff/PR·커밋 또는 미커밋 상태, 실행 명령·환경·결과·미수행, Android/Web 확인, 실제 적용 환경·버전·복구 방법, 남은 Q·후속 DS를 반환한다. 계획 승인·구현·검증·운영 적용·사용 확인은 각각 분리한다.
+
+### 8.9 큰 작업의 별도 세션용 프롬프트
+
+다음은 필요할 때 하나를 선택해 복사할 프롬프트다. 각 후보의 구체 배점·권한·상태·테마 정책은 기존 Q에 열린 채로 남긴다.
+
+#### 테마 프리셋 검토·첫 변경 — DS-020
+
+```text
+Notify Me DS-020을 별도 AI-DLC 작업으로 검토해줘. 먼저 docs/09-feature-design-coverage-and-backlog.md의 DS-020, §8.8 공통 전달 조건과 연결 문서를 읽고 최신 코드·타 세션 변경을 확인해줘.
+문제/목표: 가족이 읽기 편한 화면 표현을 선택하게 하되 첫 결과는 제한된 프리셋으로 작게 잡는다.
+기존 기준/위치: D-019, F-SET-003/005, DS-017, Q-079; src/web/styles.css, Settings.tsx, src/server/settings.ts와 UserSettings 저장 경계.
+이번 범위/후속: 프리셋·소유 scope·저장/동기화·fallback을 비교해 첫 출시안을 제안. DIY는 DS-021 후속. 새 설정·기본값은 아직 미승인이다.
+열린 질문: Q-079의 개인/가구 기본값·시스템 테마 연동·초기화. UI token의 현재 준비 상태도 확인한다.
+수용/검증: 선택한 프리셋이 Android·웹의 주요 화면에서 읽기·focus·상태 구분을 유지하고 저장/복원·잘못된 값 fallback이 합의된 방식대로 동작하도록 검증 계획을 만든다.
+문서/운영: §8.8에 따라 설정 catalog·docs/05·추적표·migration/복구 영향과 사용 안내를 갱신한다.
+배포 후 확인: Android에서 테마 선택→목록·상세·설정 확인→재접속, 웹 및 다른 설치의 반영 범위를 합의 정책과 대조한다.
+먼저 필요한 결정과 최소 AI-DLC 계획을 제안하고, 정해지지 않은 정책으로 전체 구현하지 마.
+```
+
+#### 개인 테마 DIY 첫 범위 — DS-021
+
+```text
+Notify Me DS-021을 별도 AI-DLC 작업으로 검토해줘. docs/09-feature-design-coverage-and-backlog.md의 DS-021, §8.8과 Q-079, D-019·NFR-UX-003을 읽어줘.
+문제/목표: 개인의 표현 선호를 지원하면서 업무를 읽을 수 없는 테마를 만들지 않도록 한다.
+기존 위치/의존성: DS-017/020의 실제 token·프리셋·설정 저장 구현 유무를 확인한다. 없는 기능을 완료로 가정하지 않는다.
+범위/후속: 한정된 token의 편집·미리보기·초기화가 첫 후보. 자유 CSS·외부 자산·공유/가져오기는 미승인 후속이다.
+열린 질문: Q-079의 편집 항목·소유·동기화·대비 보정·잘못된 값 처리.
+수용/검증: 허용 입력·미리보기 취소·기본 복원, 다른 사용자 비영향, 긴 문구·상태 구분·Android/웹 표시를 검증 가능하게 정한다.
+문서/운영: §8.8에 따라 설정·접근성·저장 형식·호환/복구·사용 안내를 갱신한다.
+배포 후 확인: 한 항목 편집→적용/취소→재접속→초기화→다른 계정 영향 없음 확인.
+AI-DLC로 의존성과 필요한 결정부터 정리하고 최소 작업 계획을 제안해줘.
+```
+
+#### 기존 상태를 활용한 가족 보드 검토 — DS-023
+
+```text
+Notify Me DS-023을 별도 AI-DLC 작업으로 검토해줘. docs/09-feature-design-coverage-and-backlog.md의 DS-023·DS-022, §8.8과 Q-075/076을 읽어줘.
+문제/목표: 가족 업무 흐름을 한눈에 파악한다. 첫 후보는 기존 상태의 읽기 전용 보드이며 필요성부터 검증한다.
+기존 기준/위치: D-035/036/072/076/091, F-LIST-005, F-REM-009, Reminder/Occurrence 모델, work-queries.ts·work-pages.tsx·기존 목록 화면 설계.
+범위/후속: 카드 단위와 열 매핑을 비교해 최소 보기 실험을 제안한다. 새 상태·드래그 전이·사용자 정의 열·액션아이템 rename은 자동 포함하지 않는다.
+열린 질문: Q-076의 회차/정의 단위, 검증 대기·반복·보관·기한 초과 매핑. D-035 변경이 필요하면 사용자 결정으로 처리한다.
+수용/검증: 보드와 목록의 같은 회차·권한·완료 이력이 일치하고 모바일에서 읽을 수 있어야 한다. 쓰기를 선택하면 전이·동시 변경·기기 알림 회귀도 설계한다.
+문서/운영: §8.8과 기존 화면/상태 설계·추적표·사용 가이드를 갱신한다.
+배포 후 확인: Android와 웹에서 같은 가족 업무를 비교하고 반복·검증 대기 항목의 표시가 일치하는지 확인한다.
+먼저 미결정과 최소 AI-DLC 계획을 제안해줘.
+```
+
+#### AI 참여자의 첫 사용 사례 — DS-024
+
+```text
+Notify Me DS-024를 별도 AI-DLC 작업으로 검토해줘. docs/09-feature-design-coverage-and-backlog.md의 DS-024·§8.8, Q-077과 D-010/020/024/037, 보안 설계를 읽어줘.
+문제/목표: 가족의 기록·정리를 도울 단일 AI 보조 사례를 찾는다. 첫 후보는 제한된 읽기 요약/제안이며 실제 사례 선택은 미결정이다.
+기존 위치: 가구 권한·인증과 업무 application 경계를 조사한다. AI를 일반 MEMBER에 등록해 사람의 전체 변경 권한을 상속하지 않는다.
+범위/후속: 신원·데이터·최소 권한·사람 승인·감사·중복 실행·차단·비용을 비교한 첫 작업. 자율 쓰기·실데이터 외부 전송·유료 provider는 미승인이다.
+열린 질문: Q-077에 제안/승인/실행 주체, 모델 위치와 데이터 제공·보존·예산을 보존한다.
+수용/검증: 무승인 변경·다른 가구 접근 거부, 데이터 속 명령 오인 방지, 장애·중복 실행·차단·비용 경계가 합의 규칙대로 검증되어야 한다. 합성 데이터부터 사용한다.
+문서/운영: §8.8에 따라 권한표·감사·데이터 흐름·비용/중단·운영 가이드를 갱신한다.
+배포 후 확인: 선택한 보조 사례→사람 확인→실제 실행 여부·감사 기록→기능 차단 후 추가 실행 없음 확인. 쓰기 없는 범위면 그에 맞춰 절차를 축소한다.
+AI-DLC로 사용 사례와 최소 계획부터 제안해줘.
+```
+
+#### 최소 게임모드 규칙 검토 — DS-025
+
+```text
+Notify Me DS-025를 별도 AI-DLC 작업으로 검토해줘. docs/09-feature-design-coverage-and-backlog.md의 DS-025·§8.8, Q-078과 D-013/031/091/094~096을 읽어줘.
+문제/목표: 가족의 참여 동기를 높이되 기존 완료·검증 이력의 의미를 보존한다.
+기존 위치: Completion·Occurrence, occurrence-actions.ts, 이력·검증 흐름과 테스트. 현재 점수 원장이 있다고 가정하지 않는다.
+범위/후속: 동기 목표·개인/공동 점수·최소 opt-in 규칙을 비교한다. 배점·랭킹·보상·점수 편집은 미승인이며 큰 게임 기능은 후속이다.
+열린 질문: Q-078의 지급 확정 시점·복수 담당 귀속·검증 거절·완료 취소·재완료·반복·중복·삭제/탈퇴 처리.
+수용/검증: 합의한 규칙을 정상/취소/재완료/동시 요청에서 재현하고 중복 지급을 막으며 비활성화가 업무 기능에 영향을 주지 않아야 한다.
+문서/운영: §8.8에 따라 규칙 원본·데이터/이력·설정·복구·사용 가이드를 갱신한다.
+배포 후 확인: 완료 확정→점수 확인→취소/재완료→공동 담당 확인→비활성화 후 기존 업무 사용을 검증한다.
+정해지지 않은 배점으로 구현하지 말고 AI-DLC 최소 계획부터 제안해줘.
+```
+
+#### RPi4 보조 모니터 상시 웹 표시 — DS-026
+
+```text
+Notify Me DS-026을 별도 AI-DLC 작업으로 검토해줘. docs/09-feature-design-coverage-and-backlog.md의 DS-026·§8.8, Q-080과 D-101/020/052를 읽어줘.
+문제/목표: 집 안에서 앱을 열지 않고 누가 무엇을 해야 하는지 볼 수 있게 한다.
+기존 위치/의존성: 반응형 공유 웹과 가구 전체 보기, DS-016/019의 실제 구현을 확인한다. 기존 서버의 RPi4 이전이나 새 하드웨어 구매는 요청 범위가 아니다.
+범위/후속: 기존 웹의 실제 모니터 가독성 확인부터 작게 제안하고 전용 조회·자동 갱신·시작/복구를 분리한다. 칸반은 선행조건이 아니다.
+열린 질문: Q-080의 표시 정보·열람 대상·인증 주체/유지·조작 권한·갱신/끊김 처리. 모니터·기기·입력 장치 조건은 확인 전이다.
+수용/검증: Android에서 바뀐 업무가 합의 방식으로 웹에 반영되고 인증 만료·오래된 정보·연결 끊김을 구별한다. 긴 제목·복수 담당·빈 상태·가구 권한을 검증한다.
+문서/운영: §8.8에 따라 연결·로그인·자동 실행(선택 시)·전원·화면 복구·업데이트 가이드를 준비한다. 무인증 공개는 전제하지 않는다.
+배포 후 확인: 모니터 접속→표시 범위 확인→Android 변경 반영→망 끊김/복구→로그인 만료/재인증과 재시작 후 복구를 선택 범위에 맞춰 확인한다.
+AI-DLC로 필요한 결정과 가장 작은 실험 계획부터 제안해줘.
+```
+
+
+#### 사용 서비스와 개발·테스트 build 분리 — DS-030
+
+```text
+사용자가 다음 작업으로 선택한 Notify Me DS-030(D-105)을 별도 AI-DLC 작업으로 시작해줘. 먼저 AGENTS.md·AGENT.md·docs/decision-register.md·docs/00-master-design.md, docs/09-feature-design-coverage-and-backlog.md의 DS-030·§8.8, docs/06-deployment-and-operations.md의 §7 실제 점검부터 읽어줘.
+문제/목표: 사용 서비스의 Node 실행 파일과 Caddy root가 개발 checkout의 dist를 공유해 npm run build만으로 사용자 웹 화면이 바뀐다. 개발/테스트 검증이 사용 중인 릴리스에 영향을 주지 않게 한다.
+기존 기준/위치: D-070·D-077, DS-008·DS-015, F-OPS-005, 실제 user systemd notify-me/notify-me-proxy, Caddy root, Vite dist/web, API webRoot, 테스트 fixture의 임시 DB·dist/server 사용을 대조한다. 환경 파일의 비밀값·DB 내용은 출력하지 않는다.
+이번 범위: 별도 검증 작업 복사본/산출물과 고정 사용 릴리스 경로, 명시적 웹/API 버전 전환·복구의 최소 계획. 실제 DB·계정·주소·보호 키·권위 볼륨·백업을 유지한다. 후속 자동 배포·인프라 확대는 자동 포함하지 않는다.
+결정/검토 항목: 실제 사용자 화면은 DS-027 반영·실기기 승인 D-104 상태다. 현재 버전을 지우거나 과거 dist로 임의 복원하지 않는다. 릴리스 경로·서비스 권한·변경 중 가용성·동일 버전 확인·rollback을 설계한다. 운영 서비스 전환은 구체 계획과 복구 절차를 준비한 뒤 사용자 승인 범위에서 수행한다.
+수용/검증: 별도 작업 복사본에서 build·관련 unit/API/E2E를 수행한 전후 사용 web asset hash·서비스 실행 경로·DB 대상이 불변인지 확인한다. 승인된 전환에서는 웹/API 버전 일치·기동·기존 데이터 접근·이전 릴리스 복구를 검증한다. 실사용 데이터로 자동 테스트하지 않는다.
+문서/운영: 운영 §7, AGENT.md의 임시 제약, deploy 가이드·릴리스 전환/복구 절차·ID 추적을 갱신한다. 확인되기 전 제약을 제거하지 않는다.
+배포 후 사용자 확인: 평소 주소에서 로그인·기존 목록·DS-027 표시 확인→다른 작업 복사본의 build 후 화면 버전 불변 확인→적용 버전·rollback 경로 확인. destructive 데이터 조작 없이 진행한다.
+미커밋 변경과 다른 세션의 작업을 보존하고 완료된 온보딩 intent를 재개하지 마. 먼저 읽기 전용 현황 재확인과 최소 AI-DLC 계획을 제안해줘. 공유 사용 dist에서 build나 verify:u1을 실행하거나 서비스·프록시를 임의 변경하지 마. 결과는 실제 변경·대상 버전·검증 명령/결과·미수행·전환/복구 근거·후속 작업으로 반환해줘.
+```
+
+
+#### 로그인 유지·복원의 원인 분석과 첫 변경 — DS-032
+
+```text
+Notify Me DS-032를 AI-DLC 작업으로 검토해줘. AGENTS.md·AGENT.md, docs/decision-register.md·docs/00-master-design.md, docs/09-feature-design-coverage-and-backlog.md의 DS-032·§8.8과 Q-083, 온보딩·보안·테스트 설계를 먼저 읽어줘.
+문제/목표: 브라우저 재방문 때 로그인을 반복하는 불편을 줄이고 앱 재실행도 확인한다. 브라우저 증상은 사용자 관찰이며 앱의 같은 증상은 아직 우려다.
+기존 기준/위치: D-024·D-052, F-ACC-001/002, DS-003. App loadConfig/activateSession, client openSession의 Firebase inMemoryPersistence, AuthService의 12시간 세션과 identity/cookie/authTime 대조, Android NativeApi·ProtectedState·signedIn 복원 경로.
+이번 범위/후속: D-107·D-109로 선택된 개인 기기 웹/Android의 최대 30일 로그인 유지와 유효 세션 복원을 구현한다. 새로고침·브라우저/앱 재실행·기간 만료·통신 실패를 구분한다. 무기한 연장·공유 모니터 정책·새 신뢰 기기 UI는 후속이며 자동 포함하지 않는다.
+결정/열린 질문: Q-083은 D-109로 해결됐다. 개인 기기 로그인은 최대 30일이며 명시적 로그아웃·접근 회수는 그 전에 효력을 갖는다. 기존 Google/Firebase·가구 권한을 유지한다. SDK 인증 상태와 서버 세션을 함께 복원하고 임의 토큰 localStorage 저장이나 cookie 검사 생략으로 해결하지 않는다. 필요한 기술 선택은 근거와 검증 계획을 작성하고 새 제품 정책이 필요한 경우만 질문한다.
+수용/검증: 합의한 재진입에서 계정·세션이 복원되고 다른 계정과 섞이지 않으며 만료·회수·로그아웃·오프라인을 구분한다. 초대·최초 관리자 설정·기기 자료 정리와 비밀 비노출을 검증한다. synthetic 인증·임시 DB의 unit/API/UI와 실제 Android 복원 확인을 구분한다.
+문서/운영: 온보딩·docs/07·docs/08·ID 추적·사용자 로그인/로그아웃 안내, 저장 변경 시 호환·복구 절차를 갱신한다.
+배포 후 확인: 브라우저 로그인→새로고침→종료/재방문, 앱 로그인→재실행, 명시적 로그아웃→재방문을 합의 기간 안/밖에서 확인한다. 실사용 계정으로 자동 테스트하지 않는다.
+분리된 작업 복사본·공간 예산에서 검증하고 기존 고정 릴리스·다른 세션 변경을 보존해줘. 원인·최소 범위·필요 결정부터 계획을 제안해줘.
+```
+
+#### Android 홈 화면의 최소 위젯 — DS-033
+
+```text
+Notify Me DS-033을 AI-DLC 작업으로 검토해줘. AGENTS.md·AGENT.md, docs/decision-register.md·docs/00-master-design.md, docs/09-feature-design-coverage-and-backlog.md의 DS-033·DS-032·§8.8과 Q-084, 클라이언트·보안·테스트 설계를 읽어줘.
+문제/목표: Android 홈에서 앱을 열지 않고 업무를 파악하고 필요한 업무로 진입하게 한다. 웹 바로가기·RPi 모니터 DS-026은 별도다.
+기존 기준/위치: D-052·D-101, F-CLI-002/003·F-LIST-005, Android app/src/main·NativeApi·ProtectedState·DeviceSchedule·업무 조회. 위젯 구현이 있다고 가정하지 않는다.
+이번 범위/후속: D-107·D-110으로 선택된 내 미완료 할 일 조회와 누르면 앱으로 이동하는 첫 Android 위젯을 구현한다. 가족 전체·직접 완료·복수 위젯 구성·꾸미기는 후속이며 자동 포함하지 않는다.
+결정/열린 질문: Q-084는 D-110으로 해결됐다. 내 미완료 조회·앱 진입만 포함하며 직접 쓰기는 제외한다. 크기·갱신·오래된 정보 안내는 기술 설계에서 구체화하고 만료/로그아웃·구성원 제거의 기존 권한을 보존한다. DS-032 다음 순서로 인증 기반을 확인한다. 새 제품 정책이 필요한 경우만 질문한다.
+수용/검증: 홈 위젯 추가/제거·합의된 업무 표시·올바른 계정/앱 화면 진입, 담당/완료 변경·오프라인/만료/회수·정보 노출을 검증한다. 직접 쓰기를 선택하면 권한·중복·revision·완료 검증 회귀도 포함한다. 실제 launcher·크기·갱신·재시작 시험과 JVM/격리 API 결과를 구분한다.
+문서/운영: native 경계·데이터/캐시·설정/보안·위젯 추가/제거/갱신/로그아웃 안내와 검증·추적표를 갱신한다. 새 권한·라이브러리·전력/통신 영향은 선택 근거를 준비한다.
+배포 후 확인: 홈에서 추가→업무 확인→앱 진입→앱에서 완료한 결과 반영→통신 끊김/로그아웃 시 표시→제거를 합의 범위대로 확인한다.
+D-110을 범위 기준으로 최소 사용 사례와 AI-DLC 계획부터 작성하고 선택된 작업을 진행해줘. 고정 릴리스와 분리된 작업 공간에서 검증해줘.
+```
+
+### 8.10 2026-12-02 인계 검토와 다음 추천
+
+DS-030 완료 근거·잔여 검증은 해당 DS 원문으로 연결했다. 다음 추천은 [DS-016](#ds-016) 카드 요청자·담당자 표시다. `D-100`의 가족 업무 파악 가치에 직접 맞고 현재 목록 코드에는 아직 관계 정보가 없으며 상세 조회로 이동해야 한다. 기존 members·requesterId·assigneeIds를 재사용하는 작은 화면 변경부터 검토한다. 현재 기본 보기·기한 섹션·정렬·권한은 유지한다. 아직 이번 항목의 착수·새 범위를 사용자 승인으로 기록하지 않는다.
+
+후속 후보는 [DS-019](#ds-019) 가족 전체 보기 가독성, [DS-028](#ds-028) 상세 동작 구획이며 각각 독립 검증한다. DS-016은 새 데이터 모델·상시 서비스·외부 비용 없이 작게 진행할 수 있는 것으로 추정한다. 다만 실제 build는 작업 복사본과 공간 예산을 확보한 뒤 수행한다. 현재 약 1.76GiB만 남아 최소 격리 build 예산보다 작으므로 새 build·의존물 복사를 시작하지 않는다.
+
+사용자는 반복 승인 부담과 기술 검토 위임 의사를 밝혔다. 일반 단계의 승인·진행 판단까지 위임할지 기술 검토만 위임할지는 Q-082로 확인 중이다. 이 요청만으로 사용자 승인 행세를 하거나 기존 AI-DLC 승인 설정·공유 cursor를 변경하지 않는다.
+
+
+2026-12-02 공간 확보 후속: 사용자 승인 범위의 캐시만 제거해 여유 약 6.00GiB를 확인했다. 이전 약 1.76GiB 부족 상태는 당시 점검 이력이며 현재 값은 운영 §7.5를 기준으로 한다. DS-016 구현·AI-DLC 신규 작업은 이 정리 명령에 포함하지 않았다.
+
+
+### 8.11 2026-12-03 실제 사용 제보와 추천
+
+추가 제보는 DS-031 홈 이동, DS-032 로그인 유지·복원, DS-033 Android 위젯으로 분류했다. 원문은 [세션 13](./interviews/2026-12-03-session-13.md)에 보존한다. 이 등록은 사용자 제안의 기록이며 새 상태·권한·세션 기간·전체 구현 범위 승인이 아니다. 기존 Q-082의 검토/승인 위임 범위도 열린 채로 유지한다.
+
+작은 변경의 첫 후보는 DS-031 제목 홈 링크다. 일상 불편의 해결 우선도는 DS-032가 높으므로, 홈 링크 다음에는 카드 정보 DS-016에 앞서 로그인 복원 원인을 좁히는 것을 추천한다. DS-032는 인증 경계가 있으므로 단순 UI 작업처럼 즉시 장기 유지 설정을 바꾸지 않는다. DS-033은 로그인/조회 기반 위에 최소 읽기 위젯부터 별도 AI-DLC로 구체화한다. 현재 후보 순서이며 사용자 선택 전 실행 순서를 확정하지 않는다.
+
+
+2026-12-03 후속 선택: 사용자가 D-107로 DS-031→DS-032→DS-033의 진행을 승인했고 D-108로 범위 안 기술 수행을 맡겼다. 위 §8.11의 ‘사용자 선택 전’ 표현은 최초 추천 당시 이력이며 현재 선택 상태는 각 DS를 따른다. 필요한 기간·위젯 정책 질문 Q-083/084만 대기하며 독립 작업은 계속 수행한다.
+
+
+2026-12-03 정책 선택 후속: Q-083은 D-109(개인 기기 최대30일 유지), Q-084는 D-110(내 미완료 조회·앱 이동 위젯)으로 해결됐다. 앞선 인터뷰·추천안의 미결정 표기는 당시 이력이며 현재 범위는 등록부와 각 DS의 상태를 따른다. 기존 홈 검증은 연결 종료 후 결과/프로세스를 먼저 확인해 미확인 실행을 통과로 바꾸지 않는다.
