@@ -1746,5 +1746,34 @@
         "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/code-generation/code-summary.md"
       }
     ]
+  },
+  {
+    "id": "261203-persistent-login/code-generation/20261206-032815319204",
+    "intent": "261203-persistent-login",
+    "stage": "code-generation",
+    "stage_title": "Code Generation",
+    "created_at": "2026-12-06T03:28:15.319204+00:00",
+    "next_stage": "Build and Test",
+    "summary": "웹 인증 경계 보완 및 타깃106개 통과. Android 재시도·세대 전달·컴파일 결함 보완이 필요하며 전체 CI·실기기는 미확인.",
+    "files": [
+      {
+        "title": "로그인 유지 구현 계획",
+        "summary": "- Builds: 개인 웹·Android의 정확한30일 로그인 유지와 검증된 재실행 복원, 안전한 로그아웃.",
+        "url": "/reviews/261203-persistent-login/code-generation/20261206-032815319204/01-code-generation-plan/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/code-generation/code-generation-plan.md"
+      },
+      {
+        "title": "로그인 유지 구현의 검증 명령",
+        "summary": "모든 명령의 working directory는 프로젝트의 ds030-work/login/source/ 독립 작업 복사본이다. 공유 checkout·fixed release에서 실행하지 않는다. 임시 SQLite·fake provider·별도 포트만 사용하고 환경 파일 전체·DB·실사용 자격은 출력하지 않는다. 코드/...",
+        "url": "/reviews/261203-persistent-login/code-generation/20261206-032815319204/02-unit-test-instructions/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/code-generation/unit-test-instructions.md"
+      },
+      {
+        "title": "개인 기기 로그인 유지 구현 결과",
+        "summary": "개인 브라우저·Android의 로그인 유지 후보를 구현했다. 새 명시적 일반 로그인은 정확30일이며, 자동 복원은 기존 세션을 검증할 뿐 발급·만료 연장을 하지 않는다. 서버 확인 전에는 업무를 숨기고, 로그아웃·계정 변경보다 오래된 응답과 정리 작업이 새 신원을 되살리거나 삭제하지 않도록 했다.",
+        "url": "/reviews/261203-persistent-login/code-generation/20261206-032815319204/03-code-summary/",
+        "source_path": "aidlc/spaces/default/intents/261203-persistent-login/construction/code-generation/code-summary.md"
+      }
+    ]
   }
 ]
