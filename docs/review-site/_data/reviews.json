@@ -2074,5 +2074,46 @@
         "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/requirements-analysis/reviews/review-01.md"
       }
     ]
+  },
+  {
+    "id": "261209-theme-presets-settings/user-stories/20261209-102241998093",
+    "intent": "261209-theme-presets-settings",
+    "stage": "user-stories",
+    "stage_title": "User Stories",
+    "created_at": "2026-12-09T10:22:41.998093+00:00",
+    "next_stage": "Refined Mockups",
+    "summary": "승인된 네 프리셋과 USER 저장 범위를 한 persona, 세 사용자 흐름, 아홉 수용 시나리오로 정리했습니다. 독립 제품 검토에서 새 지적 사항이 없고 추적 검사를 통과했습니다. 제품 구현·테스트·운영 배포는 아직 진행하지 않았습니다.",
+    "files": [
+      {
+        "title": "네 프리셋 테마의 사용자 이야기",
+        "summary": "현재 기본+A/B/C 네 프리셋과 USER 저장·로그인/설정 재조회 적용이 승인된 범위다. [요구사항](../requirements-analysis/requirements.md), [질문·실제 답변](../requirements-analysis/requirements-analysis-questions.md), [pe...",
+        "url": "/reviews/261209-theme-presets-settings/user-stories/20261209-102241998093/01-stories/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/user-stories/stories.md"
+      },
+      {
+        "title": "테마 기능의 사용자",
+        "summary": "- 역할: 본인 계정의 표시 선호를 선택하는 사람. 가구 업무에서는 요청자나 담당자일 수 있으며 테마 권한은 ADMIN 역할이 아니라 본인 USER 설정 소유에서 나온다.",
+        "url": "/reviews/261209-theme-presets-settings/user-stories/20261209-102241998093/02-personas/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/user-stories/personas.md"
+      },
+      {
+        "title": "테마 사용자 이야기의 필요성",
+        "summary": "Execute. 네 프리셋 선택과 USER 저장은 사용자에게 보이는 기능 확장이다. CSS 정리만 수행하는 순수 리팩토링이 아니므로 실제 선택·저장·재방문·실패 흐름으로 요구사항을 연결한다.",
+        "url": "/reviews/261209-theme-presets-settings/user-stories/20261209-102241998093/03-user-stories-assessment/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/user-stories/user-stories-assessment.md"
+      },
+      {
+        "title": "테마 사용자 이야기 계획",
+        "summary": "기존 결정 D-101의 Android 주 사용·웹 조회와 D-125의 USER 설정을 바탕으로 자신의 표시 선호를 관리하는 로그인 사용자 한 persona를 사용한다. 가구 관리자는 별도 persona나 테마 강제 권한으로 추가하지 않는다. 이름·나이·숙련도·기기 모델 등 확인되지 않은 속성은 만들지 않는다.",
+        "url": "/reviews/261209-theme-presets-settings/user-stories/20261209-102241998093/04-user-stories-questions/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/user-stories/user-stories-questions.md"
+      },
+      {
+        "title": "Review 01",
+        "summary": "Verdict: READY",
+        "url": "/reviews/261209-theme-presets-settings/user-stories/20261209-102241998093/05-review-01/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/user-stories/reviews/review-01.md"
+      }
+    ]
   }
 ]
