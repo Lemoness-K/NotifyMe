@@ -2045,5 +2045,34 @@
         "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/practices-discovery/practices-discovery-questions.md"
       }
     ]
+  },
+  {
+    "id": "261209-theme-presets-settings/requirements-analysis/20261209-082946311874",
+    "intent": "261209-theme-presets-settings",
+    "stage": "requirements-analysis",
+    "stage_title": "Requirements Analysis",
+    "created_at": "2026-12-09T08:29:46.311874+00:00",
+    "next_stage": "User Stories",
+    "summary": "현재 기본+A/B/C 네 프리셋과 USER 저장·로그인/재조회 적용을 요구사항으로 정리했습니다. 독립 제품 검토는 진행 가능이며 저장 전 선택의 화면 이탈·세션 종료 처리에 관한 경미한 후속 설계 의견 1건이 있습니다. 제품 구현과 운영 배포는 아직 진행하지 않았습니다.",
+    "files": [
+      {
+        "title": "네 가지 테마와 계정별 설정의 요구사항",
+        "summary": "가족의 할 일을 읽고 처리하는 기존 UI의 담백함을 유지하면서 단조로움을 줄이고, 사용자가 선호하는 화면을 앱과 웹에서 일관되게 사용할 수 있게 한다. 현재 초록색 기본 테마를 보존하고 A 아이보리/벽돌색·B 흰색/잉크 블루·C 크림색/골든 옐로를 선택 가능한 프리셋으로 추가한다. 테마 설정의 소유는 USER이며,...",
+        "url": "/reviews/261209-theme-presets-settings/requirements-analysis/20261209-082946311874/01-requirements/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/requirements-analysis/requirements.md"
+      },
+      {
+        "title": "네 가지 테마의 요구사항 질문",
+        "summary": "현재 기본+A/B/C 네 프리셋과 선택 설정은 D-123으로 승인됐다. 이 질문은 기존 Q-079의 남은 저장 소유·동기화 범위를 확인했다. 기준 상태는 [결정 등록부](../../../../../../../docs/decision-register.md#질문-id-이력), 질문 원문은 [세션 16](../../../...",
+        "url": "/reviews/261209-theme-presets-settings/requirements-analysis/20261209-082946311874/02-requirements-analysis-questions/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/requirements-analysis/requirements-analysis-questions.md"
+      },
+      {
+        "title": "Review 01",
+        "summary": "Verdict: READY",
+        "url": "/reviews/261209-theme-presets-settings/requirements-analysis/20261209-082946311874/03-review-01/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/requirements-analysis/reviews/review-01.md"
+      }
+    ]
   }
 ]
