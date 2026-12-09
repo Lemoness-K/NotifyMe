@@ -2004,5 +2004,46 @@
         "source_path": "aidlc/spaces/default/codekb/toyproj_notify_me/reverse-engineering-timestamp.md"
       }
     ]
+  },
+  {
+    "id": "261209-theme-presets-settings/practices-discovery/20261209-034451608098",
+    "intent": "261209-theme-presets-settings",
+    "stage": "practices-discovery",
+    "stage_title": "Practices Discovery",
+    "created_at": "2026-12-09T03:44:51.608098+00:00",
+    "next_stage": "Requirements Analysis",
+    "summary": "기존 TDD·전체 line coverage 80%·운영과 분리된 검증을 유지하고 위임 실행과 메인 검토 원칙을 반영했습니다. 새 제품 정책과 테마 저장 소유는 확정하지 않았습니다.",
+    "files": [
+      {
+        "title": "테마 작업의 개발 실천",
+        "summary": "상태: 메인 에이전트 검토 의견을 반영한 단계 검토용 산출물. 기존 확정 실천을 현재 작업에 대조했으며, 이 문서 자체가 새 제품 정책이나 운영 전환의 승인을 뜻하지 않는다. 근거와 관찰 한계는 [evidence.md](evidence.md)에 둔다.",
+        "url": "/reviews/261209-theme-presets-settings/practices-discovery/20261209-034451608098/01-team-practices/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/practices-discovery/team-practices.md"
+      },
+      {
+        "title": "기존 사용자 제약의 재확인",
+        "summary": "상태: 단계 검토용 산출물. 아래 항목은 `AGENT.md`와 최신 `AGENTS.md`, 기존 확정 결정의 명시적 제약을 요약한다. 이번 정적 조사에서 AI가 제안한 새 규칙이 아니다. 원본·근거는 [evidence.md](evidence.md)에 연결한다.",
+        "url": "/reviews/261209-theme-presets-settings/practices-discovery/20261209-034451608098/02-discovered-rules/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/practices-discovery/discovered-rules.md"
+      },
+      {
+        "title": "개발 실천의 근거와 조사 한계",
+        "summary": "2026-12-09 KST, `261209-theme-presets-settings`의 Practices Discovery 결과다. 단독 릴리스 담당자가 기존 팀 실천과 정적 근거를 대조하고 메인 에이전트의 문서 검토 의견을 반영했다. 현재 단계의 supportagents가 비어 있어 별도 기여 파일·독립 지원 검토...",
+        "url": "/reviews/261209-theme-presets-settings/practices-discovery/20261209-034451608098/03-evidence/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/practices-discovery/evidence.md"
+      },
+      {
+        "title": "Practices Discovery Timestamp",
+        "summary": "Discovered: 2026-12-09T03:42:41Z at commit 63acbc1ebd82a58862fefd55f28f7005def0409d",
+        "url": "/reviews/261209-theme-presets-settings/practices-discovery/20261209-034451608098/04-practices-discovery-timestamp/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/practices-discovery/practices-discovery-timestamp.md"
+      },
+      {
+        "title": "기존 실천의 인터뷰 필요성 점검",
+        "summary": "상태: 추가 인터뷰 질문 없음. [근거](evidence.md)의 다섯 영역은 기존 사용자 지시·확정 팀 실천과 현재 정적 설정으로 확인했다.",
+        "url": "/reviews/261209-theme-presets-settings/practices-discovery/20261209-034451608098/05-practices-discovery-questions/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/practices-discovery/practices-discovery-questions.md"
+      }
+    ]
   }
 ]
