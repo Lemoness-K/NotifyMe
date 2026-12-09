@@ -3,7 +3,8 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ page.title | default: site.title | escape }}</title>
+    {% assign browser_title = page.title | default: site.title %}
+    <title>{% include ko-label.html value=browser_title %}</title>
     <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
   </head>
   <body>

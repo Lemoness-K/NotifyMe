@@ -2115,5 +2115,52 @@
         "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/user-stories/reviews/review-01.md"
       }
     ]
+  },
+  {
+    "id": "261209-theme-presets-settings/refined-mockups/20261209-124819562059",
+    "intent": "261209-theme-presets-settings",
+    "stage": "refined-mockups",
+    "stage_title": "상세 화면 시안",
+    "created_at": "2026-12-09T12:48:19.562059+00:00",
+    "next_stage": "Domain Design",
+    "summary": "네 프리셋의 설정·목록·상세 시안과 저장·실패·계정 경계를 정리했습니다. 합성 시안 검증을 통과했으며 재진입 선택 보호와 변경 없는 저장 조건 두 항목은 제품 구현 전 보완할 후속입니다. 제품 구현·배포 완료가 아닙니다.",
+    "files": [
+      {
+        "title": "네 프리셋 테마 상세 화면 시안",
+        "summary": "[요구사항](../requirements-analysis/requirements.md), [사용자 이야기](../user-stories/stories.md), [개발 실천](../practices-discovery/team-practices.md)을 입력으로 기존 개인 설정과 공유 화면을 구체화했다. classic...",
+        "url": "/reviews/261209-theme-presets-settings/refined-mockups/20261209-124819562059/01-mockups/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/refined-mockups/mockups.md"
+      },
+      {
+        "title": "테마 설정 상호작용 명세",
+        "summary": "[사용자 이야기](../user-stories/stories.md)의 US1.1·US1.2·US1.3과 [요구사항](../requirements-analysis/requirements.md), [개발 실천](../practices-discovery/team-practices.md)을 따른다. [화면 시안](mocku...",
+        "url": "/reviews/261209-theme-presets-settings/refined-mockups/20261209-124819562059/02-interaction-spec/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/refined-mockups/interaction-spec.md"
+      },
+      {
+        "title": "테마와 기존 디자인 체계의 대응",
+        "summary": "[화면 시안](mockups.md)·[상호작용](interaction-spec.md)은 [요구사항](../requirements-analysis/requirements.md), [사용자 이야기](../user-stories/stories.md), [개발 실천](../practices-discovery/team-pra...",
+        "url": "/reviews/261209-theme-presets-settings/refined-mockups/20261209-124819562059/03-design-system-mapping/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/refined-mockups/design-system-mapping.md"
+      },
+      {
+        "title": "테마 시안 접근성과 검증 점검표",
+        "summary": "[요구사항](../requirements-analysis/requirements.md), [사용자 이야기](../user-stories/stories.md), [개발 실천](../practices-discovery/team-practices.md)에 따라 [화면](mockups.md)·[상호작용](interactio...",
+        "url": "/reviews/261209-theme-presets-settings/refined-mockups/20261209-124819562059/04-accessibility-checklist/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/refined-mockups/accessibility-checklist.md"
+      },
+      {
+        "title": "테마 화면 시안의 설계 판단",
+        "summary": "D-123의 네 프리셋과 D-125의 USER 저장·로그인/설정 재조회 적용, 승인된 사용자 이야기 US-007~009를 유지한다. [요구사항](../requirements-analysis/requirements.md), [사용자 이야기](../user-stories/stories.md), [개발 실천](../pra...",
+        "url": "/reviews/261209-theme-presets-settings/refined-mockups/20261209-124819562059/05-refined-mockups-questions/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/refined-mockups/refined-mockups-questions.md"
+      },
+      {
+        "title": "Review 01",
+        "summary": "Verdict: READY",
+        "url": "/reviews/261209-theme-presets-settings/refined-mockups/20261209-124819562059/06-review-01/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/refined-mockups/reviews/review-01.md"
+      }
+    ]
   }
 ]

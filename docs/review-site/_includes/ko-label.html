@@ -1,0 +1,13 @@
+{%- assign raw_label = include.value | default: '' -%}
+{%- assign translated_label = site.data.stage_labels_ko[raw_label] -%}
+{%- if translated_label -%}
+  {{- translated_label | escape -}}
+{%- else -%}
+  {%- assign label_parts = raw_label | split: ' ' -%}
+  {%- assign review_digits = label_parts[1] | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9' -%}
+  {%- if label_parts.size == 2 and label_parts[0] == 'Review' and label_parts[1] != '' and review_digits == '' -%}
+    {{- site.data.stage_labels_ko.Review | escape }} {{ label_parts[1] | escape -}}
+  {%- else -%}
+    {{- raw_label | escape -}}
+  {%- endif -%}
+{%- endif -%}
