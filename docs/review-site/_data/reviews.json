@@ -2250,5 +2250,58 @@
         "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/units-generation/reviews/review-01.md"
       }
     ]
+  },
+  {
+    "id": "261209-theme-presets-settings/delivery-planning/20261210-222908690050",
+    "intent": "261209-theme-presets-settings",
+    "stage": "delivery-planning",
+    "stage_title": "개발·검증 계획",
+    "created_at": "2026-12-10T22:29:08.690050+00:00",
+    "next_stage": "Functional Design",
+    "summary": "U1의 구현·검증 순서, 담당, 완료 조건, 위험과 환경 의존을 정리했습니다. 문서 추적 감사에서 누락은 없었고 검증 명령의 사용자 승인과 공식 등록을 완료했습니다. 고정 소스·입력·도구 준비와 실제 제품 구현·검증은 후속입니다.",
+    "files": [
+      {
+        "title": "테마 구현·검증 계획",
+        "summary": "2026-12-11(Asia/Seoul) 기준 계획 초안이다. Bolt는 동작하는 결과를 만들고 검증하는 한 번의 작업 묶음이며, 이번에는 승인된 U1 하나를 한 묶음으로 구현한다. 사용자 `018f7784`가 완료 검증 호출문을 승인했고 공식 등록을 마쳤다. 이 계획의 단계 승인·제품 구현·검증·운영 전환 완료를...",
+        "url": "/reviews/261209-theme-presets-settings/delivery-planning/20261210-222908690050/01-bolt-plan/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/delivery-planning/bolt-plan.md"
+      },
+      {
+        "title": "테마 작업 담당과 검토 책임",
+        "summary": "Bolt는 동작하는 결과를 만들고 검증하는 한 번의 작업 묶음이다. 이번 묶음은 [U1 정의](../units-generation/unit-of-work.md)의 `u1-account-themes` 하나이며 [전체 계획](bolt-plan.md)을 따른다. 별도 팀 구성 단계가 없는 classic이므로 구현 담당은...",
+        "url": "/reviews/261209-theme-presets-settings/delivery-planning/20261210-222908690050/02-team-allocation/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/delivery-planning/team-allocation.md"
+      },
+      {
+        "title": "테마 작업의 위험과 진행 근거",
+        "summary": "Bolt는 동작하는 결과를 만들고 검증하는 한 번의 작업 묶음이다. [의존 원본](../units-generation/unit-of-work-dependency.md)의 새 단위는 U1 하나이므로 묶음 간 우선순위나 의존 순서의 경쟁은 없다. 허구의 가치·긴급도 점수나 별도 중요 경로를 계산하지 않는다.",
+        "url": "/reviews/261209-theme-presets-settings/delivery-planning/20261210-222908690050/03-risk-and-sequencing-rationale/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/delivery-planning/risk-and-sequencing-rationale.md"
+      },
+      {
+        "title": "테마 작업의 환경·승인 의존",
+        "summary": "Bolt는 동작하는 결과를 만들고 검증하는 한 번의 작업 묶음이다. 이번에는 U1 하나이며 새 외부 파트너·외부 데이터 공급·다른 팀 인계는 없다. 기존 Firebase·SQLite·React·도구 사용과 실제 실행 환경·승인은 아래처럼 구분한다. 별도 연동 서비스나 비용을 추가하지 않는다.",
+        "url": "/reviews/261209-theme-presets-settings/delivery-planning/20261210-222908690050/04-external-dependency-map/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/delivery-planning/external-dependency-map.md"
+      },
+      {
+        "title": "테마 구현·검증 계획의 판단과 확인 상태",
+        "summary": "[승인된 U1](../units-generation/unit-of-work.md), [의존 구조](../units-generation/unit-of-work-dependency.md), [세 사용자 흐름](../user-stories/stories.md), [요구사항](../requirements-analysis/r...",
+        "url": "/reviews/261209-theme-presets-settings/delivery-planning/20261210-222908690050/05-delivery-planning-questions/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/delivery-planning/delivery-planning-questions.md"
+      },
+      {
+        "title": "Inception 문서 연결 감사",
+        "summary": "Verdict: PASS",
+        "url": "/reviews/261209-theme-presets-settings/delivery-planning/20261210-222908690050/06-phase-check-inception/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/verification/phase-check-inception.md"
+      },
+      {
+        "title": "완료 검증 명령의 범위와 준비 상태",
+        "summary": "2026-12-11(Asia/Seoul)에 사용자 `018f7784`가 이전 검증 명령을 승인했고, 보호된 응답 기록과 공식 설정을 완료했다. [명령 파일](../verification-command.txt)에 적은 기존 `scripts/ds030-verify-isolated.mjs` 호출문을 U1 완료 검증에 사용...",
+        "url": "/reviews/261209-theme-presets-settings/delivery-planning/20261210-222908690050/07-verification-command-context/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/verification/verification-command-context.md"
+      }
+    ]
   }
 ]
