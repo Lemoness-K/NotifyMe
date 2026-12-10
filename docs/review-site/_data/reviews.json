@@ -2162,5 +2162,46 @@
         "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/refined-mockups/reviews/review-01.md"
       }
     ]
+  },
+  {
+    "id": "261209-theme-presets-settings/domain-design/20261210-115353619126",
+    "intent": "261209-theme-presets-settings",
+    "stage": "domain-design",
+    "stage_title": "도메인 설계",
+    "created_at": "2026-12-10T11:53:53.619126+00:00",
+    "next_stage": "Units Generation",
+    "summary": "기존 인증·설정·공유 UI와 순수 테마 정의의 네 책임 경계 및 상태 소유를 정리했습니다. 세 사용자 흐름의 추적과 구조 검증을 통과했고 독립 검토의 새 지적 사항은 없습니다. 실제 제품 구현·배포는 미착수입니다.",
+    "files": [
+      {
+        "title": "계정별 테마의 도메인 경계",
+        "summary": "[요구사항](../requirements-analysis/requirements.md), [사용자 이야기](../user-stories/stories.md), [기존 아키텍처](../../../../codekb/toyprojnotifyme/architecture.md), [기존 컴포넌트](../../../../cod...",
+        "url": "/reviews/261209-theme-presets-settings/domain-design/20261210-115353619126/01-components/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/domain-design/components.md"
+      },
+      {
+        "title": "계정 테마 경계의 결정 색인",
+        "summary": "상태는 제안이다. 전역 번호의 단일 원본은 [ADR-042](../../../../../../../docs/decisions/ADR-042-account-theme-boundaries.md)이며 이 문서는 현재 단계에 적용하는 요약과 후속만 관리한다. 기존 ADR 번호를 단계 내부에서 재사용하지 않는다. 관련 설계는...",
+        "url": "/reviews/261209-theme-presets-settings/domain-design/20261210-115353619126/02-decisions/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/domain-design/decisions.md"
+      },
+      {
+        "title": "ADR-042 계정별 테마의 정의·저장·화면 수명 경계",
+        "summary": "- 상태: 제안 초안 (Proposed). 독립 검토와 단계 승인 전의 기술 설계안이며 승인된 사용자 정책·구현 완료 기록이 아니다.",
+        "url": "/reviews/261209-theme-presets-settings/domain-design/20261210-115353619126/03-adr-042-account-theme-boundaries/",
+        "source_path": "docs/decisions/ADR-042-account-theme-boundaries.md"
+      },
+      {
+        "title": "테마 도메인 설계 판단과 질문 상태",
+        "summary": "[요구사항](../requirements-analysis/requirements.md)·[사용자 이야기](../user-stories/stories.md)·[승인된 상세 시안](../refined-mockups/mockups.md)을 기준으로 한다. 기존 Guide me 방식을 유지하며 반복 선택을 요청하지 않는다....",
+        "url": "/reviews/261209-theme-presets-settings/domain-design/20261210-115353619126/04-domain-design-questions/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/domain-design/domain-design-questions.md"
+      },
+      {
+        "title": "Review 01",
+        "summary": "Verdict: READY",
+        "url": "/reviews/261209-theme-presets-settings/domain-design/20261210-115353619126/05-review-01/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/domain-design/reviews/review-01.md"
+      }
+    ]
   }
 ]
