@@ -2203,5 +2203,52 @@
         "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/domain-design/reviews/review-01.md"
       }
     ]
+  },
+  {
+    "id": "261209-theme-presets-settings/units-generation/20261210-131927105156",
+    "intent": "261209-theme-presets-settings",
+    "stage": "units-generation",
+    "stage_title": "개발 단위 구성",
+    "created_at": "2026-12-10T13:19:27.105156+00:00",
+    "next_stage": "Contract Design",
+    "summary": "승인된 계획대로 기존 앱에 포함되는 통합 개발 단위 U1 하나를 정의했습니다. 사용자 흐름 3개와 수용 시나리오 9개의 연결 및 의존 구조 검증을 통과했고 독립 검토의 새 지적 사항은 없습니다. 제품 구현·배포는 아직 미착수입니다.",
+    "files": [
+      {
+        "title": "계정별 테마의 개발 단위",
+        "summary": "사용자 b1b684fe가 승인한 [구성 계획](decomposition-plan.md)을 그대로 구체화했다. 계획 승인과 이번 단계·구현·제품 검증·배포 완료는 구분한다. [도메인 컴포넌트](../domain-design/components.md)·[결정 색인](../domain-design/decisions.md)...",
+        "url": "/reviews/261209-theme-presets-settings/units-generation/20261210-131927105156/01-unit-of-work/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/units-generation/unit-of-work.md"
+      },
+      {
+        "title": "테마 개발 단위의 의존 구조",
+        "summary": "[승인된 구성 계획](decomposition-plan.md)과 [단위 정의](unit-of-work.md)의 U1·`u1-account-themes`·kind `service`·규모 M을 유지한다. [도메인 컴포넌트](../domain-design/components.md)·[결정 색인](../domain-desi...",
+        "url": "/reviews/261209-theme-presets-settings/units-generation/20261210-131927105156/02-unit-of-work-dependency/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/units-generation/unit-of-work-dependency.md"
+      },
+      {
+        "title": "테마 이야기와 개발 단위 연결",
+        "summary": "[사용자 이야기](../user-stories/stories.md)의 실제 US1.1·US1.2·US1.3을 [단위 정의](unit-of-work.md)의 U1에 연결한다. 이 이야기·수용 시나리오는 제품 ID를 대체하지 않는 intent별 별칭이며 원래 제품 정의와 매핑은 상위 이야기 원본을 따른다. [요구사항](...",
+        "url": "/reviews/261209-theme-presets-settings/units-generation/20261210-131927105156/03-unit-of-work-story-map/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/units-generation/unit-of-work-story-map.md"
+      },
+      {
+        "title": "계정별 테마의 개발 단위 구성 계획",
+        "summary": "사용자 b1b684fe의 “추천대로 ㄱㄱ” 답변으로 아래 추천 계획의 `Approve Plan`이 기록됐다. 이는 단위 구성 계획 승인이고 단계 전체·제품 구현·운영 전환 완료를 뜻하지 않는다. 승인된 [도메인 경계](../domain-design/components.md), [결정 색인](../domain-desi...",
+        "url": "/reviews/261209-theme-presets-settings/units-generation/20261210-131927105156/04-decomposition-plan/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/units-generation/decomposition-plan.md"
+      },
+      {
+        "title": "테마 개발 단위 계획의 판단과 질문 상태",
+        "summary": "[승인된 도메인 경계](../domain-design/components.md)·[결정 색인](../domain-design/decisions.md), [요구사항](../requirements-analysis/requirements.md)·[사용자 이야기](../user-stories/stories.md)를 기준으로...",
+        "url": "/reviews/261209-theme-presets-settings/units-generation/20261210-131927105156/05-units-generation-questions/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/units-generation/units-generation-questions.md"
+      },
+      {
+        "title": "Review 01",
+        "summary": "Verdict: READY",
+        "url": "/reviews/261209-theme-presets-settings/units-generation/20261210-131927105156/06-review-01/",
+        "source_path": "aidlc/spaces/default/intents/261209-theme-presets-settings/inception/units-generation/reviews/review-01.md"
+      }
+    ]
   }
 ]
